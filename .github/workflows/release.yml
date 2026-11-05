@@ -34,11 +34,12 @@ jobs:
     # The runner comes from the org variable CI_RUNNER_LIBS, JSON: a string or a
     # label array; ubuntu-latest when unset.
     runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
-    # Measured in nxgt-core on 2026-09-27: under two minutes. Generous on
-    # purpose: a publish killed half-way is worse than one waited on, and the
-    # concurrency group above never cancels one under way — this only stops a
-    # run that has hung.
-    timeout-minutes: 10
+    # Measured in nxgt-core on 2026-09-27: under two minutes, and the publish
+    # script runs `verify:artifacts` (about 15 s here, 40 on the vps runner).
+    # Generous on purpose: a publish killed half-way is worse than one waited
+    # on, and the concurrency group above never cancels one under way — this
+    # only stops a run that has hung. 20, as alxia's release was cut at 10.
+    timeout-minutes: 20
     outputs:
       published: ${{ steps.changesets.outputs.published }}
       published-packages: ${{ steps.changesets.outputs.published-packages }}

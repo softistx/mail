@@ -7,50 +7,49 @@ on:
     # are merged without waiting for a human. Without this they merged with no
     # CI at all — no tests, no artifact check.
     branches: [develop, main, 'feat/**']
-  # On `develop` as well, and the reason is the caches rather than the tests.
-  # A cache written by a pull request is scoped to `refs/pull/<N>/merge` and
-  # **no other branch can read it** — a pull request reads its base branch's
-  # caches and the default branch's, never another pull request's. With CI on
-  # `pull_request` alone, nothing is ever written under `refs/heads/develop`
-  # and every run starts cold.
-  #
-  # Measured in nxgt-data on 2026-09-20, where this was learned: 173 cache
-  # entries, seven separate copies of mongod — one per pull request — and the
-  # only entry on `refs/heads/develop` was `bun-`. The version pull request
-  # failed twice in a row under that load, on different tests each time, which
-  # is load and not a regression.
-  #
-  # This repository caches Bun only. The PostgreSQL service, the mongod cache
-  # and the Redis cache of the nxgt-janus copy are not here: they call
-  # `packages/janus-mongo` and `packages/janus-redis`, which this repository
-  # does not have, and a step that cannot find its script fails the run.
-  push:
-    branches: [develop]
+  # Pull requests only (owner's rule of 2026-11-02): a push run on `develop`
+  # re-checked the commit its pull request had just checked. The caches a push
+  # run used to write on `develop` are written by nightly.yml now.
   # The "chore: Version packages" pull request is pushed by release.yml with
   # GITHUB_TOKEN, and GitHub starts no workflow from an event that token
   # caused, so `pull_request` never fires for it. release.yml dispatches this
   # workflow on `changeset-release/develop` instead; a dispatched run reports
   # its check on the branch's head commit, which is what the pull request
   # shows. Only `Changeset present` reads the event (it skips here, as it does
-  # on that branch for a pull request); nothing else depends on it.
+  # on that branch for a pull request); the base for the selection falls back
+  # to `develop` there, since a dispatch has no `base_ref`.
   workflow_dispatch:
 
+# A pull request's new push supersedes its run in progress.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 # Read-only: CI checks out, builds and tests, and writes nothing back.
 permissions:
   contents: read
 
+# ONE light job per pull request (owner's rule of 2026-11-05, "CI stays
+# light"): Biome, build, type checking, and the tests of the packages the
+# change touches and of those that depend on them (`scripts/affected.ts`),
+# never the whole workspace; `verify:artifacts` and the starter when the
+# selection reaches them. The whole workspace runs in nightly.yml.
 jobs:
   ci:
     name: CI
     # The runner comes from the org variable CI_RUNNER_LIBS, JSON: a string or a
     # label array; ubuntu-latest when unset.
     runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
+    # Everything at once measures about 100 s on a laptop (build 2, type
+    # checking 13, tests 68, artifacts 15) plus the install; the vps runner is
+    # about 2.5 times slower. Past 20 minutes, it is hung.
+    timeout-minutes: 20
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
-          # `changeset status --since=origin/develop` needs the base branch.
+          # `scripts/affected.ts` and `changeset status` diff against the base
+          # branch.
           fetch-depth: 0
       - name: Setup
         uses: ./.github/actions/setup
@@ -74,46 +73,71 @@ jobs:
       # the editor, skips itself when CI is set: this step is the build.
       - name: Build packages
         run: bun run build
+      # The packages holding a changed file, plus every workspace member that
+      # needs one of them (the starter included). A change outside packages/
+      # and examples/ that can alter any result (the lockfile, root manifests,
+      # tsconfigs, Biome, build.ts, .github/, scripts/) selects them all; docs
+      # and changesets select none. `starter` says whether the starter is one.
+      - name: Select the affected packages
+        id: affected
+        run: bun scripts/affected.ts --since="origin/$BASE" --github-output
+        env:
+          BASE: ${{ github.base_ref || 'develop' }}
       - name: Type checking
-        run: bun run typecheck
-      # Per package, then the scripts' own specs.
+        run: |
+          bun run typecheck:scripts
+          bun scripts/affected.ts --since="origin/$BASE" --run typecheck
+        env:
+          BASE: ${{ github.base_ref || 'develop' }}
+      # The selected packages' own specs, then the scripts' (a few seconds).
       - name: Run tests
-        run: bun run test
+        run: |
+          bun scripts/affected.ts --since="origin/$BASE" --run test
+          bun test ./scripts/
+        env:
+          BASE: ${{ github.base_ref || 'develop' }}
       # The build exits 0 on packages that throw the instant they are imported —
       # it happened three times in nxgt-core. This packs them, installs them as a consumer
       # does and imports every declared subpath — under Bun, then under Node 20,
       # the floor @softistx/mail, -smtp and -resend name in their READMEs.
+      # Skipped when the change selects nothing; also in nightly.yml and, before
+      # every publish, release.yml.
       - name: Setup Node at the run-time packages' floor
+        if: steps.affected.outputs.packages != '0'
         uses: actions/setup-node@v4
         with:
           node-version: 20
       - name: Verify the built artifacts load
+        if: steps.affected.outputs.packages != '0'
         run: bun run verify:artifacts
         env:
           GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
       # examples/starter is the READMEs followed in an empty Maizzle project:
       # it must build, render and serve an e-mail in two languages. It reaches
       # the packages of this commit through workspace links to their dist/,
-      # built above; its templates and send.ts were type-checked above too,
-      # after a build that wrote generated/mail.ts, which git ignores.
+      # built above. Run when a package it needs, or it, is selected.
       # `maizzle` runs under Node, and Maizzle 6's own dependencies
       # (postcss-merge-longhand) need ^22.22.3, ^24.15.0 or >=26: the floor the
       # build-time packages' READMEs name, so the starter builds at it.
       - name: Setup Node at the Maizzle build's floor
+        if: steps.affected.outputs.starter == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 22.22.3
       - name: Build the starter
+        if: steps.affected.outputs.starter == 'true'
         working-directory: examples/starter
         run: bun run build
       # send.ts throws unless every e-mail renders in every locale, filled
       # and escaped; it prints each subject.
       - name: Render the starter's e-mails in both locales
+        if: steps.affected.outputs.starter == 'true'
         working-directory: examples/starter
         run: bun run send
       # /__maizzle/templates is the list Maizzle's dev UI shows, as
       # mail-i18n's build spec reads it.
       - name: Serve the starter in both locales
+        if: steps.affected.outputs.starter == 'true'
         working-directory: examples/starter
         run: |
           ./node_modules/.bin/maizzle serve --port 3999 > /dev/null 2>&1 &
@@ -143,11 +167,8 @@ jobs:
       # own output. Requiring a changeset there would mean requiring one for
       # the act of releasing.
       #
-      # And only on a pull request. On a push to `develop` the check compares
-      # `develop` with `origin/develop`, which is an empty diff: measured on
-      # changesets 3.0.3 it exits 0, so it cannot fail there — but it cannot
-      # catch anything either, and a step that can only pass is one a reader
-      # has to work out.
+      # And only on a pull request: a dispatched run has no base branch to
+      # compare with.
       - name: Changeset present
         if: >-
           github.event_name == 'pull_request' &&

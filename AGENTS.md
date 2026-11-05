@@ -364,6 +364,32 @@ bun run verify:artifacts   # on the tarball actually packed
 bun run changeset:private  # no changeset names a private or unknown package
 ```
 
+### CI: one light job per pull request
+
+`.github/workflows/ci.yml` is ONE job (owner's rule of 2026-11-05, "CI stays
+light"), on `pull_request` only (and `workflow_dispatch`, which `release.yml`
+uses for the Version pull request, whose base falls back to `develop`):
+Biome, the changesets check, `bun run build` (every package, about 2 s),
+`scripts/affected.ts` for type checking and tests, `verify:artifacts` under
+Node 20 when a package is selected, and the starter (build, render, serve
+under Node 22.22.3) when `examples/starter` or a package it needs is selected.
+`scripts/affected.ts --since=origin/<base>` selects the members that hold a
+changed file plus those that depend on them, transitively; docs, changesets and
+notes select nothing, and any other file outside `packages/` and `examples/`
+selects everything. Measured on the laptop: build 2 s, type checking 13 s,
+tests 68 s, `verify:artifacts` 15 s; the vps runner takes about 2.5 times
+that. A step that needs files only a selection produces is guarded by
+`steps.affected.outputs.packages != '0'`.
+
+`.github/workflows/nightly.yml` runs the whole workspace every night on
+`develop` and on demand (`full`, plus `alert`, which opens and closes one
+"Nightly run failed" issue). `full` runs with the lockfile and **saves Bun's
+install cache** where pull requests read it: it replaces the `push` run on
+`develop`, which existed only to write caches. This repository has no newest-
+peers or floors matrix; one added later is a job of its own that sets
+`save-cache: 'false'` on `.github/actions/setup` and never saves. `release.yml`
+still runs `verify:artifacts` before a publish (timeout 20 minutes).
+
 **`tsc --noEmit` stays in the packages' `typecheck`; `bun check` was tried and
 rejected** (Bun 1.4.3, measured 2026-10-14; `bun check` is Bun's built-in checker,
 there is no `bun tsc`). It is about 10x faster (median of 3, warm: tsc 0.4 to

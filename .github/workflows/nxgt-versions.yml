@@ -11,7 +11,7 @@ name: nxgt versions
 #
 # Something behind opens one issue, or updates the one already open, and fails
 # the run; everything current closes it. The bump itself is a pull request
-# like any other, so it runs the whole of CI, Floors included.
+# like any other, so it runs the CI of the packages it touches.
 
 on:
   schedule:
