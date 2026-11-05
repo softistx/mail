@@ -9,9 +9,9 @@
         "@changesets/changelog-github": "^1.0.1",
         "@changesets/cli": "^3.0.1",
         "@changesets/parse": "^1.0.0",
-        "@nxgt/mail": "workspace:*",
-        "@nxgt/mail-resend": "workspace:*",
-        "@nxgt/mail-smtp": "workspace:*",
+        "@softistx/mail": "workspace:*",
+        "@softistx/mail-resend": "workspace:*",
+        "@softistx/mail-smtp": "workspace:*",
         "@types/bun": "^1.4.3",
         "@types/nodemailer": "^8.0.2",
         "nodemailer": "^10.0.10",
@@ -24,11 +24,11 @@
       "dependencies": {
         "@maizzle/framework": "6.1.7",
         "@maizzle/tailwindcss": "1.5.6",
-        "@nxgt/mail": "workspace:*",
-        "@nxgt/mail-config": "workspace:*",
-        "@nxgt/mail-i18n": "workspace:*",
-        "@nxgt/mail-presets": "workspace:*",
-        "@nxgt/mail-ui": "workspace:*",
+        "@softistx/mail": "workspace:*",
+        "@softistx/mail-config": "workspace:*",
+        "@softistx/mail-i18n": "workspace:*",
+        "@softistx/mail-presets": "workspace:*",
+        "@softistx/mail-ui": "workspace:*",
         "vue": "3.5.43",
       },
       "devDependencies": {
@@ -36,7 +36,7 @@
       },
     },
     "packages/mail": {
-      "name": "@nxgt/mail",
+      "name": "@softistx/mail",
       "version": "1.2.0",
       "devDependencies": {
         "@opentelemetry/api": "1.9.1",
@@ -53,7 +53,7 @@
       ],
     },
     "packages/mail-config": {
-      "name": "@nxgt/mail-config",
+      "name": "@softistx/mail-config",
       "version": "1.0.3",
       "dependencies": {
         "defu": "^6.1.4",
@@ -70,7 +70,7 @@
       },
     },
     "packages/mail-i18n": {
-      "name": "@nxgt/mail-i18n",
+      "name": "@softistx/mail-i18n",
       "version": "1.0.2",
       "dependencies": {
         "@formatjs/icu-messageformat-parser": "3.5.20",
@@ -79,14 +79,14 @@
       "devDependencies": {
         "@maizzle/framework": "6.1.7",
         "@maizzle/tailwindcss": "1.5.6",
-        "@nxgt/mail-config": "workspace:*",
+        "@softistx/mail-config": "workspace:*",
         "@types/bun": "^1.4.3",
         "vue": "3.5.43",
         "vue-tsc": "^3.3.13",
       },
       "peerDependencies": {
         "@maizzle/framework": "^6.1.7",
-        "@nxgt/mail-config": "workspace:^",
+        "@softistx/mail-config": "workspace:^",
         "typescript": "^6.0.3",
         "vue": "^3.5.0",
       },
@@ -95,44 +95,44 @@
       ],
     },
     "packages/mail-presets": {
-      "name": "@nxgt/mail-presets",
+      "name": "@softistx/mail-presets",
       "version": "1.3.0",
       "devDependencies": {
         "@maizzle/framework": "6.1.7",
         "@maizzle/tailwindcss": "1.5.6",
-        "@nxgt/mail": "workspace:*",
-        "@nxgt/mail-config": "workspace:*",
-        "@nxgt/mail-i18n": "workspace:*",
-        "@nxgt/mail-ui": "workspace:*",
+        "@softistx/mail": "workspace:*",
+        "@softistx/mail-config": "workspace:*",
+        "@softistx/mail-i18n": "workspace:*",
+        "@softistx/mail-ui": "workspace:*",
         "@types/bun": "^1.4.3",
         "vue": "3.5.43",
         "vue-tsc": "^3.3.13",
       },
       "peerDependencies": {
         "@maizzle/framework": "^6.1.7",
-        "@nxgt/mail-i18n": "workspace:^",
-        "@nxgt/mail-ui": "workspace:^",
+        "@softistx/mail-i18n": "workspace:^",
+        "@softistx/mail-ui": "workspace:^",
         "typescript": "^6.0.3",
         "vue": "^3.5.0",
       },
     },
     "packages/mail-resend": {
-      "name": "@nxgt/mail-resend",
+      "name": "@softistx/mail-resend",
       "version": "1.0.2",
       "devDependencies": {
-        "@nxgt/mail": "workspace:*",
+        "@softistx/mail": "workspace:*",
         "@types/bun": "^1.4.3",
       },
       "peerDependencies": {
-        "@nxgt/mail": "workspace:^",
+        "@softistx/mail": "workspace:^",
         "typescript": "^6.0.3 || ^7.0.0",
       },
     },
     "packages/mail-smtp": {
-      "name": "@nxgt/mail-smtp",
+      "name": "@softistx/mail-smtp",
       "version": "1.0.2",
       "devDependencies": {
-        "@nxgt/mail": "workspace:*",
+        "@softistx/mail": "workspace:*",
         "@types/bun": "^1.4.3",
         "@types/mailparser": "^3.4.6",
         "@types/nodemailer": "^8.0.2",
@@ -142,13 +142,13 @@
         "smtp-server": "^3.19.13",
       },
       "peerDependencies": {
-        "@nxgt/mail": "workspace:^",
+        "@softistx/mail": "workspace:^",
         "nodemailer": ">=7.0.0 <11",
         "typescript": "^6.0.3 || ^7.0.0",
       },
     },
     "packages/mail-ui": {
-      "name": "@nxgt/mail-ui",
+      "name": "@softistx/mail-ui",
       "version": "1.0.1",
       "dependencies": {
         "unplugin-vue-components": "^32.1.0",
@@ -156,15 +156,15 @@
       "devDependencies": {
         "@maizzle/framework": "6.1.7",
         "@maizzle/tailwindcss": "1.5.6",
-        "@nxgt/mail-config": "workspace:*",
-        "@nxgt/mail-i18n": "workspace:*",
+        "@softistx/mail-config": "workspace:*",
+        "@softistx/mail-i18n": "workspace:*",
         "@types/bun": "^1.4.3",
         "vue": "3.5.43",
         "vue-tsc": "^3.3.13",
       },
       "peerDependencies": {
         "@maizzle/framework": "^6.1.7",
-        "@nxgt/mail-config": "workspace:^",
+        "@softistx/mail-config": "workspace:^",
         "typescript": "^6.0.3",
         "vue": "^3.5.0",
       },
@@ -292,20 +292,6 @@
 
     "@nxgt/i18n-vue": ["@nxgt/i18n-vue@0.4.0", "", { "dependencies": { "@formatjs/icu-messageformat-parser": "3.5.20", "intl-messageformat": "12.1.2" }, "peerDependencies": { "@nuxt/kit": "^4.0.0", "nuxt": "^4.0.0", "typescript": "^6.0.3 || ^7.0.0", "vite": ">=5.0.0", "vue": "^3.5.0" }, "optionalPeers": ["@nuxt/kit", "nuxt", "vite"] }, "sha512-GQ4p+BChvtBy7YIwp04ViQHQ6KBhyQwxxjhKIHlZEwewGQS3CD47krK3RsZdtgv/g/EOfs9vQx8BlpkcVf2JQw=="],
 
-    "@nxgt/mail": ["@nxgt/mail@workspace:packages/mail"],
-
-    "@nxgt/mail-config": ["@nxgt/mail-config@workspace:packages/mail-config"],
-
-    "@nxgt/mail-i18n": ["@nxgt/mail-i18n@workspace:packages/mail-i18n"],
-
-    "@nxgt/mail-presets": ["@nxgt/mail-presets@workspace:packages/mail-presets"],
-
-    "@nxgt/mail-resend": ["@nxgt/mail-resend@workspace:packages/mail-resend"],
-
-    "@nxgt/mail-smtp": ["@nxgt/mail-smtp@workspace:packages/mail-smtp"],
-
-    "@nxgt/mail-ui": ["@nxgt/mail-ui@workspace:packages/mail-ui"],
-
     "@opentelemetry/api": ["@opentelemetry/api@1.9.1", "", {}, "sha512-gLyJlPHPZYdAk1JENA9LeHejZe1Ti77/pTeFm/nMXmQH/HFZlcS/O2XJB+L8fkbrNSqhdtlvjBVjxwUYanNH5Q=="],
 
     "@opentelemetry/core": ["@opentelemetry/core@2.11.0", "", { "dependencies": { "@opentelemetry/semantic-conventions": "^1.29.0" }, "peerDependencies": { "@opentelemetry/api": ">=1.0.0 <1.10.0" } }, "sha512-7YP44XH0tV6+Mb54x2YGf84i7yi+31MBZlE8JwvozkxyTvXbSp10X7cI7YE49ChJ3shMJoBmCJF3+1QFBJctGA=="],
@@ -411,6 +397,20 @@
     "@shikijs/types": ["@shikijs/types@4.4.3", "", { "dependencies": { "@shikijs/vscode-textmate": "^10.0.2", "@types/hast": "^3.0.5" } }, "sha512-UEJxmRR++MAGR6hugn0vgVS2W/6lWAts84FFSrnlH9sP0LNol7E5+NQ792pH8liWUhyMyjhTgSUH3k7iD7tc5g=="],
 
     "@shikijs/vscode-textmate": ["@shikijs/vscode-textmate@10.0.2", "", {}, "sha512-83yeghZ2xxin3Nj8z1NMd/NCuca+gsYXswywDy5bHvwlWL8tpTQmzGeUuHd9FC3E/SBEMvzJRwWEOz5gGes9Qg=="],
+
+    "@softistx/mail": ["@softistx/mail@workspace:packages/mail"],
+
+    "@softistx/mail-config": ["@softistx/mail-config@workspace:packages/mail-config"],
+
+    "@softistx/mail-i18n": ["@softistx/mail-i18n@workspace:packages/mail-i18n"],
+
+    "@softistx/mail-presets": ["@softistx/mail-presets@workspace:packages/mail-presets"],
+
+    "@softistx/mail-resend": ["@softistx/mail-resend@workspace:packages/mail-resend"],
+
+    "@softistx/mail-smtp": ["@softistx/mail-smtp@workspace:packages/mail-smtp"],
+
+    "@softistx/mail-ui": ["@softistx/mail-ui@workspace:packages/mail-ui"],
 
     "@swc/helpers": ["@swc/helpers@0.5.23", "", { "dependencies": { "tslib": "^2.8.0" } }, "sha512-5lSsMOTXURePglDfvuAQUqkGek9Hg2kksOYay2m0+XR++b2NWYL/4sWyuvVBIs8oKnJaxkdi9whaL/sqN13afw=="],
 

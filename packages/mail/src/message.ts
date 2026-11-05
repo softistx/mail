@@ -286,7 +286,7 @@ export function checkMessage(message: MailMessage): void {
  * transport so a message built for one works on another.
  *
  * `where` names the call this check is made for in the message it throws —
- * `checkMessage` (from `send`) leaves it at the default; `@nxgt/mail-resend`'s
+ * `checkMessage` (from `send`) leaves it at the default; `@softistx/mail-resend`'s
  * `reschedule` passes `'reschedule'`, so the same rule reads right in either
  * message.
  */

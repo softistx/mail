@@ -1,9 +1,9 @@
-import { defineMailConfig } from '@nxgt/mail-config';
-import { i18n } from '@nxgt/mail-i18n';
-import { presets } from '@nxgt/mail-presets';
-import { ui, uiCatalogues } from '@nxgt/mail-ui';
+import { defineMailConfig } from '@softistx/mail-config';
+import { i18n } from '@softistx/mail-i18n';
+import { presets } from '@softistx/mail-presets';
+import { ui, uiCatalogues } from '@softistx/mail-ui';
 
-// One ready e-mail from @nxgt/mail-presets, built beside the project's own.
+// One ready e-mail from @softistx/mail-presets, built beside the project's own.
 const mails = presets({ only: ['sign-in-code'] });
 
 export default defineMailConfig({

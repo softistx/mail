@@ -98,7 +98,7 @@ describe('the suite itself', () => {
 			() => null,
 			(e: unknown) => e,
 		);
-		expect(String(error)).toContain('MailFailure from @nxgt/mail');
+		expect(String(error)).toContain('MailFailure from @softistx/mail');
 		expect(new OwnMailFailure('x')).not.toBeInstanceOf(MailFailure);
 	});
 

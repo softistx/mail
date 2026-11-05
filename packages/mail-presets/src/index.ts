@@ -1,6 +1,6 @@
 /**
- * `@nxgt/mail-presets` — ready transactional e-mails for a Maizzle project
- * built with `@nxgt/mail-ui` and `@nxgt/mail-i18n`: verify-email,
+ * `@softistx/mail-presets` — ready transactional e-mails for a Maizzle project
+ * built with `@softistx/mail-ui` and `@softistx/mail-i18n`: verify-email,
  * reset-password, password-changed, email-changed, confirm-new-email,
  * account-deleted, sign-in-code, magic-link, new-sign-in, sign-up-attempted,
  * two-factor-enabled, two-factor-disabled, recovery-code-used, confirm-action,
@@ -8,10 +8,10 @@
  *
  * ```ts
  * // maizzle.config.ts
- * import { defineMailConfig } from '@nxgt/mail-config';
- * import { i18n } from '@nxgt/mail-i18n';
- * import { presets } from '@nxgt/mail-presets';
- * import { ui, uiCatalogues } from '@nxgt/mail-ui';
+ * import { defineMailConfig } from '@softistx/mail-config';
+ * import { i18n } from '@softistx/mail-i18n';
+ * import { presets } from '@softistx/mail-presets';
+ * import { ui, uiCatalogues } from '@softistx/mail-ui';
  *
  * const mails = presets();
  *

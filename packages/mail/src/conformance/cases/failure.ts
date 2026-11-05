@@ -18,11 +18,11 @@ export const failureCases: readonly MailerCase[] = [
 				context.mailer.send(sampleMessage),
 				'a send during an outage',
 			);
-			// The class is the one imported from @nxgt/mail: a transport that
+			// The class is the one imported from @softistx/mail: a transport that
 			// defines its own copy fails here.
 			check(
 				error instanceof MailFailure,
-				'an outage must throw MailFailure from @nxgt/mail',
+				'an outage must throw MailFailure from @softistx/mail',
 			);
 			check(error instanceof MailError, 'MailFailure must extend MailError');
 			check(
@@ -54,7 +54,7 @@ export const failureCases: readonly MailerCase[] = [
 			);
 			check(
 				error instanceof MailRefused,
-				'a refusal must throw MailRefused from @nxgt/mail',
+				'a refusal must throw MailRefused from @softistx/mail',
 			);
 			check(
 				error.code === 'MAIL_REFUSED',

@@ -1,5 +1,5 @@
 {
-	"name": "@nxgt/mail-config",
+	"name": "@softistx/mail-config",
 	"version": "1.0.3",
 	"description": "A shareable Maizzle config: defineMailConfig layers plugins under the project's own config, with every build event chained instead of overwritten.",
 	"license": "MIT",
@@ -34,8 +34,8 @@
 		"directory": "packages/mail-config"
 	},
 	"publishConfig": {
-		"registry": "https://registry.npmjs.org",
-		"access": "public"
+		"registry": "https://npm.pkg.github.com",
+		"access": "restricted"
 	},
 	"scripts": {
 		"build": "bun run ../../build.ts",

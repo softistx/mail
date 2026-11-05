@@ -1,12 +1,12 @@
 import { describe, expect, it, test } from 'bun:test';
 import type { AddressInfo } from 'node:net';
-import { MailFailure, MailRefused } from '@nxgt/mail';
+import { MailFailure, MailRefused } from '@softistx/mail';
 import {
 	type DeliveredMail,
 	describeMailer,
 	type MailerHarness,
 	sampleMessage,
-} from '@nxgt/mail/conformance';
+} from '@softistx/mail/conformance';
 import { simpleParser } from 'mailparser';
 import nodemailer from 'nodemailer';
 import { SMTPServer } from 'smtp-server';

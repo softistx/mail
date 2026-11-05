@@ -9,8 +9,8 @@ this page shows is known to work.
 
 ```text
 emails/verify-email.vue    the project's own e-mail: Nx components, t() and placeholder()
-locales/en.json, fr.json   its messages; the shared ones come from @nxgt/mail-ui
-maizzle.config.ts          ui(), i18n(), and one preset of @nxgt/mail-presets: sign-in-code
+locales/en.json, fr.json   its messages; the shared ones come from @softistx/mail-ui
+maizzle.config.ts          ui(), i18n(), and one preset of @softistx/mail-presets: sign-in-code
 send.ts                    renders every e-mail in both locales, sends them to a memory mailer
 generated/mail.ts          written by each build, git-ignored: the e-mails and their variables
 ```
@@ -21,14 +21,14 @@ Create the official starter, then add the packages:
 
 ```sh
 bunx maizzle new
-bun add @nxgt/mail @nxgt/mail-config @nxgt/mail-i18n @nxgt/mail-ui @nxgt/mail-presets @maizzle/framework @maizzle/tailwindcss vue
+bun add @softistx/mail @softistx/mail-config @softistx/mail-i18n @softistx/mail-ui @softistx/mail-presets @maizzle/framework @maizzle/tailwindcss vue
 bun add -d vue-tsc typescript
 ```
 
 `@maizzle/tailwindcss` must be in your own `package.json`, even though
 Maizzle brings it: under an isolated install (Bun workspaces, pnpm), the
 layout's `@import "@maizzle/tailwindcss"` otherwise resolves to nothing, and
-the build succeeds with no style at all. `@nxgt/mail-presets` is only needed
+the build succeeds with no style at all. `@softistx/mail-presets` is only needed
 for its ready e-mails.
 
 Then:
@@ -94,8 +94,8 @@ locale, a placeholder is left unfilled, or the name is not escaped.
 `send.ts` is the code that sends, with a memory mailer instead of a transport:
 
 ```ts
-import { pickLocale } from '@nxgt/mail';
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import { pickLocale } from '@softistx/mail';
+import { createMailRenderer } from '@softistx/mail/renderer';
 import type { MailEmails } from './generated/mail';
 
 const mails = createMailRenderer<MailEmails>({ dir: 'dist' });
@@ -105,8 +105,8 @@ await mailer.send({ to, from, ...mails.render('verify-email', { name, link, expi
 ```
 
 In production, `mailer` comes from
-[`@nxgt/mail-smtp`](../../packages/mail-smtp) or
-[`@nxgt/mail-resend`](../../packages/mail-resend), and `dist/` is deployed
+[`@softistx/mail-smtp`](../../packages/mail-smtp) or
+[`@softistx/mail-resend`](../../packages/mail-resend), and `dist/` is deployed
 with the server. `generated/mail.ts` is written by each build and
 git-ignored, so `typecheck` builds first: with it,
 `mails.render('verify-emial', …)`, a missing `link` or a number for it do
@@ -123,9 +123,9 @@ translate a value it does not have. `send.ts` writes it with
 
 - **`emails/`** holds one template of this project's, `verify-email.vue`,
   instead of Maizzle's four examples; `sign-in-code` comes from
-  `@nxgt/mail-presets`. The e-mails' text is in `locales/`.
+  `@softistx/mail-presets`. The e-mails' text is in `locales/`.
 - **No `tailwind.css`**: `<NxLayout>` imports Tailwind and the theme of
-  `@nxgt/mail-ui` itself. No `public/` either: a mail client loads no relative
+  `@softistx/mail-ui` itself. No `public/` either: a mail client loads no relative
   image, so the brand's logo is an absolute URL (`ui({ brand: { logo } })`).
 - **`.gitignore`** also ignores `dist/` and `generated/`, which the build
   rewrites.

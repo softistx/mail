@@ -1,6 +1,6 @@
 # Roadmap
 
-Where `@nxgt/mail-i18n` is heading. A direction, not a commitment: there are
+Where `@softistx/mail-i18n` is heading. A direction, not a commitment: there are
 no dates here, and the version something shipped in is the only number.
 
 ## Now
@@ -39,10 +39,10 @@ The last ten, newest first, each with the version it came in. Everything
 before is in the [CHANGELOG](../CHANGELOG.md).
 
 - **A stable surface, v1.0.0** — semantic versioning from here: a breaking
-  change waits for the next major. The `@nxgt/mail-config` peer moves to
-  `^1.0.0`, so upgrade the `@nxgt/mail*` packages together. No API change,
+  change waits for the next major. The `@softistx/mail-config` peer moves to
+  `^1.0.0`, so upgrade the `@softistx/mail*` packages together. No API change,
   and the manifest stays format 1: a build made by any earlier version still
-  reads with `@nxgt/mail` 1.x.
+  reads with `@softistx/mail` 1.x.
 - **Catalogues split into folders, and `messages` from a module, v0.6.0** —
   `<dir>/<locale>/**/*.json` is read beside `<dir>/<locale>.json`, a file's
   path a key prefix (`en/mails.json` is `mails.*`); `messages` names a module
@@ -53,20 +53,20 @@ before is in the [CHANGELOG](../CHANGELOG.md).
   `'rtl'`, derived from its locale with the runtime's own `Intl.Locale`
   (Bun's `getTextInfo()`, Node's `textInfo`) and a fallback list of
   right-to-left scripts. `localeDirection(locale)` is exported for use
-  outside a template. See `@nxgt/mail-ui`'s
+  outside a template. See `@softistx/mail-ui`'s
   [Right-to-left languages](../../mail-ui/docs/guide/right-to-left.md).
 - **`kebab-case` catalogue keys, v0.4.0** — a key segment may be
   `kebab-case` (`verify-email.title`) as well as `camelCase`; `kebab-case` is
   the convention. A template's messages are grouped under its file name as it
   is (`verify-email`), no longer converted to `camelCase`. Arguments stay
   `camelCase`, and the manifest's format does not change.
-- **Docs note `@nxgt/mail-ui`'s build check, v0.3.1** — with `ui()` in the
+- **Docs note `@softistx/mail-ui`'s build check, v0.3.1** — with `ui()` in the
   plugins, a tag that resolves to no component fails the build, naming the
   tag and the file.
 - **The manifest's format, versioned, v0.3.0** — `mail-manifest.json` starts
   with `formatVersion`, `MANIFEST_FORMAT` is exported, and the format changes
-  only with the manifest's shape: any later `@nxgt/mail` 0.x reads the build.
-  The `@nxgt/mail-config` peer moves to `^0.2.0`.
+  only with the manifest's shape: any later `@softistx/mail` 0.x reads the build.
+  The `@softistx/mail-config` peer moves to `^0.2.0`.
 - **The wrappers under `.maizzle/emails/`, v0.2.0** — the files generated per
   template and locale move from `.maizzle/i18n/` to `.maizzle/emails/`, so
   `maizzle serve` lists the e-mails under `.maizzle/emails/en` rather than a

@@ -1,4 +1,4 @@
-# @nxgt/mail-smtp — documentation
+# @softistx/mail-smtp — documentation
 
 The [README](../README.md) shows that it works; these pages show how, one area
 at a time, with an example for every option. The words they use — e-mail,

@@ -1,6 +1,6 @@
 /**
  * What a provider-specific action against a message `send` scheduled ahead —
- * Resend's `cancel` and `reschedule`, from `@nxgt/mail-resend` — refuses.
+ * Resend's `cancel` and `reschedule`, from `@softistx/mail-resend` — refuses.
  *
  * Lives here, not in the transport, for the reason {@link MailWebhookRefused}
  * does: **a transport defines no error class of its own**, so `instanceof`

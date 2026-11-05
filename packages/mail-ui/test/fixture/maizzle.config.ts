@@ -1,5 +1,5 @@
-import { defineMailConfig } from '@nxgt/mail-config';
-import { i18n } from '@nxgt/mail-i18n';
+import { defineMailConfig } from '@softistx/mail-config';
+import { i18n } from '@softistx/mail-i18n';
 import { ui, uiCatalogues } from '../../src/index';
 
 export default defineMailConfig({

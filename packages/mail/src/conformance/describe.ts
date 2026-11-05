@@ -56,7 +56,7 @@ function globalRunner(): MailerRunner {
  *
  * ```ts
  * import { describe, it } from 'bun:test';
- * import { describeMailer } from '@nxgt/mail/conformance';
+ * import { describeMailer } from '@softistx/mail/conformance';
  *
  * describeMailer({ name: 'my transport', harness, runner: { describe, it } });
  * ```
@@ -81,7 +81,7 @@ export function describeMailer(options: {
 		}
 	}
 
-	runner.describe(`${options.name} — @nxgt/mail conformance`, () => {
+	runner.describe(`${options.name} — @softistx/mail conformance`, () => {
 		for (const mailerCase of allMailerCases) {
 			const title = `${mailerCase.id}: ${mailerCase.title}`;
 			const reason =

@@ -45,8 +45,8 @@ locale, checked against each other when the config loads.
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
-import { i18n } from '@nxgt/mail-i18n';
+import { defineMailConfig } from '@softistx/mail-config';
+import { i18n } from '@softistx/mail-i18n';
 
 export default defineMailConfig({
 	plugins: [i18n({ locales: ['en', 'fr'], fallbackLocale: 'en' })],
@@ -163,8 +163,8 @@ export default { en, fr };
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
-import { i18n } from '@nxgt/mail-i18n';
+import { defineMailConfig } from '@softistx/mail-config';
+import { i18n } from '@softistx/mail-i18n';
 
 export default defineMailConfig({
 	plugins: [await i18n({ locales: ['en', 'fr'], messages: './i18n/messages.ts' })],
@@ -207,15 +207,15 @@ merged in:
 ## Catalogues from a package
 
 A package can ship messages its components or your templates share —
-`@nxgt/mail-ui`'s `uiCatalogues` holds `common.greeting` and
+`@softistx/mail-ui`'s `uiCatalogues` holds `common.greeting` and
 `common.footer.*` in `en` and `fr`. Give them to the plugin with
 `catalogues`, and your `<locale>.json` goes over them, key by key:
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
-import { i18n } from '@nxgt/mail-i18n';
-import { ui, uiCatalogues } from '@nxgt/mail-ui';
+import { defineMailConfig } from '@softistx/mail-config';
+import { i18n } from '@softistx/mail-i18n';
+import { ui, uiCatalogues } from '@softistx/mail-ui';
 
 export default defineMailConfig({
 	plugins: [
@@ -236,7 +236,7 @@ A source is a `Catalogues`: catalogues by locale, `{ en: {...}, fr: {...} }`,
 as `createTranslator` takes them. A package's own is typed with it:
 
 ```ts
-import type { Catalogues } from '@nxgt/mail-i18n';
+import type { Catalogues } from '@softistx/mail-i18n';
 
 export const shared = {
 	en: { common: { greeting: 'Hello {name},' } },
@@ -307,7 +307,7 @@ else is an object of messages. The key of a message is its path, dotted:
 `verify-email.title`, `auth.reset-password.body`.
 
 ```ts
-import type { Catalogue } from '@nxgt/mail-i18n';
+import type { Catalogue } from '@softistx/mail-i18n';
 
 const en: Catalogue = { 'verify-email': { subject: 'Confirm, {name}' } };
 ```
@@ -355,7 +355,7 @@ the message uses it:
 | `{at, date, long}`, `{at, time, short}` | `date` | a `Date`, or a timestamp in milliseconds |
 
 ```ts
-import type { ArgumentKind } from '@nxgt/mail-i18n'; // 'string' | 'number' | 'date'
+import type { ArgumentKind } from '@softistx/mail-i18n'; // 'string' | 'number' | 'date'
 ```
 
 A placeholder is a string, so it can only fill a `string` argument — and not
@@ -412,7 +412,7 @@ live under: the same path, its `/` joined with a `.`, since a template's name
 is already the kebab-case a catalogue key uses.
 
 ```ts
-import { emailKey } from '@nxgt/mail-i18n';
+import { emailKey } from '@softistx/mail-i18n';
 
 emailKey('verify-email'); // 'verify-email'
 emailKey('auth/reset-password'); // 'auth.reset-password'

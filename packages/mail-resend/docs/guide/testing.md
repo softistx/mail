@@ -3,12 +3,12 @@
 Two different things to test, with two different tools:
 
 - **An application that sends e-mail.** Do not call Resend, nor fake it: wire
-  `createMemoryMailer()` from `@nxgt/mail` in the tests, read its outbox, and
+  `createMemoryMailer()` from `@softistx/mail` in the tests, read its outbox, and
   make a send fail with `failNext()`. See
-  [`@nxgt/mail` — testing](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/testing.md).
+  [`@softistx/mail` — testing](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/testing.md).
 - **This transport.** A local server answering as Resend's API does, and
   `baseUrl` pointed at it: the transport's real `fetch`, real HTTP, real JSON.
-  That is how this package passes `@nxgt/mail/conformance`, and the rest of
+  That is how this package passes `@softistx/mail/conformance`, and the rest of
   this page shows it.
 
 ## A local Resend
@@ -20,7 +20,7 @@ not a wrapper's:
 
 ```ts
 // local-resend.ts
-import type { DeliveredMail } from '@nxgt/mail/conformance';
+import type { DeliveredMail } from '@softistx/mail/conformance';
 
 export const API_KEY = 're_test';
 
@@ -97,8 +97,8 @@ One fresh server per case, stopped after it:
 
 ```ts
 import { describe, it } from 'bun:test';
-import { describeMailer } from '@nxgt/mail/conformance';
-import { createResendMailer } from '@nxgt/mail-resend';
+import { describeMailer } from '@softistx/mail/conformance';
+import { createResendMailer } from '@softistx/mail-resend';
 import { API_KEY, startResend } from './local-resend';
 
 describeMailer({
@@ -174,8 +174,8 @@ the request:
 
 ```ts
 import { expect, test } from 'bun:test';
-import { sampleMessage } from '@nxgt/mail/conformance';
-import { createResendMailer } from '@nxgt/mail-resend';
+import { sampleMessage } from '@softistx/mail/conformance';
+import { createResendMailer } from '@softistx/mail-resend';
 
 test('posts the message to /emails', async () => {
 	const requests: { url: string; body: unknown }[] = [];
@@ -193,6 +193,6 @@ test('posts the message to /emails', async () => {
 
 ## See also
 
-- [`@nxgt/mail` — writing a transport](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/transports.md)
+- [`@softistx/mail` — writing a transport](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/transports.md)
   — the contract, the harness and every case.
 - [Errors](errors.md) — the mapping these tests pin down.

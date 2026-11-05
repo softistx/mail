@@ -1,6 +1,6 @@
 # Roadmap
 
-Where `@nxgt/mail-config` is heading. A direction, not a commitment: there are
+Where `@softistx/mail-config` is heading. A direction, not a commitment: there are
 no dates here, and the version something shipped in is the only number.
 
 ## Now
@@ -49,8 +49,8 @@ before is in the [CHANGELOG](../CHANGELOG.md).
   v1.0.2** — with `productionConfig`, `Device {{ device }}` no longer splits
   in two, nor gets a blank line between rows: a cell ends with a space.
 - **A stable surface, v1.0.0** — semantic versioning from here: a breaking
-  change waits for the next major. `@nxgt/mail-i18n` and `@nxgt/mail-ui`
-  now peer this package at `^1.0.0`, so upgrade the `@nxgt/mail*` packages
+  change waits for the next major. `@softistx/mail-i18n` and `@softistx/mail-ui`
+  now peer this package at `^1.0.0`, so upgrade the `@softistx/mail*` packages
   together. No API change here.
 - **A source line Maizzle wrapped no longer breaks the text mid-sentence,
   v0.2.1** — `breakBlocks` marks a paragraph and a line break instead of
@@ -82,10 +82,10 @@ before is in the [CHANGELOG](../CHANGELOG.md).
   `maizzle.config.production.ts`: your project config, the HTML minified,
   then your overrides, built with `maizzle build -c
   maizzle.config.production.ts`.
-- **i18n as a plugin, `@nxgt/mail-i18n` v0.1.0** — `i18n({ locales,
+- **i18n as a plugin, `@softistx/mail-i18n` v0.1.0** — `i18n({ locales,
   fallbackLocale })`, listed in `plugins` — see
   [its roadmap](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/roadmap.md).
-- **UI components as a plugin, `@nxgt/mail-ui` v0.1.0** — `ui({ brand, theme
+- **UI components as a plugin, `@softistx/mail-ui` v0.1.0** — `ui({ brand, theme
   })`, listed in `plugins`: e-mail components in the style of
   `@nxgt/material-vue`, each replaceable by name in your project — see
   [its roadmap](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-ui/docs/roadmap.md).

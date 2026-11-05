@@ -10,10 +10,10 @@ each, with the brand `Acme`, is in
 
 ```ts
 // maizzle.config.ts — the one that built the samples
-import { defineMailConfig } from '@nxgt/mail-config';
-import { i18n } from '@nxgt/mail-i18n';
-import { presets } from '@nxgt/mail-presets';
-import { ui, uiCatalogues } from '@nxgt/mail-ui';
+import { defineMailConfig } from '@softistx/mail-config';
+import { i18n } from '@softistx/mail-i18n';
+import { presets } from '@softistx/mail-presets';
+import { ui, uiCatalogues } from '@softistx/mail-ui';
 
 const mails = presets();
 
@@ -112,7 +112,7 @@ typography does, so a line never starts with `:`. Keep it in a `fr` override.
 | `common.footer.ignore` | If you did not ask for this, you can ignore this e-mail. | Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet e-mail. | `verify-email`, `reset-password`, `magic-link` |
 | `common.footer.why` | You received this e-mail because you have an account with {brand}. | Vous recevez cet e-mail parce que vous avez un compte chez {brand}. | every preset, in the footer |
 
-The `common` keys come from `@nxgt/mail-ui`'s `uiCatalogues`; see its
+The `common` keys come from `@softistx/mail-ui`'s `uiCatalogues`; see its
 [Shared messages](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-ui/docs/guide/messages.md).
 The `presets` keys come with every `presets()` answer, whatever `only` holds.
 
@@ -468,13 +468,13 @@ locale and time zone before sending (`2 janvier 2026, 14:05 (Paris)`).
 
 `recovery-code-used.codes-left` is not read by the template — the build has
 no way to pick a plural branch for a count it only learns at send time (see
-[`@nxgt/mail-i18n`'s troubleshooting — a plural, a number or a date](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/troubleshooting.md#i18n-en-verify-email-passes-minutes-to-verify-emailexpires-as-a-string--the-message-uses-it-as-a-number)).
+[`@softistx/mail-i18n`'s troubleshooting — a plural, a number or a date](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/troubleshooting.md#i18n-en-verify-email-passes-minutes-to-verify-emailexpires-as-a-string--the-message-uses-it-as-a-number)).
 It exists so your code can format the sentence itself, with the real count
 and the recipient's plural rules, and pass the result as `recoveryCodesLeft`:
 
 ```ts
-import { createTranslator } from '@nxgt/mail-i18n';
-import { presetCatalogues } from '@nxgt/mail-presets';
+import { createTranslator } from '@softistx/mail-i18n';
+import { presetCatalogues } from '@softistx/mail-presets';
 
 const t = createTranslator(presetCatalogues, () => locale);
 const recoveryCodesLeft = t('recovery-code-used.codes-left', { recoveryCodesLeft: count });
@@ -623,6 +623,6 @@ passes what its messages use. See
 
 - [Wiring the presets](presets.md) — `presets()`, replacing a template,
   another locale.
-- `@nxgt/mail-i18n`'s
+- `@softistx/mail-i18n`'s
   [The manifest](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/guide/manifest.md)
   — `variables`, `urlVariables` and `subject`, field by field.

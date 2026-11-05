@@ -1,4 +1,4 @@
-# @nxgt/mail — documentation
+# @softistx/mail — documentation
 
 The [README](../README.md) shows that it works; these pages show how, one area
 at a time, with an example for every option. The words they use — e-mail,
@@ -7,11 +7,11 @@ mailer, transport, hand-over, refusal, failure — are defined once, in the
 
 | Page | Read it when |
 | --- | --- |
-| [Rendering](guide/rendering.md) | You are turning a Maizzle build of `@nxgt/mail-i18n` into an e-mail with `createMailRenderer`: its options, which builds it reads (`MANIFEST_FORMAT`), typing it with the build's `MailEmails`, choosing the locale, escaping, URL variables, deploying the build, and every error |
+| [Rendering](guide/rendering.md) | You are turning a Maizzle build of `@softistx/mail-i18n` into an e-mail with `createMailRenderer`: its options, which builds it reads (`MANIFEST_FORMAT`), typing it with the build's `MailEmails`, choosing the locale, escaping, URL variables, deploying the build, and every error |
 | [Sending](guide/sending.md) | You are calling `mailer.send`: the `MailMessage` shape, addresses, headers, one-click unsubscribe with `listUnsubscribe` (the headers, DKIM, the endpoint) and its signed token with `signUnsubscribeToken` and `verifyUnsubscribeToken`, attachments, the idempotency key, retrying a `MailFailure` with `withRetry`, sending many at once with `sendBatch`, scheduling a send with `scheduledAt`, what `send` answers, and turning `MailFailure` and `MailRefused` into a response |
 | [Testing](guide/testing.md) | You are testing code that sends e-mail with `createMemoryMailer`: reading the outbox and its attachments, making a send fail, counting attempts, a retry under an idempotency key, a scheduled send's `scheduledAt` |
 | [Locales](guide/locales.md) | You are choosing the locale an e-mail is rendered in, with `pickLocale` and `parseAcceptLanguage` |
-| [Writing a transport](guide/transports.md) | You are implementing the `Mailer` port for a provider — the idempotency key and scheduling included, `sendBatch` optional — and running `@nxgt/mail/conformance` against it |
+| [Writing a transport](guide/transports.md) | You are implementing the `Mailer` port for a provider — the idempotency key and scheduling included, `sendBatch` optional — and running `@softistx/mail/conformance` against it |
 | [Observability](guide/observability.md) | You are tracing a `Mailer` or a `MailRenderer` with `withMailTelemetry` and `withMailRendererTelemetry`: the attributes, what is never recorded, the outcome rule, and composing with a retry decorator |
 | [Delivery events](guide/events.md) | You are handling what a provider reports after `send` — delivered, bounced, complained, delayed, opened, clicked — the `MailEvent` shape, `MailWebhookRefused`, and mapping a second provider's webhook |
 | [Troubleshooting](troubleshooting.md) | You have an error message and want its cause and its fix |

@@ -1,9 +1,9 @@
 /**
- * `@nxgt/mail-resend` — a Resend transport for `@nxgt/mail`, over `fetch`,
+ * `@softistx/mail-resend` — a Resend transport for `@softistx/mail`, over `fetch`,
  * with no SDK.
  *
  * ```ts
- * import { createResendMailer } from '@nxgt/mail-resend';
+ * import { createResendMailer } from '@softistx/mail-resend';
  *
  * const mailer = createResendMailer({
  *   apiKey: process.env.RESEND_API_KEY ?? '',
@@ -11,14 +11,14 @@
  * });
  * ```
  *
- * **A failure throws** the `MailFailure` or `MailRefused` of the `@nxgt/mail`
+ * **A failure throws** the `MailFailure` or `MailRefused` of the `@softistx/mail`
  * peer, what Resend answered as the `cause`. Nothing is retried; a message's
  * `idempotencyKey` is sent as Resend's `Idempotency-Key`, so a retry the
  * caller makes delivers once. A message's `tags` are sent as Resend's `tags`,
  * to group sends in its dashboard and webhooks. A message's `scheduledAt` is
  * sent as Resend's `scheduled_at`, ISO 8601: Resend still answers an id right
  * away, and sends the e-mail itself later. `checkMessage`, called from its
- * `@nxgt/mail` peer, already holds it to Resend's own 30-day limit.
+ * `@softistx/mail` peer, already holds it to Resend's own 30-day limit.
  *
  * The mailer also has `sendBatch` (Resend's `POST /emails/batch`), `cancel`
  * and `reschedule` (`POST` and `PATCH /emails/{id}`) — see {@link ResendMailer}.
@@ -35,7 +35,7 @@ import {
 	MailRefused,
 	MailScheduleRefused,
 	type SentMail,
-} from '@nxgt/mail';
+} from '@softistx/mail';
 
 /**
  * What `createResendMailer` answers: a {@link Mailer}, plus what only Resend

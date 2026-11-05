@@ -1,5 +1,5 @@
 /**
- * What `@nxgt/mail-resend` refuses at COMPILE time.
+ * What `@softistx/mail-resend` refuses at COMPILE time.
  *
  * Checked by `tsc --noEmit`, never run. Every `@ts-expect-error` here is a
  * refusal that stops holding the moment the directive goes unused — so a
@@ -20,7 +20,7 @@ import type {
 	MailMessage,
 	MailWebhookErrorCode,
 	SentMail,
-} from '@nxgt/mail';
+} from '@softistx/mail';
 import {
 	createResendMailer,
 	formatAddress,

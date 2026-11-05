@@ -6,9 +6,9 @@ its physical CSS, and what stays your own project's job.
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
-import { i18n } from '@nxgt/mail-i18n';
-import { ui } from '@nxgt/mail-ui';
+import { defineMailConfig } from '@softistx/mail-config';
+import { i18n } from '@softistx/mail-i18n';
+import { ui } from '@softistx/mail-ui';
 
 export default defineMailConfig({
 	plugins: [ui({ brand: { name: 'Acme' } }), i18n({ locales: ['en', 'ar'] })],
@@ -21,11 +21,11 @@ lays itself out for the direction that locale reads in.
 
 ## Where the direction comes from
 
-`@nxgt/mail-i18n` derives each locale's direction and gives it to the
+`@softistx/mail-i18n` derives each locale's direction and gives it to the
 template as `dir`, beside `locale` — see its
 [README](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/README.md#usage).
-`@nxgt/mail-ui`'s own `dirOf`
-(`components/ui.ts`) reads that global when `@nxgt/mail-i18n` is listed, and
+`@softistx/mail-ui`'s own `dirOf`
+(`components/ui.ts`) reads that global when `@softistx/mail-i18n` is listed, and
 otherwise falls back to the same small list of right-to-left scripts, keyed
 by locale, so a component built without the i18n plugin (a bare `ui()`
 project passing its own `locale`) still lays out correctly.
@@ -46,7 +46,7 @@ Email clients read `padding-left`, `padding-right`, `border-left`,
 far more reliably than the logical ones (`padding-inline-start`,
 `border-inline-start`, `text-align: start`) that would otherwise make a
 component direction-agnostic. Since a template's locale — and so its
-direction — is known when Maizzle builds it, `@nxgt/mail-ui`'s components
+direction — is known when Maizzle builds it, `@softistx/mail-ui`'s components
 choose the physical value at build time instead:
 
 ```ts
@@ -91,11 +91,11 @@ symmetric spacing reads the same either way.
 
 ## What stays your own project's job
 
-`@nxgt/mail-ui`'s shared messages (`uiCatalogues`, `common.*` — the footer,
+`@softistx/mail-ui`'s shared messages (`uiCatalogues`, `common.*` — the footer,
 `see-also`, `timeline.empty`, and the rest) ship **`en` and `fr` only**. A
 project adding a right-to-left locale writes its own translation of every
 `common.*` key it uses, in `locales/<locale>.json`, the same way it writes
-its own templates' messages — `@nxgt/mail-i18n`'s catalogues are checked
+its own templates' messages — `@softistx/mail-i18n`'s catalogues are checked
 against the fallback locale regardless of who shipped a key, and a shared key
 missing in your added locale fails the build exactly as a template's own
 would.
@@ -119,7 +119,7 @@ affected fixture template.
 
 ## See also
 
-- [`@nxgt/mail-i18n`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/README.md) —
+- [`@softistx/mail-i18n`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/README.md) —
   `locales`, `dir`, `localeDirection`.
 - [Components](components.md) — every `Nx*` component.
 - [Dark mode](dark-mode.md) — the other build-time/runtime split a mail

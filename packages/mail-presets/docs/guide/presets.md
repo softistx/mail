@@ -1,15 +1,15 @@
 # Wiring the presets
 
 This page is for adding the presets to a project: what `presets()` answers,
-how `@nxgt/mail-i18n` builds it beside your own templates, and how your
+how `@softistx/mail-i18n` builds it beside your own templates, and how your
 project replaces a template, overrides a message, or adds a locale.
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
-import { i18n } from '@nxgt/mail-i18n';
-import { presets } from '@nxgt/mail-presets';
-import { ui, uiCatalogues } from '@nxgt/mail-ui';
+import { defineMailConfig } from '@softistx/mail-config';
+import { i18n } from '@softistx/mail-i18n';
+import { presets } from '@softistx/mail-presets';
+import { ui, uiCatalogues } from '@softistx/mail-ui';
 
 const mails = presets({ only: ['verify-email', 'reset-password'] });
 
@@ -47,7 +47,7 @@ The header and the footer show `Acme`, the button is in `ui()`'s theme, and
 ## The signature
 
 ```ts
-import type { Catalogues, TemplateSource } from '@nxgt/mail-i18n';
+import type { Catalogues, TemplateSource } from '@softistx/mail-i18n';
 
 const PRESETS: readonly [
 	'verify-email',
@@ -87,7 +87,7 @@ function presets(options?: PresetsOptions): Presets;
 ```
 
 `presets()` reads nothing and writes nothing: it answers where the templates
-are and which messages go with them. The build is `@nxgt/mail-i18n`'s, with
+are and which messages go with them. The build is `@softistx/mail-i18n`'s, with
 your `ui()` — your brand, your theme, your components.
 
 ## Options
@@ -105,7 +105,7 @@ and throws when the config loads.
 With no option, the whole folder and every message:
 
 ```ts
-import { presetCatalogues, presets, TEMPLATES_DIR } from '@nxgt/mail-presets';
+import { presetCatalogues, presets, TEMPLATES_DIR } from '@softistx/mail-presets';
 
 const all = presets();
 // all.templates  → { dir: TEMPLATES_DIR }
@@ -117,7 +117,7 @@ Your `locales/<locale>.json` is where a message changes — see
 [Overriding a message](#overriding-a-message).
 
 ```ts
-import { presetCatalogues } from '@nxgt/mail-presets';
+import { presetCatalogues } from '@softistx/mail-presets';
 
 Object.isFrozen(presetCatalogues.en?.['verify-email']); // true — and its type is readonly
 ```
@@ -143,7 +143,7 @@ compile, and `i18n()` would refuse it with a `TypeError` if it did.
 The rest of the exports serve a project that wants to look inside:
 
 ```ts
-import { PRESETS, type PresetName, TEMPLATES_DIR } from '@nxgt/mail-presets';
+import { PRESETS, type PresetName, TEMPLATES_DIR } from '@softistx/mail-presets';
 
 const wanted: PresetName[] = PRESETS.filter((name) => name !== 'invitation');
 const source = `${TEMPLATES_DIR}/verify-email.vue`; // to copy it into your emails/
@@ -231,12 +231,12 @@ the template passes: in `en`, the fallback locale, `verify-email.body` keeps
 In `fr` it may leave `{brand}` out, and never use an argument `en` does not
 declare. To change what a template passes, replace the template. The keys of
 every preset are in [The e-mails](emails.md), and the merge rules in
-`@nxgt/mail-i18n`'s
+`@softistx/mail-i18n`'s
 [Catalogues](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/guide/catalogues.md#catalogues-from-a-package).
 
 ## `ui()` and `uiCatalogues` are required
 
-The templates are made of `@nxgt/mail-ui`'s components (`<NxLayout>`,
+The templates are made of `@softistx/mail-ui`'s components (`<NxLayout>`,
 `<NxButton>`, `<NxCode>`…) and call its shared messages: `common.greeting`,
 `common.footer.ignore`, and `common.footer.why`, which `<NxLayout>` writes in
 every footer. So:
@@ -316,7 +316,7 @@ upgrade the package:
 ```ts
 // mail.spec.ts
 import { expect, test } from 'bun:test';
-import type { Manifest } from '@nxgt/mail-i18n';
+import type { Manifest } from '@softistx/mail-i18n';
 import built from './dist/mail-manifest.json';
 
 const manifest = built as Manifest;
@@ -351,7 +351,7 @@ presets({ only: [] });
 ```
 
 Four more come from `i18n()`'s `templates` option, when the config loads —
-see `@nxgt/mail-i18n`'s
+see `@softistx/mail-i18n`'s
 [Templates from a package](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/guide/templates.md#templates-from-a-package):
 
 | Message | When |
@@ -362,13 +362,13 @@ see `@nxgt/mail-i18n`'s
 | `i18n: templates[0] and templates[1] both have welcome.vue — keep one with emails: [...], or write the project's own in its folder` | A plain `Error` when the config loads: another package ships an e-mail of the same name as a preset. Keep one with `only`, or write your own `emails/welcome.vue` |
 
 Every other failure is the build's, from the catalogues or the templates, and
-is in `@nxgt/mail-i18n`'s
+is in `@softistx/mail-i18n`'s
 [Troubleshooting](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/troubleshooting.md).
 
 ## See also
 
 - [The e-mails](emails.md) — each preset's placeholders, subject and messages.
-- `@nxgt/mail-ui`'s
+- `@softistx/mail-ui`'s
   [plugin](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-ui/docs/guide/plugin.md)
   — the brand and the theme the presets are built with.
 - [Samples](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/README.md)

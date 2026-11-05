@@ -3,7 +3,7 @@
  * Lists every `@nxgt/*` dependency or devDependency from outside this
  * repository whose locked version is behind npm's `latest`.
  *
- * `@nxgt/mail-i18n` depends on `@nxgt/i18n-vue` by range (`^0.2.0`), and the
+ * `@softistx/mail-i18n` depends on `@nxgt/i18n-vue` by range (`^0.2.0`), and the
  * specs run only the version `bun.lock` holds. A new release upstream is
  * therefore installed by every consumer the day it is published, and never
  * tested here until someone bumps the lock. This check is what makes

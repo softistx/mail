@@ -1,12 +1,12 @@
 /**
- * `@nxgt/mail-ui` — e-mail components in the style of `@nxgt/material-vue`,
+ * `@softistx/mail-ui` — e-mail components in the style of `@nxgt/material-vue`,
  * for a Maizzle project.
  *
  * ```ts
  * // maizzle.config.ts
- * import { defineMailConfig } from '@nxgt/mail-config';
- * import { i18n } from '@nxgt/mail-i18n';
- * import { ui, uiCatalogues } from '@nxgt/mail-ui';
+ * import { defineMailConfig } from '@softistx/mail-config';
+ * import { i18n } from '@softistx/mail-i18n';
+ * import { ui, uiCatalogues } from '@softistx/mail-ui';
  *
  * export default defineMailConfig({
  *   plugins: [

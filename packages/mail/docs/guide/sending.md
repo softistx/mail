@@ -6,7 +6,7 @@ idempotency key that makes a retry safe, scheduling a send ahead, what it
 answers, and what it throws.
 
 ```ts
-import { createMemoryMailer } from '@nxgt/mail';
+import { createMemoryMailer } from '@softistx/mail';
 
 const mailer = createMemoryMailer(); // in production, a transport's mailer
 
@@ -49,7 +49,7 @@ Depend on `Mailer`, not on a transport, so a test can pass the memory mailer
 where production passes SMTP:
 
 ```ts
-import type { Mailer } from '@nxgt/mail';
+import type { Mailer } from '@softistx/mail';
 
 export class Accounts {
 	constructor(private readonly mailer: Mailer) {}
@@ -111,8 +111,8 @@ fills the values only known at send time into a built Maizzle template — and a
 rendered e-mail is spread into the message and addressed:
 
 ```ts
-import { type Mailer } from '@nxgt/mail';
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import { type Mailer } from '@softistx/mail';
+import { createMailRenderer } from '@softistx/mail/renderer';
 
 const mails = createMailRenderer({ dir: 'dist' });
 
@@ -124,7 +124,7 @@ export async function sendVerification(mailer: Mailer, to: string, name: string,
 See [Rendering](rendering.md). Any function answering the same shape fits too:
 
 ```ts
-import type { Mailer, Rendered } from '@nxgt/mail';
+import type { Mailer, Rendered } from '@softistx/mail';
 
 // Hand-written: any function answering Rendered is accepted.
 function welcome(): Rendered {
@@ -158,7 +158,7 @@ is refused only when it holds a line break; quoting or encoding it in a header
 is the transport's job, which the conformance suite checks:
 
 ```ts
-import type { MailMessage, Rendered } from '@nxgt/mail';
+import type { MailMessage, Rendered } from '@softistx/mail';
 
 declare const rendered: Rendered;
 
@@ -192,7 +192,7 @@ mailbox exists is the receiving server's question.
 transport:
 
 ```ts
-import { addressOf, recipientsOf } from '@nxgt/mail';
+import { addressOf, recipientsOf } from '@softistx/mail';
 
 addressOf({ name: 'Ada', address: 'ada@example.com' }); // 'ada@example.com'
 recipientsOf({
@@ -213,7 +213,7 @@ addresses, the subject, the MIME structure — cannot be set here: `To`, `Cc`,
 the headers would reach an SMTP envelope as a recipient no check saw:
 
 ```ts
-import type { MailMessage, Rendered } from '@nxgt/mail';
+import type { MailMessage, Rendered } from '@softistx/mail';
 
 declare const rendered: Rendered;
 
@@ -242,7 +242,7 @@ the URL.
 RFC 2369's `List-Unsubscribe`), to spread into `headers`:
 
 ```ts
-import { listUnsubscribe } from '@nxgt/mail';
+import { listUnsubscribe } from '@softistx/mail';
 
 listUnsubscribe({ url: 'https://example.com/unsubscribe?token=s3cr3t' });
 // {
@@ -279,7 +279,7 @@ transport sends them unchanged. Spread them into `headers` — alone, as
 `headers: { ...listUnsubscribe({ url }) }`, or beside headers of your own:
 
 ```ts
-import { listUnsubscribe, type MailMessage, type Rendered } from '@nxgt/mail';
+import { listUnsubscribe, type MailMessage, type Rendered } from '@softistx/mail';
 
 declare const rendered: Rendered;
 declare const token: string;
@@ -310,8 +310,8 @@ writes the headers, and whatever signs the message must include them.
 
 | Transport | Who signs |
 | --- | --- |
-| `@nxgt/mail-resend` | Resend, with the DKIM key of your verified domain. Check that its `h=` names both headers in a received message's `DKIM-Signature` |
-| `@nxgt/mail-smtp` | Your relay, or nodemailer's own `dkim` option on the transporter you create. A relay that does not DKIM-sign leaves the headers unsigned, and the message fails the requirement |
+| `@softistx/mail-resend` | Resend, with the DKIM key of your verified domain. Check that its `h=` names both headers in a received message's `DKIM-Signature` |
+| `@softistx/mail-smtp` | Your relay, or nodemailer's own `dkim` option on the transporter you create. A relay that does not DKIM-sign leaves the headers unsigned, and the message fails the requirement |
 
 ### Which e-mails carry it
 
@@ -373,16 +373,16 @@ refused `url` is reported by the rule it broke, never quoted.
 
 ### Signing the token — `signUnsubscribeToken` and `verifyUnsubscribeToken`
 
-`@nxgt/mail/unsubscribe-token` makes the token and checks it on the `POST`,
+`@softistx/mail/unsubscribe-token` makes the token and checks it on the `POST`,
 with `node:crypto` only. It imports a Node built-in, so it is its own subpath:
-`@nxgt/mail` itself still runs anywhere.
+`@softistx/mail` itself still runs anywhere.
 
 ```ts
-import { listUnsubscribe } from '@nxgt/mail';
+import { listUnsubscribe } from '@softistx/mail';
 import {
 	signUnsubscribeToken,
 	verifyUnsubscribeToken,
-} from '@nxgt/mail/unsubscribe-token';
+} from '@softistx/mail/unsubscribe-token';
 
 const secret = process.env.UNSUBSCRIBE_SECRET as string; // at least 32 characters
 
@@ -423,7 +423,7 @@ would start a second one, so it is refused. `encodeURIComponent` and
 `url.href` — a `URL` object is a compile error:
 
 ```ts
-import { listUnsubscribe } from '@nxgt/mail';
+import { listUnsubscribe } from '@softistx/mail';
 
 declare const token: string;
 
@@ -460,8 +460,8 @@ was not encoded — keep the call inside the `try` that handles `MailError`.
 ### A realistic case — a newsletter, one URL per subscriber
 
 ```ts
-import { listUnsubscribe, MailError, type Mailer } from '@nxgt/mail';
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import { listUnsubscribe, MailError, type Mailer } from '@softistx/mail';
+import { createMailRenderer } from '@softistx/mail/renderer';
 
 // Yours: the subscriber store.
 declare function subscribersOf(list: string): AsyncIterable<{ id: string; email: string; name: string; token: string }>;
@@ -503,8 +503,8 @@ An attachment is a file's **bytes**, its name and its type:
 
 ```ts
 import { readFile } from 'node:fs/promises';
-import type { Mailer } from '@nxgt/mail';
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import type { Mailer } from '@softistx/mail';
+import { createMailRenderer } from '@softistx/mail/renderer';
 
 const mails = createMailRenderer({ dir: 'dist' });
 
@@ -537,8 +537,8 @@ Put a signed, expiring URL in the template instead; a
 `mailto:` only):
 
 ```ts
-import type { Mailer } from '@nxgt/mail';
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import type { Mailer } from '@softistx/mail';
+import { createMailRenderer } from '@softistx/mail/renderer';
 
 declare function signedUrl(key: string, expiresInSeconds: number): Promise<string>; // your storage
 
@@ -589,8 +589,8 @@ Then attach the image under that id on every send of the e-mail:
 
 ```ts
 import { readFile } from 'node:fs/promises';
-import type { MailAttachment, Mailer } from '@nxgt/mail';
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import type { MailAttachment, Mailer } from '@softistx/mail';
+import { createMailRenderer } from '@softistx/mail/renderer';
 
 const mails = createMailRenderer({ dir: 'dist' });
 
@@ -639,7 +639,7 @@ and would then choose which attachment the e-mail shows.
 
 **Portability.** Most desktop and mobile clients show inline images; some
 webmails list them as attachments too, or not at all. For a logo on every
-e-mail, an `https:` image — what `@nxgt/mail-ui`'s templates use — remains
+e-mail, an `https:` image — what `@softistx/mail-ui`'s templates use — remains
 the most portable choice; an inline image suits a picture that must show with
 remote images blocked, or that must not live on a public URL.
 
@@ -647,8 +647,8 @@ What each transport sends:
 
 | Transport | The `contentId` becomes |
 | --- | --- |
-| `@nxgt/mail-smtp` | nodemailer's `cid`: a `Content-ID` header, `Content-Disposition: inline`, the image in a `multipart/related` beside the HTML |
-| `@nxgt/mail-resend` | the attachment's `content_id` |
+| `@softistx/mail-smtp` | nodemailer's `cid`: a `Content-ID` header, `Content-Disposition: inline`, the image in a `multipart/related` beside the HTML |
+| `@softistx/mail-resend` | the attachment's `content_id` |
 | the memory mailer | kept on the attachment in `mailer.sent` |
 
 `checkMessage` refuses, naming where and never the id:
@@ -668,7 +668,7 @@ timeout, a dropped connection. Retrying it can deliver the e-mail twice.
 it once however often it is sent:
 
 ```ts
-import type { Mailer, Rendered } from '@nxgt/mail';
+import type { Mailer, Rendered } from '@softistx/mail';
 
 export async function sendReceipt(mailer: Mailer, order: { id: string; email: string }, rendered: Rendered): Promise<void> {
 	await mailer.send({
@@ -704,8 +704,8 @@ const wrongToo = crypto.randomUUID(); // the same
 | Transport | Effect |
 | --- | --- |
 | `createMemoryMailer()` | The same message under a key it already delivered answers that delivery's `messageId`, and delivers nothing more; a different message under that key is a `MailRefused`. A send that failed leaves its key free. See [Testing — idempotency](testing.md#idempotencykey--a-retry-delivers-once) |
-| `@nxgt/mail-resend` | Sent as Resend's `Idempotency-Key` header. Resend keeps a key for 24 hours: a retry within them answers the first send's id and delivers nothing more; the same key with a different message is refused (`MailRefused`) |
-| `@nxgt/mail-smtp` | Ignored: SMTP has no such mechanism, so a message sent twice is delivered twice |
+| `@softistx/mail-resend` | Sent as Resend's `Idempotency-Key` header. Resend keeps a key for 24 hours: a retry within them answers the first send's id and delivers nothing more; the same key with a different message is refused (`MailRefused`) |
+| `@softistx/mail-smtp` | Ignored: SMTP has no such mechanism, so a message sent twice is delivered twice |
 
 A transport that cannot deduplicate ignores the key; it never refuses the
 message for carrying one. So a key is always safe to set, and only makes a
@@ -730,7 +730,7 @@ Sending it again fails again: give that e-mail its own key.
 A retry from a queue, with the key the job carries:
 
 ```ts
-import { MailFailure, type Mailer, type MailMessage } from '@nxgt/mail';
+import { MailFailure, type Mailer, type MailMessage } from '@softistx/mail';
 
 // Yours: the queue that runs a job again later.
 declare function retryLater(job: { message: MailMessage }, delaySeconds: number): Promise<void>;
@@ -754,8 +754,8 @@ retried, with exponential backoff and full jitter, and the second reaches the
 caller at once, unchanged:
 
 ```ts
-import { type MailMessage, withRetry } from '@nxgt/mail';
-import { createResendMailer } from '@nxgt/mail-resend';
+import { type MailMessage, withRetry } from '@softistx/mail';
+import { createResendMailer } from '@softistx/mail-resend';
 
 declare const receipt: MailMessage;
 
@@ -794,12 +794,12 @@ not all retry at the same moment.
 
 A message with no `idempotencyKey` of its own gets one — `crypto.randomUUID()`,
 generated **once** for this logical send, and reused on every retry of it, so
-a transport that deduplicates (`@nxgt/mail-resend`) delivers the e-mail once
+a transport that deduplicates (`@softistx/mail-resend`) delivers the e-mail once
 however many attempts it took. A message that already carries a key keeps it
 untouched:
 
 ```ts
-import type { Mailer } from '@nxgt/mail';
+import type { Mailer } from '@softistx/mail';
 
 declare const mailer: Mailer; // wrapped in withRetry
 
@@ -821,7 +821,7 @@ not — so a message sent twice over SMTP is delivered twice. This matters most
 for an **ambiguous** SMTP failure: a timeout while waiting for the response to
 the `DATA` command, after the message itself was already transmitted. The
 server may have accepted it, or the connection may have dropped before its
-answer arrived — nothing tells the two apart. `@nxgt/mail-smtp` throws
+answer arrived — nothing tells the two apart. `@softistx/mail-smtp` throws
 `MailFailure` for it, exactly as for a connection that never reached the
 server at all: **nothing is known to have been sent** is the honest answer
 either way, and treating it as a hard failure that must not be retried would
@@ -838,7 +838,7 @@ it caught — still `instanceof MailFailure`, its `cause` still the transport's
 own error — with `attempts` added, the number of tries made:
 
 ```ts
-import { MailError, MailFailure, type Mailer, type MailMessage, type RetryExhausted } from '@nxgt/mail';
+import { MailError, MailFailure, type Mailer, type MailMessage, type RetryExhausted } from '@softistx/mail';
 
 declare const mailer: Mailer; // wrapped in withRetry
 declare const receipt: MailMessage;
@@ -878,7 +878,7 @@ is called rejects at once, with `signal.reason`, before the wrapped mailer is
 ever called — zero attempts, not one.
 
 ```ts
-import type { Mailer, MailMessage } from '@nxgt/mail';
+import type { Mailer, MailMessage } from '@softistx/mail';
 
 declare const mailer: Mailer; // wrapped in withRetry, with { signal: controller.signal }
 declare const controller: AbortController;
@@ -901,7 +901,7 @@ package.
 **The pattern**, generic — a database row per send, and a job that reads it:
 
 ```ts
-import { MailFailure, type Mailer, type MailMessage } from '@nxgt/mail';
+import { MailFailure, type Mailer, type MailMessage } from '@softistx/mail';
 
 // Yours: one row per send, its own idempotencyKey generated once, when it is
 // first queued — never regenerated by a retry.
@@ -945,8 +945,8 @@ message, in the same order — **never a throw for one message's own
 outcome**, unlike `send`:
 
 ```ts
-import { sendBatch } from '@nxgt/mail';
-import type { Mailer, MailMessage } from '@nxgt/mail';
+import { sendBatch } from '@softistx/mail';
+import type { Mailer, MailMessage } from '@softistx/mail';
 
 declare const mailer: Mailer;
 declare const messages: readonly MailMessage[];
@@ -977,8 +977,8 @@ anything is attempted.
 
 | Transport | What `sendBatch` does |
 | --- | --- |
-| `@nxgt/mail-resend` | Calls Resend's `POST /emails/batch`, up to 100 messages per request — see [`@nxgt/mail-resend`'s guide](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-resend/docs/guide/setup.md#sendbatch) |
-| `@nxgt/mail-smtp` | No batching of its own: falls back to sending each message in turn over `send` — one by one, over whatever connection the transporter you configured pools |
+| `@softistx/mail-resend` | Calls Resend's `POST /emails/batch`, up to 100 messages per request — see [`@softistx/mail-resend`'s guide](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-resend/docs/guide/setup.md#sendbatch) |
+| `@softistx/mail-smtp` | No batching of its own: falls back to sending each message in turn over `send` — one by one, over whatever connection the transporter you configured pools |
 | a `Mailer` with no `sendBatch` | The same fallback: one `send` per message, in order |
 
 **A transport implements `sendBatch` only to use its provider's own
@@ -1008,8 +1008,8 @@ from the receipts, or find every e-mail of one account. A record maps a name
 to a value:
 
 ```ts
-import type { Mailer } from '@nxgt/mail';
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import type { Mailer } from '@softistx/mail';
+import { createMailRenderer } from '@softistx/mail/renderer';
 
 const mails = createMailRenderer({ dir: 'dist' });
 
@@ -1032,8 +1032,8 @@ recipient never sees it, and no transport writes it into the message:
 
 | Transport | `tags` become |
 | --- | --- |
-| `@nxgt/mail-resend` | Resend's `tags`, a list of `{ name, value }`: shown in its dashboard, sent with its webhook events. At most 75 per e-mail, as Resend allows — more is a `MailRefused` before anything is sent |
-| `@nxgt/mail-smtp` | nothing: SMTP has no tags, and the transport ignores them, as it ignores `idempotencyKey` |
+| `@softistx/mail-resend` | Resend's `tags`, a list of `{ name, value }`: shown in its dashboard, sent with its webhook events. At most 75 per e-mail, as Resend allows — more is a `MailRefused` before anything is sent |
+| `@softistx/mail-smtp` | nothing: SMTP has no tags, and the transport ignores them, as it ignores `idempotencyKey` |
 | the memory mailer | kept on the message in `mailer.sent`, and part of what makes two messages the same under an `idempotencyKey` |
 
 **Not personal data.** Tags land in the provider's logs and in every webhook
@@ -1054,7 +1054,7 @@ The rule already refuses `@` and `.`, so an e-mail address cannot be a tag.
 would otherwise build yourself:
 
 ```ts
-import type { Mailer, Rendered } from '@nxgt/mail';
+import type { Mailer, Rendered } from '@softistx/mail';
 
 export async function sendTrialEndingSoon(mailer: Mailer, user: { email: string }, rendered: Rendered, trialEndsAt: Date): Promise<void> {
 	const scheduledAt = new Date(trialEndsAt.getTime() - 3 * 24 * 60 * 60 * 1000); // three days before it ends
@@ -1075,7 +1075,7 @@ that is accepted on one is accepted on any other:
 
 The 30-day bound is [Resend's own limit](https://resend.com/docs/dashboard/emails/schedule-email)
 ("Emails can be scheduled up to 30 days in advance"), held here for every
-transport — not only Resend's — so a message built against `@nxgt/mail`
+transport — not only Resend's — so a message built against `@softistx/mail`
 alone is never accepted in testing and refused in production because the
 transport changed.
 
@@ -1084,8 +1084,8 @@ transport changed.
 | Transport | Effect |
 | --- | --- |
 | `createMemoryMailer()` | Accepts it and records it on the message in `mailer.sent`. Included in the idempotency fingerprint: the same key rescheduled to a different moment is a `MailRefused`, as a different message under that key always is |
-| `@nxgt/mail-resend` | Sent as Resend's `scheduled_at`, ISO 8601 (`message.scheduledAt.toISOString()`). Resend answers an id right away; the e-mail itself goes out later. Cancel it with the mailer's own `cancel(messageId)`, or move it with `reschedule(messageId, scheduledAt)` — see [`@nxgt/mail-resend`'s guide](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-resend/docs/guide/setup.md#cancel-and-reschedule) |
-| `@nxgt/mail-smtp` | Refused with `MailRefused`: `send: scheduledAt is not supported — SMTP has no way to schedule a send, and sending it now would be wrong`. SMTP has no notion of a later send, and sending it at once instead would silently ignore what was asked |
+| `@softistx/mail-resend` | Sent as Resend's `scheduled_at`, ISO 8601 (`message.scheduledAt.toISOString()`). Resend answers an id right away; the e-mail itself goes out later. Cancel it with the mailer's own `cancel(messageId)`, or move it with `reschedule(messageId, scheduledAt)` — see [`@softistx/mail-resend`'s guide](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-resend/docs/guide/setup.md#cancel-and-reschedule) |
+| `@softistx/mail-smtp` | Refused with `MailRefused`: `send: scheduledAt is not supported — SMTP has no way to schedule a send, and sending it now would be wrong`. SMTP has no notion of a later send, and sending it at once instead would silently ignore what was asked |
 
 **A transport that cannot schedule must refuse the message, never send it at
 once**: the conformance suite's `send.scheduled` sends a message a day ahead
@@ -1129,7 +1129,7 @@ function like `statusOf` below stops compiling instead of answering
 `undefined`.
 
 ```ts
-import { MailError, type MailErrorCode, type Mailer, type MailMessage } from '@nxgt/mail';
+import { MailError, type MailErrorCode, type Mailer, type MailMessage } from '@softistx/mail';
 
 export function statusOf(code: MailErrorCode): number {
 	switch (code) {
@@ -1167,8 +1167,8 @@ The account is created whatever happens to the e-mail; what the visitor is told
 depends on whether the e-mail left:
 
 ```ts
-import { MailError, type Mailer } from '@nxgt/mail';
-import { type MailRenderer } from '@nxgt/mail/renderer';
+import { MailError, type Mailer } from '@softistx/mail';
+import { type MailRenderer } from '@softistx/mail/renderer';
 
 // Yours: your user store, your token issuer.
 declare function createUser(email: string): Promise<{ id: string; email: string; name: string }>;

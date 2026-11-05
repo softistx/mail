@@ -50,7 +50,7 @@ describe('a component installed from npm', () => {
 		rmSync(root, { recursive: true, force: true });
 		const files: Record<string, string> = {
 			'maizzle.config.ts': [
-				"import { defineMailConfig } from '@nxgt/mail-config';",
+				"import { defineMailConfig } from '@softistx/mail-config';",
 				"import { ui } from '../../src/index';",
 				'export default defineMailConfig({',
 				"  plugins: [ui({ brand: { name: 'Acme' } })],",

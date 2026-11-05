@@ -36,7 +36,7 @@ export type RetryExhausted = MailFailure & { readonly attempts: number };
 
 /**
  * The hooks `withRetry` calls for anything that would otherwise make a test
- * wait or be non-deterministic. Not exported from `@nxgt/mail`'s index: a
+ * wait or be non-deterministic. Not exported from `@softistx/mail`'s index: a
  * consumer never sets these, and `retry.spec.ts` reaches for
  * {@link createRetryingMailer} directly, with a `sleep` that resolves at
  * once and a `random` it controls, instead of waiting on a real timer.
@@ -224,8 +224,8 @@ export function createRetryingMailer(
  * the first one. A {@link MailRefused} never is: sending it again fails again.
  *
  * ```ts
- * import { withRetry } from '@nxgt/mail';
- * import { createResendMailer } from '@nxgt/mail-resend';
+ * import { withRetry } from '@softistx/mail';
+ * import { createResendMailer } from '@softistx/mail-resend';
  *
  * const mailer = withRetry(createResendMailer({ apiKey: process.env.RESEND_API_KEY ?? '' }));
  * ```
@@ -236,7 +236,7 @@ export function createRetryingMailer(
  * outright** — it has no such mechanism — so a retry after an *ambiguous*
  * SMTP failure (a timeout waiting for the response to `DATA`, where the
  * server may have already accepted the message) can still duplicate the
- * e-mail. `@nxgt/mail-smtp` throws `MailFailure` for exactly that case, as
+ * e-mail. `@softistx/mail-smtp` throws `MailFailure` for exactly that case, as
  * every other outage — an ambiguous failure is still "nothing is known to
  * have been sent" — so `withRetry` retries it like any other; there is no
  * way to tell it apart from a connection that never reached the server at

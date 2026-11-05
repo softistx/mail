@@ -75,9 +75,9 @@ describe('tracked, on runtime dependencies', () => {
 		const withRuntime: Manifest[] = [
 			{
 				dir: 'mail-i18n',
-				name: '@nxgt/mail-i18n',
+				name: '@softistx/mail-i18n',
 				dependencies: { '@nxgt/i18n-vue': '^0.2.0' },
-				devDependencies: { '@nxgt/mail-config': 'workspace:*' },
+				devDependencies: { '@softistx/mail-config': 'workspace:*' },
 			},
 		];
 		expect(

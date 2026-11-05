@@ -10,7 +10,7 @@ either finds it.
 | Word | Means | Not |
 | --- | --- | --- |
 | **project** | A Maizzle 6 project of transactional e-mails — the official starter: `emails/`, `locales/`, `components/`, `public/`, `maizzle.config.ts` — served with `maizzle serve`, built with `maizzle build` | "workspace", "app" (the application is what sends the e-mails) |
-| **e-mail** | One kind of transactional e-mail an application sends: *the verification e-mail*, *the password-reset e-mail*. Also, in prose, the thing that lands in an inbox | "mail" in prose — kept only in identifiers (`@nxgt/mail`, `Mailer`, `MailFailure`); "email", "mail message" |
+| **e-mail** | One kind of transactional e-mail an application sends: *the verification e-mail*, *the password-reset e-mail*. Also, in prose, the thing that lands in an inbox | "mail" in prose — kept only in identifiers (`@softistx/mail`, `Mailer`, `MailFailure`); "email", "mail message" |
 | **template** | The one file that lays out an e-mail, for every locale: `emails/verify-email.vue`. Its text is keys into the catalogues, never words | "layout" (a layout is a component a template is placed in); "view"; one template *per language* — there is none |
 | **catalogue** | One JSON file of messages for one locale: `locales/fr.json` | "translation file", "dictionary", "bundle", "resources" |
 | **message** | In a catalogue: one ICU string under a `camelCase` or `kebab-case` key, `verify-email.title`, written in a template as `t('verify-email.title')`. When sending: the `MailMessage` handed to `send`. The context says which; when both are near, write *the `MailMessage`* | the text of an error (say *the error's `message`*) |
@@ -20,12 +20,12 @@ either finds it.
 | **subject** | The message `<email>.subject` in the catalogues — `verify-email.subject` — required for every e-mail. At send time, each run of line breaks in it becomes a space | "title" (a title is a message the template writes); a subject written in the template — there is none |
 | **locale** | A language tag an e-mail is built and sent in: `en`, `fr`, `pt-BR`. **The recipient's**, usually a field of the user, not the language of the request that triggered the send | "language" when a region may matter; "lang" |
 | **fallback locale** | The locale used when none of the wanted ones is built, and the reference every other catalogue is checked against: its keys are the keys every locale must hold | "default language", "source locale", "base locale" |
-| **component** | A Vue single-file component a template uses as a tag, with no import: one of Maizzle's (`<Button>`), one of `@nxgt/mail-ui`'s (`<NxButton>`), or the project's own in `components/`. The project's replaces a package's of the same name | "partial", "widget", "block"; "template" |
+| **component** | A Vue single-file component a template uses as a tag, with no import: one of Maizzle's (`<Button>`), one of `@softistx/mail-ui`'s (`<NxButton>`), or the project's own in `components/`. The project's replaces a package's of the same name | "partial", "widget", "block"; "template" |
 | **layout** | The component a template is placed in, which draws the page around it and imports Tailwind and the theme: `<NxLayout>` | "template"; "wrapper" (a wrapper is what the i18n plugin generates) |
 | **theme token** | One named CSS value of the theme, by Tailwind namespace — `color.primary` — written as `--color-primary` in `@theme` and used as a class, `bg-primary` | "variable", "design token" alone |
 | **tint** | A theme token that is a colour mixed over the background at a fixed share, flattened to hex: `--color-primary-15`, used as `bg-primary-15`. It stands for `@nxgt/material-vue`'s alpha class `bg-primary/15`, which a mail client would drop, and follows its colour when a project overrides it | "alpha", "opacity", "shade" |
 | **brand** | Who sends the e-mails, given to `ui({ brand })`: a name, a URL, a logo. The layout's header and footer show it, and a template reads it as `brand` | "company", "tenant", "sender" (the sender is the `from` address) |
-| **preset** | A ready-made e-mail `@nxgt/mail-presets` ships — its template and its messages, as `verify-email` — built by the project with its own brand and theme through `i18n({ templates, catalogues })`. A template of the same name in `emails/` replaces it | "plugin" (a plugin is a partial Maizzle config); "sample" (a sample is a preset's built HTML, kept in the repository); "starter", "default template" |
+| **preset** | A ready-made e-mail `@softistx/mail-presets` ships — its template and its messages, as `verify-email` — built by the project with its own brand and theme through `i18n({ templates, catalogues })`. A template of the same name in `emails/` replaces it | "plugin" (a plugin is a partial Maizzle config); "sample" (a sample is a preset's built HTML, kept in the repository); "starter", "default template" |
 | **shared message** | A message a package ships for every project, under `common.` — `common.footer.why` — given to `i18n({ catalogues })` and overridden by the project's catalogue key by key | "default message", "built-in translation" |
 
 ## Building — in the project
@@ -45,7 +45,7 @@ either finds it.
 | **renderer** | What `createMailRenderer` answers: `render(email, variables)` reads the built files and the manifest, fills the placeholders, escaped, and answers `Rendered` | "template engine" — nothing is evaluated; "compiler" |
 | **rendered** | The `Rendered` shape, `{ subject, html, text }`: one e-mail in one locale, every variable filled and escaped. Any function answering it is accepted where the renderer's answer is | "compiled", "output" |
 
-## Sending — `@nxgt/mail`
+## Sending — `@softistx/mail`
 
 | Word | Means | Not |
 | --- | --- | --- |
@@ -65,11 +65,11 @@ either finds it.
 | **outbox** | The memory mailer's record of what it accepted, `mailer.sent`, oldest first | "inbox" — nothing here receives e-mail; "queue" — nothing waits in it |
 | **attempts** | How many sends reached the hand-over, failed ones included. A refused e-mail never reaches it. What proves nothing is retried in secret | "tries", "calls" — a refused send is a call but not an attempt |
 
-## Checking a transport — `@nxgt/mail/conformance`
+## Checking a transport — `@softistx/mail/conformance`
 
 | Word | Means | Not |
 | --- | --- | --- |
-| **conformance suite** | The cases every transport must pass, run by `describeMailer`: a send answers `SentMail`, an e-mail is delivered byte for byte, an outage throws `MailFailure` from `@nxgt/mail`, nothing is retried | "test suite" alone (a transport has its own tests beside it); "compliance" |
+| **conformance suite** | The cases every transport must pass, run by `describeMailer`: a send answers `SentMail`, an e-mail is delivered byte for byte, an outage throws `MailFailure` from `@softistx/mail`, nothing is retried | "test suite" alone (a transport has its own tests beside it); "compliance" |
 | **case** | One entry of the conformance suite, as data: an `id` such as `failure.outage`, a title, and a `run` that throws on failure | "test" (a case becomes a test once a runner describes it) |
 | **harness** | What a transport author writes for the suite: `open()` answers a fresh mailer, a way to read back what was delivered, optionally faults, and a `close` | "fixture", "setup" |
 | **delivered** | What the receiving end of a harness got — the test server, the recorded request, the outbox — read back as `{ to, subject, html, text, attachments, scheduledAt }` | "sent" (what the mailer was asked to send) |

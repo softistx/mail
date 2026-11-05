@@ -1,9 +1,9 @@
-import { defineMailConfig } from '@nxgt/mail-config';
-import { i18n } from '@nxgt/mail-i18n';
-import { presets } from '@nxgt/mail-presets';
-import { ui, uiCatalogues } from '@nxgt/mail-ui';
+import { defineMailConfig } from '@softistx/mail-config';
+import { i18n } from '@softistx/mail-i18n';
+import { presets } from '@softistx/mail-presets';
+import { ui, uiCatalogues } from '@softistx/mail-ui';
 
-// The fixture's config, with @nxgt/mail-ui and @nxgt/mail-presets installed
+// The fixture's config, with @softistx/mail-ui and @softistx/mail-presets installed
 // in node_modules/ — the build spec copies them there — as a project has them.
 const mails = presets();
 

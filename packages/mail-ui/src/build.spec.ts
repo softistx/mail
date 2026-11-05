@@ -115,7 +115,7 @@ describe('a project built with the ui plugin', () => {
 
 	test('writes the types of brand for the editor, in .maizzle/ where the starter looks', async () => {
 		expect(await read('.maizzle/nxgt-mail-ui.d.ts')).toContain(
-			"import type {} from '@nxgt/mail-ui';",
+			"import type {} from '@softistx/mail-ui';",
 		);
 	});
 
@@ -926,7 +926,7 @@ describe.each([
 			rmSync(root, { recursive: true, force: true });
 			const files: Record<string, string> = {
 				'maizzle.config.ts': [
-					"import { defineMailConfig } from '@nxgt/mail-config';",
+					"import { defineMailConfig } from '@softistx/mail-config';",
 					"import { ui } from '../../../src/index';",
 					"export default defineMailConfig({ plugins: [ui({ brand: { name: 'Acme' } })] });",
 				].join('\n'),
@@ -980,8 +980,8 @@ describe('a data component given what the build cannot draw', () => {
 			rmSync(root, { recursive: true, force: true });
 			const files: Record<string, string> = {
 				'maizzle.config.ts': [
-					"import { defineMailConfig } from '@nxgt/mail-config';",
-					"import { i18n } from '@nxgt/mail-i18n';",
+					"import { defineMailConfig } from '@softistx/mail-config';",
+					"import { i18n } from '@softistx/mail-i18n';",
 					"import { ui, uiCatalogues } from '../../../src/index';",
 					"export default defineMailConfig({ plugins: [ui({ brand: { name: 'Acme' } }), i18n({ locales: ['en'], catalogues: [uiCatalogues] })] });",
 				].join('\n'),
@@ -1036,7 +1036,7 @@ describe('a tag that resolves to no component', () => {
 	};
 	const config = (vue = '') =>
 		[
-			"import { defineMailConfig } from '@nxgt/mail-config';",
+			"import { defineMailConfig } from '@softistx/mail-config';",
 			"import { ui } from '../../../src/index';",
 			`export default defineMailConfig({ plugins: [ui({ brand: { name: 'Acme' } })]${vue} });`,
 		].join('\n');
@@ -1097,7 +1097,7 @@ describe('a tag that resolves to no component', () => {
 
 /**
  * A generic spec suggested by an earlier review: every prop of every
- * `@nxgt/mail-ui` component, given `placeholder('x')` (`{{ x }}`), reaches
+ * `@softistx/mail-ui` component, given `placeholder('x')` (`{{ x }}`), reaches
  * one of the two outcomes `test/placeholder-props.ts` declares — the table
  * itself is read from each component's `defineProps`, so a new component or
  * prop with no declared expectation fails the first test below.
@@ -1140,8 +1140,8 @@ describe('the generic placeholder spec of every component and every prop', () =>
 			rmSync(root, { recursive: true, force: true });
 			const files: Record<string, string> = {
 				'maizzle.config.ts': [
-					"import { defineMailConfig } from '@nxgt/mail-config';",
-					"import { i18n } from '@nxgt/mail-i18n';",
+					"import { defineMailConfig } from '@softistx/mail-config';",
+					"import { i18n } from '@softistx/mail-i18n';",
 					"import { ui, uiCatalogues } from '../../../src/index';",
 					"export default defineMailConfig({ plugins: [ui({ brand: { name: 'Acme' } }), i18n({ locales: ['en'], catalogues: [uiCatalogues] })] });",
 				].join('\n'),
@@ -1211,8 +1211,8 @@ describe('the generic placeholder spec of every component and every prop', () =>
 				rmSync(root, { recursive: true, force: true });
 				const files: Record<string, string> = {
 					'maizzle.config.ts': [
-						"import { defineMailConfig } from '@nxgt/mail-config';",
-						"import { i18n } from '@nxgt/mail-i18n';",
+						"import { defineMailConfig } from '@softistx/mail-config';",
+						"import { i18n } from '@softistx/mail-i18n';",
 						"import { ui, uiCatalogues } from '../../../../src/index';",
 						"export default defineMailConfig({ plugins: [ui({ brand: { name: 'Acme' } }), i18n({ locales: ['en'], catalogues: [uiCatalogues] })] });",
 					].join('\n'),
@@ -1240,8 +1240,8 @@ describe('a right-to-left locale', () => {
 		rmSync(root, { recursive: true, force: true });
 		const files: Record<string, string> = {
 			'maizzle.config.ts': [
-				"import { defineMailConfig } from '@nxgt/mail-config';",
-				"import { i18n } from '@nxgt/mail-i18n';",
+				"import { defineMailConfig } from '@softistx/mail-config';",
+				"import { i18n } from '@softistx/mail-i18n';",
 				"import { ui } from '../../../src/index';",
 				"export default defineMailConfig({ plugins: [ui({ brand: { name: 'Acme' } }), i18n({ locales: ['en', 'ar'] })] });",
 			].join('\n'),
@@ -1358,7 +1358,7 @@ describe('dark mode: a text colour flips only if its own ground does', () => {
 		rmSync(root, { recursive: true, force: true });
 		const files: Record<string, string> = {
 			'maizzle.config.ts': [
-				"import { defineMailConfig } from '@nxgt/mail-config';",
+				"import { defineMailConfig } from '@softistx/mail-config';",
 				"import { ui } from '../../../src/index';",
 				'export default defineMailConfig({',
 				'  plugins: [',

@@ -2,7 +2,7 @@
 
 `send` resolves only once the SMTP server has accepted the message for every
 recipient. Otherwise
-it rejects with one of the two classes of its `@nxgt/mail` peer — this package
+it rejects with one of the two classes of its `@softistx/mail` peer — this package
 defines no error class, so `error instanceof MailFailure` holds whichever
 transport the application wires:
 
@@ -24,7 +24,7 @@ can see it. SMTP cannot deduplicate — the transport ignores
 ([Setting up — the idempotency key](setup.md#the-idempotency-key)).
 
 ```ts
-import { MailError, type MailErrorCode, type Mailer, type MailMessage } from '@nxgt/mail';
+import { MailError, type MailErrorCode, type Mailer, type MailMessage } from '@softistx/mail';
 
 function statusOf(code: MailErrorCode): number {
 	switch (code) {
@@ -95,7 +95,7 @@ The error is nodemailer's, untouched: read `code`, `responseCode`, `command`
 and `response` from it to log what the server said.
 
 ```ts
-import { MailError } from '@nxgt/mail';
+import { MailError } from '@softistx/mail';
 
 try {
 	await mailer.send(message);
@@ -124,7 +124,7 @@ your logs must not hold one.
 | `send: the SMTP server could not take <n> of <total> recipients, and may have delivered to the others` | `MailFailure` | Some recipients refused, one at least for now, the others accepted |
 | `send: from is missing — give the message a from, or createSmtpMailer a default one` | `MailRefused` | A message without `from`, on a mailer without a default. The transporter is not called |
 | `send: scheduledAt is not supported — SMTP has no way to schedule a send, and sending it now would be wrong` | `MailRefused` | A message with `scheduledAt`. The transporter is not called |
-| `send: …` from `checkMessage` | `MailRefused` | A message no transport hands over — see [`@nxgt/mail`'s troubleshooting](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/troubleshooting.md#sending) |
+| `send: …` from `checkMessage` | `MailRefused` | A message no transport hands over — see [`@softistx/mail`'s troubleshooting](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/troubleshooting.md#sending) |
 
 ## Wiring — a `TypeError`
 
@@ -141,5 +141,5 @@ when `createSmtpMailer` is called, never at the first send:
 
 - [Troubleshooting](../troubleshooting.md) — each message, its cause and its
   fix.
-- [`@nxgt/mail` — sending](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md)
+- [`@softistx/mail` — sending](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md)
   — the errors, from the caller's side.

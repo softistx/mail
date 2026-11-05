@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { emailKey } from '@nxgt/mail-i18n';
+import { emailKey } from '@softistx/mail-i18n';
 import { PRESETS, presetCatalogues, presets, TEMPLATES_DIR } from './presets';
 
 const refuses = (options: unknown, message: string) =>

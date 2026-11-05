@@ -26,13 +26,13 @@ such project repeats. Steve chose this direction on 2026-09-26.
 
 What survives from the first plan:
 
-- `@nxgt/mail` (step 1): the `Mailer` port, the errors, the memory mailer,
+- `@softistx/mail` (step 1): the `Mailer` port, the errors, the memory mailer,
   `pickLocale`, the conformance suite. It gains the run-time renderer.
 - The ICU catalogue checks of `@nxgt/mail-build` (keys in every locale,
   arguments declared the same way, camelCase keys), moved into
-  `@nxgt/mail-i18n`.
+  `@softistx/mail-i18n`.
 - The components, theme and shared messages of `@nxgt/mail-preset`, moved into
-  `@nxgt/mail-ui` under a prefix.
+  `@softistx/mail-ui` under a prefix.
 - The SMTP and Resend transports (written, paused before their PR).
 
 What goes: `@nxgt/mail-build` — the compiler, the HTML scanner, the generated
@@ -77,9 +77,9 @@ maizzle.config.ts            a few lines
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
-import { i18n } from '@nxgt/mail-i18n';
-import { ui } from '@nxgt/mail-ui';
+import { defineMailConfig } from '@softistx/mail-config';
+import { i18n } from '@softistx/mail-i18n';
+import { ui } from '@softistx/mail-ui';
 
 export default defineMailConfig({
   plugins: [ui({ brand: { primary: '#4f46e5' } }), i18n({ locales: ['en', 'fr'], fallbackLocale: 'en' })],
@@ -103,7 +103,7 @@ and `dist/mail-manifest.json` — each e-mail's variables, and its subject per
 locale. The application sends:
 
 ```ts
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import { createMailRenderer } from '@softistx/mail/renderer';
 
 const mails = createMailRenderer({ dir: 'dist', getLanguage: () => user.locale });
 await mailer.send({ to, ...mails.render('verify-email', { name, link }) });
@@ -115,7 +115,7 @@ await mailer.send({ to, ...mails.render('verify-email', { name, link }) });
 
 Merged in PR #1.
 
-## Step 1 — `@nxgt/mail`, the run-time core ✅
+## Step 1 — `@softistx/mail`, the run-time core ✅
 
 Merged in PR #2: `Rendered`, `MailMessage`, `Mailer`, `MailFailure` and
 `MailRefused`, `createMemoryMailer`, `pickLocale`, `./conformance`.
@@ -129,10 +129,10 @@ Merged in PR #7.
 - Rewrite `docs/vocabulary.md` for the new words (*project*, *plugin*,
   *placeholder*, *manifest*); drop *render function* and *preset*.
 
-**Done when:** the green bar passes with `@nxgt/mail` alone, and no document
+**Done when:** the green bar passes with `@softistx/mail` alone, and no document
 names a removed package except as history.
 
-## Step 3 — `@nxgt/mail-config` ✅
+## Step 3 — `@softistx/mail-config` ✅
 
 Merged in PR #8. `defineMailConfig({ plugins, ...project })`:
 
@@ -160,7 +160,7 @@ Merged in PR #8. `defineMailConfig({ plugins, ...project })`:
 `beforeRender` hooks both applied, in order; the project's config overrides a
 plugin's key; the production config minifies.
 
-## Step 4 — `@nxgt/mail-i18n` ✅
+## Step 4 — `@softistx/mail-i18n` ✅
 
 Merged in PR #9. `i18n({ locales, fallbackLocale, dir = 'locales', emails = 'emails', layout = 'nested' })`,
 a plugin for `defineMailConfig` (`fallbackLocale` defaults to the first locale):
@@ -203,7 +203,7 @@ a plugin for `defineMailConfig` (`fallbackLocale` defaults to the first locale):
 a plural and a date; each build failure has a spec with its exact message;
 `maizzle serve` lists both locales; the manifest matches a golden file.
 
-## Step 5 — `@nxgt/mail-ui` ✅
+## Step 5 — `@softistx/mail-ui` ✅
 
 Merged in PR #10.
 
@@ -228,7 +228,7 @@ inlined styles. No dependency on material-vue.
   name; the tints follow.
 - **The shared messages** `common.greeting`, `common.footer.why`,
   `common.footer.ignore`, in `en` and `fr`: `uiCatalogues`, given to
-  `i18n({ catalogues: [uiCatalogues] })`, a new option of `@nxgt/mail-i18n`
+  `i18n({ catalogues: [uiCatalogues] })`, a new option of `@softistx/mail-i18n`
   that merges package catalogues under the project's, key by key.
 
 **Done when:** the fixture project renders with `ui()` and with one token and
@@ -236,7 +236,7 @@ one message overridden ✅; the rendered HTML is checked against caniemail data
 for Gmail, Outlook and Apple Mail ✅ (Maizzle's own check, in the build spec)
 — and Steve's part, still open: looked at in the real clients.
 
-## Step 5b — `@nxgt/mail-ui`, the second set ✅
+## Step 5b — `@softistx/mail-ui`, the second set ✅
 
 The material-vue components that fit an e-mail and are not in the first set,
 each a table with inlined styles and material-vue's props: `NxTable` (and its
@@ -259,20 +259,20 @@ breakdown cards ✅ (fixture `summary.vue`: `html-align` and
 `html-aria-hidden`, the arrows being characters hidden from a reader and left
 out of the plain text).
 
-## Step 5c — `@nxgt/mail-presets` ✅
+## Step 5c — `@softistx/mail-presets` ✅
 
 Steve's request (2026-09-26): « ajouter mail-presets avec des samples de
 templates built », and his choices: a source a project builds with its own
 brand and theme, plus the built HTML committed as samples; all four groups of
 templates.
 
-- **Nine presets**, each a template of `@nxgt/mail-ui` components and its
+- **Nine presets**, each a template of `@softistx/mail-ui` components and its
   messages in `en` and `fr`: `verify-email`, `reset-password`,
   `password-changed`, `email-changed` (accounts); `sign-in-code`,
   `magic-link` (passwordless); `new-sign-in` (security); `welcome`,
   `invitation` (lifecycle).
 - **`presets({ only })`** answers `{ templates, catalogues }` for
-  `i18n({ templates, catalogues })`. `@nxgt/mail-i18n` gains `templates`:
+  `i18n({ templates, catalogues })`. `@softistx/mail-i18n` gains `templates`:
   folders of templates under the project's `emails/`, whose template of the
   same name replaces a package's.
 - **`samples/`**: every preset built in each locale with the brand `Acme`,
@@ -284,7 +284,7 @@ templates.
 Maizzle's caniemail check reports only `html-align` for each preset ✅.
 Merged in PR #11.
 
-## Step 6 — The run-time renderer, in `@nxgt/mail` ✅
+## Step 6 — The run-time renderer, in `@softistx/mail` ✅
 
 `createMailRenderer({ dir, getLanguage, fallbackLocale })`, still with no
 dependency:
@@ -311,7 +311,7 @@ again); a missing, unknown or non-text variable, an unknown e-mail or locale
 throws a plain `Error` or `TypeError` — a mistake in the calling code. The
 manifest and every file are read when the renderer is created, so a missing
 build fails at start-up rather than at the first send. The renderer is its own
-entry, `@nxgt/mail/renderer`, because it imports `node:fs`: `@nxgt/mail`,
+entry, `@softistx/mail/renderer`, because it imports `node:fs`: `@softistx/mail`,
 which every transport imports, stays free of Node built-ins.
 
 ## Step 6b — A typed renderer ✅
@@ -336,10 +336,10 @@ each refusal has its `@ts-expect-error` in `packages/mail/test/types/` (13 to
 
 ## Step 7 — Transports ✅
 
-`@nxgt/mail-smtp` (on the consumer's `nodemailer`) and `@nxgt/mail-resend`
+`@softistx/mail-smtp` (on the consumer's `nodemailer`) and `@softistx/mail-resend`
 (over `fetch`), each passing `describeMailer`: SMTP against a local
 `smtp-server`, Resend against a local server answering as Resend does. Written
-before the rewrite and paused; they depend only on `@nxgt/mail`.
+before the rewrite and paused; they depend only on `@softistx/mail`.
 
 **Done when:** both pass the conformance suite, and an outage in each ends in
 `MailFailure` with `cause`. ✅ — all eleven cases in each package's
@@ -354,7 +354,7 @@ mapping — SMTP: a permanent `5xx` on a recipient or the content
 (`530`–`539`) included, `MailFailure`; Resend: `400` and `422` are
 `MailRefused`, `401`, `403`, `429`, `5xx`, a network error and a timeout
 `MailFailure`. Resend's own message, which can quote an address, stays on
-`cause.detail` and out of every `message`. `@nxgt/mail-smtp` never imports
+`cause.detail` and out of every `message`. `@softistx/mail-smtp` never imports
 nodemailer: it takes the transporter the application creates
 (`SmtpTransporter` is the one method it calls), and nodemailer stays a
 required peer for its tested range. Six and seven `@ts-expect-error` refusals
@@ -383,7 +383,7 @@ As built: `"private"` removed from the seven packages, one commit each
 (`chore(<package>): Publish the package, v0.1.0`) with its `minor`
 changeset; each README's "not published yet" notice replaced by the 0.x one,
 each roadmap's built items moved to Shipped under v0.1.0, and the README
-pictures pinned to the `@nxgt/mail-ui@0.1.0` and `@nxgt/mail-presets@0.1.0`
+pictures pinned to the `@softistx/mail-ui@0.1.0` and `@softistx/mail-presets@0.1.0`
 tags. They are published by the release workflow's "Version Packages" pull
 request, whose merge runs `scripts/publish.ts`. The starter stays a
 workspace on `workspace:*`; its README's "Start your own" installs the same

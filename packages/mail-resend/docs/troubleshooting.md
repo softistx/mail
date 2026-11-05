@@ -1,4 +1,4 @@
-# Troubleshooting `@nxgt/mail-resend`
+# Troubleshooting `@softistx/mail-resend`
 
 Each entry is headed by the message you see. Search this page for the words of
 your message.
@@ -14,10 +14,10 @@ How the messages are shaped:
   the application starts. Fix the code; no handler should answer one.
 - **A `MailError` is a refusal at call time**: a `MailFailure`
   (`MAIL_FAILED`) or a `MailRefused` (`MAIL_REFUSED`), the classes of the
-  `@nxgt/mail` peer.
+  `@softistx/mail` peer.
 
 A `send: …` message not on this page comes from `checkMessage` in
-`@nxgt/mail` — a message no transport hands over. See
+`@softistx/mail` — a message no transport hands over. See
 [its troubleshooting](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/troubleshooting.md#sending).
 
 ## Index
@@ -107,7 +107,7 @@ was not, and will not be under that key.
 **Fix:** read `cause.errorName` and `cause.detail` — Resend's own words:
 
 ```ts
-import { MailRefused } from '@nxgt/mail';
+import { MailRefused } from '@softistx/mail';
 
 try {
 	await mailer.send(message);
@@ -168,7 +168,7 @@ safe: if the first attempt went through, Resend answers its id and delivers
 nothing more.
 
 ```ts
-import { MailFailure } from '@nxgt/mail';
+import { MailFailure } from '@softistx/mail';
 
 try {
 	await mailer.send({ ...message, idempotencyKey: `order-${order.id}/receipt` });
@@ -217,7 +217,7 @@ A `MailRefused`, thrown before any request.
 **Fix:** give the mailer a default sender, or the message its own:
 
 ```ts
-import { createResendMailer } from '@nxgt/mail-resend';
+import { createResendMailer } from '@softistx/mail-resend';
 
 const mailer = createResendMailer({
 	apiKey: process.env.RESEND_API_KEY ?? '',
@@ -282,7 +282,7 @@ one.
 fix as [`send`'s own](#send-from-is-missing--give-the-message-a-from-or-createresendmailer-a-default-one):
 
 ```ts
-import { createResendMailer } from '@nxgt/mail-resend';
+import { createResendMailer } from '@softistx/mail-resend';
 
 const mailer = createResendMailer({
 	apiKey: process.env.RESEND_API_KEY ?? '',
@@ -302,7 +302,7 @@ also hit, it is a whole field the batch endpoint does not carry.
 **Fix:** send that message on its own, over `send`:
 
 ```ts
-import type { MailMessage } from '@nxgt/mail';
+import type { MailMessage } from '@softistx/mail';
 
 declare const withAttachment: MailMessage;
 declare const rest: readonly MailMessage[];
@@ -326,7 +326,7 @@ no such header, can duplicate every message that already went through.
 honoured:
 
 ```ts
-import type { MailMessage } from '@nxgt/mail';
+import type { MailMessage } from '@softistx/mail';
 
 declare const withKey: MailMessage;
 declare const rest: readonly MailMessage[];
@@ -496,7 +496,7 @@ again once you are within the window.
 
 ### `cancel: Resend has no scheduled message with this id — it may already have been cancelled, or the id is wrong`
 
-A `MailScheduleRefused` from the `@nxgt/mail` peer, code `UNKNOWN_ID`.
+A `MailScheduleRefused` from the `@softistx/mail` peer, code `UNKNOWN_ID`.
 
 **When:** Resend answered `404` for `mailer.cancel(messageId)`.
 **Why:** Resend does not document precisely what it answers for an id it
@@ -507,7 +507,7 @@ never named a message Resend has pending.
 cancel:
 
 ```ts
-import { MailScheduleRefused } from '@nxgt/mail';
+import { MailScheduleRefused } from '@softistx/mail';
 
 try {
 	await mailer.cancel(messageId);
@@ -521,14 +521,14 @@ try {
 
 ### `reschedule: Resend has no scheduled message with this id — it may already have been cancelled, or the id is wrong`
 
-A `MailScheduleRefused` from the `@nxgt/mail` peer, code `UNKNOWN_ID`. The
+A `MailScheduleRefused` from the `@softistx/mail` peer, code `UNKNOWN_ID`. The
 same cause and fix as
 [`cancel`'s own](#cancel-resend-has-no-scheduled-message-with-this-id--it-may-already-have-been-cancelled-or-the-id-is-wrong),
 for `reschedule`.
 
 ### `cancel: Resend refused to cancel this message — it has already been sent, and is no longer scheduled`
 
-A `MailScheduleRefused` from the `@nxgt/mail` peer, code `ALREADY_SENT`.
+A `MailScheduleRefused` from the `@softistx/mail` peer, code `ALREADY_SENT`.
 
 **When:** Resend answered `400` for `mailer.cancel(messageId)`.
 **Why:** the message went out before the cancel request reached Resend —
@@ -537,7 +537,7 @@ this reads a `400` as `ALREADY_SENT`, the only such answer observed.
 cancel would have prevented:
 
 ```ts
-import { MailScheduleRefused } from '@nxgt/mail';
+import { MailScheduleRefused } from '@softistx/mail';
 
 try {
 	await mailer.cancel(messageId);
@@ -551,7 +551,7 @@ try {
 
 ### `reschedule: Resend refused to reschedule this message — it has already been sent, and is no longer scheduled`
 
-A `MailScheduleRefused` from the `@nxgt/mail` peer, code `ALREADY_SENT`. The
+A `MailScheduleRefused` from the `@softistx/mail` peer, code `ALREADY_SENT`. The
 same cause and fix as
 [`cancel`'s own](#cancel-resend-refused-to-cancel-this-message--it-has-already-been-sent-and-is-no-longer-scheduled),
 for `reschedule`.
@@ -616,7 +616,7 @@ fail.
 
 ```ts
 import { readFileSync } from 'node:fs';
-import { createResendMailer } from '@nxgt/mail-resend';
+import { createResendMailer } from '@softistx/mail-resend';
 
 const mailer = createResendMailer({ apiKey: readFileSync('/run/secrets/resend', 'utf8').trim() });
 ```
@@ -668,7 +668,7 @@ createResendMailer({ apiKey, from: { name: 'Acme', address: 'noreply@acme.test' 
 ## Webhooks
 
 Every message here is thrown by `createResendWebhook(options).verify(request)`,
-from `@nxgt/mail-resend/webhooks`. See [Webhooks](guide/webhooks.md) for
+from `@softistx/mail-resend/webhooks`. See [Webhooks](guide/webhooks.md) for
 setting up the endpoint.
 
 ### `verify: svix-id, svix-timestamp or svix-signature is missing`
@@ -772,10 +772,10 @@ zero.
 
 ### `error instanceof MailFailure` is `false`
 
-Two copies of `@nxgt/mail` are installed, and the transport throws the other
-one's class. `@nxgt/mail` is a **peer** of this package: list it in your own
+Two copies of `@softistx/mail` are installed, and the transport throws the other
+one's class. `@softistx/mail` is a **peer** of this package: list it in your own
 `package.json`, in a range this package accepts, and install again. `bun pm ls
-@nxgt/mail` (or `npm ls @nxgt/mail`) should show one version.
+@softistx/mail` (or `npm ls @softistx/mail`) should show one version.
 
 ### `TS2322: Type 'string | undefined' is not assignable to type 'string'.`
 

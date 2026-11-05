@@ -1,5 +1,5 @@
 {
-	"name": "@nxgt/mail-i18n",
+	"name": "@softistx/mail-i18n",
 	"version": "1.0.2",
 	"description": "An i18n plugin for a Maizzle project: ICU catalogues checked at build time, t() in templates, one output per locale, and the manifest the renderer reads. createTranslator for use outside templates.",
 	"license": "MIT",
@@ -35,8 +35,8 @@
 		"directory": "packages/mail-i18n"
 	},
 	"publishConfig": {
-		"registry": "https://registry.npmjs.org",
-		"access": "public"
+		"registry": "https://npm.pkg.github.com",
+		"access": "restricted"
 	},
 	"scripts": {
 		"build": "bun run ../../build.ts",
@@ -52,14 +52,14 @@
 	"devDependencies": {
 		"@maizzle/framework": "6.1.7",
 		"@maizzle/tailwindcss": "1.5.6",
-		"@nxgt/mail-config": "workspace:*",
+		"@softistx/mail-config": "workspace:*",
 		"@types/bun": "^1.4.3",
 		"vue": "3.5.43",
 		"vue-tsc": "^3.3.13"
 	},
 	"peerDependencies": {
 		"@maizzle/framework": "^6.1.7",
-		"@nxgt/mail-config": "workspace:^",
+		"@softistx/mail-config": "workspace:^",
 		"typescript": "^6.0.3",
 		"vue": "^3.5.0"
 	},

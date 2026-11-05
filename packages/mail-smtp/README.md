@@ -1,14 +1,14 @@
-# @nxgt/mail-smtp
+# @softistx/mail-smtp
 
-An SMTP transport for [`@nxgt/mail`](https://github.com/softistx/nxgt-mail/tree/develop/packages/mail),
+An SMTP transport for [`@softistx/mail`](https://github.com/softistx/nxgt-mail/tree/develop/packages/mail),
 on the [`nodemailer`](https://nodemailer.com) you install and configure. It
-throws the `MailFailure` and `MailRefused` of its `@nxgt/mail` peer, so
+throws the `MailFailure` and `MailRefused` of its `@softistx/mail` peer, so
 `instanceof` holds whichever transport is wired, and it passes the
-`@nxgt/mail/conformance` suite against a real local SMTP server.
+`@softistx/mail/conformance` suite against a real local SMTP server.
 
 ```ts
 import nodemailer from 'nodemailer';
-import { createSmtpMailer } from '@nxgt/mail-smtp';
+import { createSmtpMailer } from '@softistx/mail-smtp';
 
 const mailer = createSmtpMailer({
 	transporter: nodemailer.createTransport({
@@ -33,12 +33,12 @@ const { messageId } = await mailer.send({
 ## Install
 
 ```sh
-bun add @nxgt/mail-smtp @nxgt/mail nodemailer
+bun add @softistx/mail-smtp @softistx/mail nodemailer
 ```
 
 Peers, all required:
 
-- `@nxgt/mail` (`^1`) — the port, the errors and the checks. One copy in your
+- `@softistx/mail` (`^1`) — the port, the errors and the checks. One copy in your
   tree, so `error instanceof MailFailure` holds.
 - `nodemailer` (`>=7 <11`; tested with 10). This package never imports it:
   you create the transporter, with every SMTP option nodemailer has.
@@ -68,7 +68,7 @@ imports the packed package under Node 20.
 
 ```ts
 import nodemailer from 'nodemailer';
-import { createSmtpMailer } from '@nxgt/mail-smtp';
+import { createSmtpMailer } from '@softistx/mail-smtp';
 
 // An SMTP URL works as well as an options object.
 const mailer = createSmtpMailer({
@@ -86,14 +86,14 @@ await mailer.send({
 });
 ```
 
-- Every message is checked by `checkMessage` from `@nxgt/mail` first: the
+- Every message is checked by `checkMessage` from `@softistx/mail` first: the
   same refusals, with the same messages, as every transport.
 - A message's own `from` wins over the default.
 - A name is handed to nodemailer as `{ name, address }`: nodemailer quotes and
   encodes it, so `Doe, John` names one recipient.
 - `messageId` is nodemailer's id (`<…@host>`), or `null` when it gives none.
 - For marketing mail, build `List-Unsubscribe` and `List-Unsubscribe-Post`
-  with `listUnsubscribe` from `@nxgt/mail` rather than by hand; your relay, or
+  with `listUnsubscribe` from `@softistx/mail` rather than by hand; your relay, or
   nodemailer's `dkim` option, must DKIM-sign them — see
   [one-click unsubscribe](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md#one-click-unsubscribe).
 - The parts are strings and the attachments bytes: nodemailer is told never
@@ -154,7 +154,7 @@ await mailer.send({
 ```
 
 `checkMessage` refuses a `cid:` the HTML shows with no attachment of that
-`contentId`, with `MailRefused`. Needs `@nxgt/mail` 0.6 or later. See
+`contentId`, with `MailRefused`. Needs `@softistx/mail` 0.6 or later. See
 [Setting up — inline images](docs/guide/setup.md#inline-images).
 
 ### Scheduling — refused, not sent early
@@ -166,7 +166,7 @@ once, which would look like success while doing the opposite of what was
 asked:
 
 ```ts
-import { MailRefused } from '@nxgt/mail';
+import { MailRefused } from '@softistx/mail';
 
 const error = await mailer
 	.send({ ...message, scheduledAt: new Date(Date.now() + 86_400_000) })
@@ -175,9 +175,9 @@ const error = await mailer
 error instanceof MailRefused; // true — nothing was sent
 ```
 
-Schedule through a transport that supports it (`@nxgt/mail-resend`), or hold
+Schedule through a transport that supports it (`@softistx/mail-resend`), or hold
 the e-mail yourself and send it through SMTP, with no `scheduledAt`, when the
-moment comes. Needs `@nxgt/mail` 0.7 or later.
+moment comes. Needs `@softistx/mail` 0.7 or later.
 
 ### Errors — a refusal or a failure
 
@@ -190,7 +190,7 @@ moment comes. Needs `@nxgt/mail` 0.7 or later.
 | A bad option | `TypeError` from `createSmtpMailer` | — |
 
 ```ts
-import { MailFailure, MailRefused } from '@nxgt/mail';
+import { MailFailure, MailRefused } from '@softistx/mail';
 
 try {
 	await mailer.send(message);
@@ -210,7 +210,7 @@ Every case is in [Errors](docs/guide/errors.md).
 
 ### Testing
 
-In an application's tests, use `createMemoryMailer()` from `@nxgt/mail`. To
+In an application's tests, use `createMemoryMailer()` from `@softistx/mail`. To
 test this transport against a real server, see [Testing](docs/guide/testing.md):
 a local `smtp-server`, `mailparser` to read back what arrived, and
 `describeMailer`.
@@ -224,8 +224,8 @@ time. What happened next — delivered, bounced, deferred — lives in the
 back as a **DSN** (delivery status notification, RFC 3464): a bounce e-mail
 sent to the envelope sender, which your application would have to receive
 and parse itself, out of scope here. A provider transport that has a
-webhook — [`@nxgt/mail-resend/webhooks`](https://github.com/softistx/nxgt-mail/tree/develop/packages/mail-resend#webhooks--delivery-events) —
-answers `@nxgt/mail`'s neutral `MailEvent` instead; see
+webhook — [`@softistx/mail-resend/webhooks`](https://github.com/softistx/nxgt-mail/tree/develop/packages/mail-resend#webhooks--delivery-events) —
+answers `@softistx/mail`'s neutral `MailEvent` instead; see
 [its guide to delivery events](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/events.md).
 
 ## Traps

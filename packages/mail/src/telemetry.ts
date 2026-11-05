@@ -1,5 +1,5 @@
 /**
- * `@nxgt/mail/telemetry` — observability for a `Mailer` and a `MailRenderer`,
+ * `@softistx/mail/telemetry` — observability for a `Mailer` and a `MailRenderer`,
  * on `@opentelemetry/api`. Its own entry, so the root stays dependency-free:
  * nothing here is imported by `.`, `./renderer` or `./conformance`.
  *
@@ -14,7 +14,7 @@
  * value can be a plan or a customer id), whether an idempotency key or a
  * schedule was set, the e-mail's name where it is known, and the outcome.
  * **Never** an address, a subject, a body, an attachment's name or bytes, or a
- * placeholder's value — the invariant `@nxgt/mail`'s own errors hold
+ * placeholder's value — the invariant `@softistx/mail`'s own errors hold
  * (`MailError`: "a message reports a shape, never a value") applies here
  * too, and `telemetry.spec.ts` asserts it: the address, the subject and the
  * body used in its fixtures never occur in any attribute or event this
@@ -57,7 +57,7 @@ import { recipientsOf } from './message';
 import type { AnyMailEmails, MailEmailsOf, MailRenderer } from './renderer';
 import type { MailBatchResult, Mailer, MailMessage, SentMail } from './types';
 
-const INSTRUMENTATION = '@nxgt/mail';
+const INSTRUMENTATION = '@softistx/mail';
 
 function tracerOf(): Tracer {
 	return trace.getTracer(INSTRUMENTATION);
@@ -160,7 +160,7 @@ function sendAttributes(
  * observed.
  *
  * ```ts
- * import { withMailTelemetry } from '@nxgt/mail/telemetry';
+ * import { withMailTelemetry } from '@softistx/mail/telemetry';
  *
  * const mailer = withMailTelemetry(resendMailer, { transport: 'resend' });
  * await mailer.send(message); // a span, unchanged behaviour
@@ -288,7 +288,7 @@ export type MailRendererTelemetryOptions = Record<string, never>;
  * the same call, never turning it into an `async` method.
  *
  * ```ts
- * import { withMailRendererTelemetry } from '@nxgt/mail/telemetry';
+ * import { withMailRendererTelemetry } from '@softistx/mail/telemetry';
  *
  * const mails = withMailRendererTelemetry(createMailRenderer({ dir: 'dist' }));
  * mails.render('verify-email', { name, link }); // a span, unchanged behaviour

@@ -1,10 +1,10 @@
 /**
- * `@nxgt/mail-smtp` — an SMTP transport for `@nxgt/mail`, on the `nodemailer`
+ * `@softistx/mail-smtp` — an SMTP transport for `@softistx/mail`, on the `nodemailer`
  * the application installs and configures.
  *
  * ```ts
  * import nodemailer from 'nodemailer';
- * import { createSmtpMailer } from '@nxgt/mail-smtp';
+ * import { createSmtpMailer } from '@softistx/mail-smtp';
  *
  * const mailer = createSmtpMailer({
  *   transporter: nodemailer.createTransport({ host, port: 587, auth }),
@@ -12,7 +12,7 @@
  * });
  * ```
  *
- * **A failure throws** the `MailFailure` or `MailRefused` of the `@nxgt/mail`
+ * **A failure throws** the `MailFailure` or `MailRefused` of the `@softistx/mail`
  * peer, nodemailer's error as the `cause`. Nothing is retried.
  *
  * SMTP has no way to schedule a send: a message with `scheduledAt` is refused
@@ -28,7 +28,7 @@ import {
 	type MailMessage,
 	MailRefused,
 	type SentMail,
-} from '@nxgt/mail';
+} from '@softistx/mail';
 
 /**
  * An address as nodemailer takes it: always an object, so nodemailer never

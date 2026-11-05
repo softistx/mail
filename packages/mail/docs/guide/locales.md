@@ -5,7 +5,7 @@ e-mail is **the recipient's** — usually a field of the user — and not the
 language of the request that triggered the send.
 
 ```ts
-import { pickLocale } from '@nxgt/mail';
+import { pickLocale } from '@softistx/mail';
 
 const supported = ['en', 'fr'] as const;
 
@@ -64,7 +64,7 @@ For each wanted locale **in turn**, the first that matches wins:
 A fallback outside `supported` is a compile error:
 
 ```ts
-import { pickLocale } from '@nxgt/mail';
+import { pickLocale } from '@softistx/mail';
 
 // @ts-expect-error — 'de' is not one of supported
 pickLocale('fr', ['en', 'fr'], 'de');
@@ -89,7 +89,7 @@ The locales of an `Accept-Language` header, most wanted first: ordered by their
 entries are dropped; a missing or empty header answers `[]`.
 
 ```ts
-import { parseAcceptLanguage } from '@nxgt/mail';
+import { parseAcceptLanguage } from '@softistx/mail';
 
 parseAcceptLanguage('fr-CA,fr;q=0.9,en;q=0.8'); // ['fr-CA', 'fr', 'en']
 parseAcceptLanguage('en;q=0.5, de, fr;q=0.5'); // ['de', 'en', 'fr']
@@ -109,8 +109,8 @@ inviting a user, a job sending a reminder — the request's language is the wron
 person's.
 
 ```ts
-import { type Mailer, parseAcceptLanguage, pickLocale } from '@nxgt/mail';
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import { type Mailer, parseAcceptLanguage, pickLocale } from '@softistx/mail';
+import { createMailRenderer } from '@softistx/mail/renderer';
 
 // The locales the build was made in, as a tuple for the Locale type; at run
 // time they are also mails.locales.

@@ -1,21 +1,21 @@
-# @nxgt/mail-presets
+# @softistx/mail-presets
 
 Seventeen ready transactional e-mails for a [Maizzle](https://maizzle.com) 6
 project: `verify-email`, `reset-password`, `password-changed`,
 `email-changed`, `confirm-new-email`, `account-deleted`, `sign-in-code`, `magic-link`,
 `new-sign-in`, `sign-up-attempted`, `two-factor-enabled`, `two-factor-disabled`,
 `recovery-code-used`, `confirm-action`, `welcome`, `invitation` and
-`invitation-accepted`, written with `@nxgt/mail-ui`'s
+`invitation-accepted`, written with `@softistx/mail-ui`'s
 components and translated in `en` and `fr`. Your project builds them with its
 own brand and theme, next to its own templates, and replaces any of them — a
 whole template, or one message.
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
-import { i18n } from '@nxgt/mail-i18n';
-import { presets } from '@nxgt/mail-presets';
-import { ui, uiCatalogues } from '@nxgt/mail-ui';
+import { defineMailConfig } from '@softistx/mail-config';
+import { i18n } from '@softistx/mail-i18n';
+import { presets } from '@softistx/mail-presets';
+import { ui, uiCatalogues } from '@softistx/mail-ui';
 
 const mails = presets();
 
@@ -54,17 +54,17 @@ values in its placeholders. Click one for full size; `fr` is the French build.
 ## Install
 
 ```sh
-bun add @nxgt/mail-presets @nxgt/mail-i18n @nxgt/mail-ui @nxgt/mail-config @maizzle/framework @maizzle/tailwindcss vue
+bun add @softistx/mail-presets @softistx/mail-i18n @softistx/mail-ui @softistx/mail-config @maizzle/framework @maizzle/tailwindcss vue
 ```
 
 Peers, all required:
 
-- `@nxgt/mail-i18n` — builds the templates once per locale, from the folder
+- `@softistx/mail-i18n` — builds the templates once per locale, from the folder
   `presets()` names, with the messages it gives.
-- `@nxgt/mail-ui` — the templates are written with its `Nx*` components, and
+- `@softistx/mail-ui` — the templates are written with its `Nx*` components, and
   use its shared `common.*` messages.
-- `@maizzle/framework` (`^6.1.7`) — Maizzle itself. `@nxgt/mail-config` and
-  `@maizzle/tailwindcss` (`^1.5.6`) are what `@nxgt/mail-ui` needs, the
+- `@maizzle/framework` (`^6.1.7`) — Maizzle itself. `@softistx/mail-config` and
+  `@maizzle/tailwindcss` (`^1.5.6`) are what `@softistx/mail-ui` needs, the
   latter as a direct dependency of your project (see its
   [Setup](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-ui/README.md#setup)).
 - `vue` (`^3.5`) — the templates are Vue single-file components.
@@ -76,7 +76,7 @@ range Maizzle 6's own dependencies require — or Bun. CI runs the tests on
 Bun, and builds the starter under Node 22.22.3.
 
 Your project still has a `locales/<locale>.json` per locale, `{}` if it
-overrides nothing: `@nxgt/mail-i18n` requires it.
+overrides nothing: `@softistx/mail-i18n` requires it.
 
 ## Exports
 
@@ -94,10 +94,10 @@ overrides nothing: `@nxgt/mail-i18n` requires it.
 ### A few of them — `only`
 
 ```ts
-import { presets } from '@nxgt/mail-presets';
+import { presets } from '@softistx/mail-presets';
 
 const mails = presets({ only: ['verify-email', 'reset-password', 'magic-link'] });
-// mails.templates  → { dir: '/…/@nxgt/mail-presets/emails', emails: ['verify-email', 'reset-password', 'magic-link'] }
+// mails.templates  → { dir: '/…/@softistx/mail-presets/emails', emails: ['verify-email', 'reset-password', 'magic-link'] }
 // mails.catalogues → { en, fr }, with presets.*, verify-email.*, reset-password.*, magic-link.* only
 ```
 
@@ -141,11 +141,11 @@ says, in both locales, and every message key.
 
 ### Sending one
 
-At send time, with [`@nxgt/mail`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/README.md)'s renderer, reading your build:
+At send time, with [`@softistx/mail`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/README.md)'s renderer, reading your build:
 
 ```ts
-import { type Mailer, pickLocale } from '@nxgt/mail';
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import { type Mailer, pickLocale } from '@softistx/mail';
+import { createMailRenderer } from '@softistx/mail/renderer';
 import type { MailEmails } from './generated/mail'; // written by each build, git-ignored
 
 export const mails = createMailRenderer<MailEmails>({ dir: 'dist' });
@@ -204,7 +204,7 @@ Your catalogues go over the package's, key by key, in each locale. The
 
 ## Traps
 
-**Give `i18n()` both catalogues.** The templates use `@nxgt/mail-ui`'s
+**Give `i18n()` both catalogues.** The templates use `@softistx/mail-ui`'s
 `common.*` messages: without `uiCatalogues` the build fails with
 `calls t('common.footer.why'), which is not a key of the catalogues`, and
 without `mails.catalogues`, with `calls t('verify-email.preheader'), …`.

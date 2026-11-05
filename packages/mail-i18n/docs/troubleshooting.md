@@ -1,4 +1,4 @@
-# Troubleshooting `@nxgt/mail-i18n`
+# Troubleshooting `@softistx/mail-i18n`
 
 Each entry is headed by the message you see. The last section holds the traps
 that fail no build — a build that succeeds and is wrong. Search this page for
@@ -116,7 +116,7 @@ template `emails/verify-email.vue`, and keys such as `verify-email.title`.
 - [The editor flags a key you just added to a catalogue](#the-editor-flags-a-key-you-just-added-to-a-catalogue)
 - [Biome reports `parse` errors in a template as soon as you edit it](#biome-reports-parse-errors-in-a-template-as-soon-as-you-edit-it)
 - [A `messages` module does not reload under `maizzle serve`](#a-messages-module-does-not-reload-under-maizzle-serve)
-- [A bug in `@nxgt/mail-i18n` itself](#a-bug-in-nxgtmail-i18n-itself)
+- [A bug in `@softistx/mail-i18n` itself](#a-bug-in-nxgtmail-i18n-itself)
 
 ---
 
@@ -160,8 +160,8 @@ requires.
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
-import { i18n } from '@nxgt/mail-i18n';
+import { defineMailConfig } from '@softistx/mail-config';
+import { i18n } from '@softistx/mail-i18n';
 
 export default defineMailConfig({
   plugins: [i18n({ locales: ['en', 'fr'] })],   // not i18n('en')
@@ -283,9 +283,9 @@ project's own catalogues over all of them.
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
-import { i18n } from '@nxgt/mail-i18n';
-import { ui, uiCatalogues } from '@nxgt/mail-ui';
+import { defineMailConfig } from '@softistx/mail-config';
+import { i18n } from '@softistx/mail-i18n';
+import { ui, uiCatalogues } from '@softistx/mail-ui';
 
 export default defineMailConfig({
   plugins: [
@@ -313,10 +313,10 @@ replaces a package's.
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
-import { i18n } from '@nxgt/mail-i18n';
-import { presets } from '@nxgt/mail-presets';
-import { ui, uiCatalogues } from '@nxgt/mail-ui';
+import { defineMailConfig } from '@softistx/mail-config';
+import { i18n } from '@softistx/mail-i18n';
+import { presets } from '@softistx/mail-presets';
+import { ui, uiCatalogues } from '@softistx/mail-ui';
 
 const mails = presets();
 
@@ -342,11 +342,11 @@ names the entry by its place in `templates`.
 **Why:** `emails` keeps the templates it names and no other, so a name with
 no template would silently build nothing.
 **Fix:** name a template of that folder, without `.vue`. For
-`@nxgt/mail-presets`, let `presets({ only })` write the entry. It checks the
+`@softistx/mail-presets`, let `presets({ only })` write the entry. It checks the
 names when it is called, and TypeScript checks them too:
 
 ```ts
-import { presets } from '@nxgt/mail-presets';
+import { presets } from '@softistx/mail-presets';
 
 const mails = presets({ only: ['verify-email', 'sign-in-code'] });
 
@@ -369,18 +369,18 @@ folder, a typo in the path, or a package installed without its templates.
 **Why:** an entry of `templates` is a package's folder of e-mails. One that
 holds none would build nothing from it, and the build would pass.
 **Fix:** take the entry from the package rather than writing its path. For
-`@nxgt/mail-presets`, `presets().templates` is the folder its templates ship
+`@softistx/mail-presets`, `presets().templates` is the folder its templates ship
 in:
 
 ```ts
-import { presets } from '@nxgt/mail-presets';
+import { presets } from '@softistx/mail-presets';
 
 const mails = presets();
 
 i18n({
   locales: ['en', 'fr'],
   catalogues: [uiCatalogues, mails.catalogues],
-  templates: [mails.templates],   // not [{ dir: '/…/node_modules/@nxgt/mail-presets' }]
+  templates: [mails.templates],   // not [{ dir: '/…/node_modules/@softistx/mail-presets' }]
 });
 ```
 
@@ -409,7 +409,7 @@ i18n({
 });
 ```
 
-With `@nxgt/mail-presets`, `presets({ only: [...] })` writes that entry, and
+With `@softistx/mail-presets`, `presets({ only: [...] })` writes that entry, and
 leaves out the presets not named.
 
 ### `i18n: rendererTypes must be the path of a .ts file, as generated/mail.ts, or false`
@@ -440,7 +440,7 @@ See [The manifest — the renderer's types](guide/manifest.md#the-renderers-type
 **Fix:**
 
 ```ts
-import { createTranslator } from '@nxgt/mail-i18n';
+import { createTranslator } from '@softistx/mail-i18n';
 import en from './locales/en.json';
 import fr from './locales/fr.json';
 
@@ -457,8 +457,8 @@ function; it is not fixed from a value that may be missing.
 **Fix:**
 
 ```ts
-import { pickLocale } from '@nxgt/mail';
-import { createTranslator } from '@nxgt/mail-i18n';
+import { pickLocale } from '@softistx/mail';
+import { createTranslator } from '@softistx/mail-i18n';
 
 const t = createTranslator({ en, fr }, () =>
   pickLocale(user.locale, ['en', 'fr'], 'en'),
@@ -982,7 +982,7 @@ such warning for each tag that did not resolve.
 tag is a component that nothing resolves. Most often `ui()` is missing from
 the plugins while a template uses `<NxLayout>`, or a package's template,
 under `node_modules`, uses a component that no plugin in the list resolves
-for it. With `@nxgt/mail-ui`'s `ui()` listed, the build stops earlier, on
+for it. With `@softistx/mail-ui`'s `ui()` listed, the build stops earlier, on
 `ui: <NxLayout> in emails/welcome.vue is no component — check its name, or add
 the plugin or the components folder that brings it`, for any tag nested or
 not.
@@ -995,9 +995,9 @@ installed from npm:
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
-import { i18n } from '@nxgt/mail-i18n';
-import { ui, uiCatalogues } from '@nxgt/mail-ui';
+import { defineMailConfig } from '@softistx/mail-config';
+import { i18n } from '@softistx/mail-i18n';
+import { ui, uiCatalogues } from '@softistx/mail-ui';
 
 export default defineMailConfig({
   plugins: [
@@ -1057,7 +1057,7 @@ The path is `rendererTypes` as given.
 
 **When:** `maizzle build`, after the manifest, when the file `rendererTypes`
 names exists and does not start with the plugin's header line,
-`// Generated by @nxgt/mail-i18n from the build`.
+`// Generated by @softistx/mail-i18n from the build`.
 **Why:** each build rewrites that file whole. The plugin replaces only a file
 it wrote, so a path that points at a hand-written module — `src/index.ts`, a
 typo, a shared `types.ts` — keeps it rather than losing its code.
@@ -1084,8 +1084,8 @@ throws rather than answering the key.
 support:
 
 ```ts
-import { pickLocale } from '@nxgt/mail';
-import { createTranslator } from '@nxgt/mail-i18n';
+import { pickLocale } from '@softistx/mail';
+import { createTranslator } from '@softistx/mail-i18n';
 import en from './locales/en.json';
 import fr from './locales/fr.json';
 
@@ -1126,14 +1126,14 @@ t('verify-email.expires', { minutes: 15 });
 
 ### `i18n: en: verify-email calls t('verifyEmail.action'), which is not a key of the catalogues`
 
-**When:** after upgrading `@nxgt/mail-i18n`, `@nxgt/mail-ui` or
-`@nxgt/mail-presets` to a version whose catalogues moved to `kebab-case`
+**When:** after upgrading `@softistx/mail-i18n`, `@softistx/mail-ui` or
+`@softistx/mail-presets` to a version whose catalogues moved to `kebab-case`
 keys, on a template of your own that still calls `t()` with the old
 `camelCase` key, or on a catalogue override you wrote under the old key.
-**Why:** `@nxgt/mail-i18n` accepts a `camelCase` or a `kebab-case` key —
+**Why:** `@softistx/mail-i18n` accepts a `camelCase` or a `kebab-case` key —
 this is not a format refusal — but a specific key that moved, such as
-`verifyEmail` becoming `verify-email` in `@nxgt/mail-presets` 0.3 and
-`@nxgt/mail-ui` 0.3, is gone under its old name. An override under the old
+`verifyEmail` becoming `verify-email` in `@softistx/mail-presets` 0.3 and
+`@softistx/mail-ui` 0.3, is gone under its old name. An override under the old
 key in `locales/<locale>.json` is not an error by itself: it becomes a key
 of its own, unread by any template. **This is silent only in the fallback
 locale**: an override under the old key in the fallback locale's own file
@@ -1227,7 +1227,7 @@ Never edit a wrapper: the change is lost on the next build.
 
 ### A `.maizzle/i18n/` folder is left after upgrading
 
-**When:** after upgrading `@nxgt/mail-i18n` from 0.1 to 0.2 or later,
+**When:** after upgrading `@softistx/mail-i18n` from 0.1 to 0.2 or later,
 `.maizzle/` holds both `i18n/` and `emails/`.
 **Why:** 0.1 wrote the wrappers under `.maizzle/i18n/`; 0.2 writes them under
 `.maizzle/emails/`, so that `maizzle serve` lists the e-mails under a folder
@@ -1341,7 +1341,7 @@ reload.
 imports. `dir` does not have this trap — prefer it when editing catalogues
 often matters more than a single module.
 
-### A bug in `@nxgt/mail-i18n` itself
+### A bug in `@softistx/mail-i18n` itself
 
 A refusal of a catalogue or a template this page says is valid, a locale
 built with another locale's text, or a manifest that does not list what the

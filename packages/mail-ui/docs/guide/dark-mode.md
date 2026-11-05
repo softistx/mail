@@ -1,6 +1,6 @@
 # Dark mode
 
-This page is for how `@nxgt/mail-ui` follows the mail client's dark theme:
+This page is for how `@softistx/mail-ui` follows the mail client's dark theme:
 the technique, per client, the brand's dark tokens and logo, and what
 `caniemail.com` still calls partial support.
 
@@ -22,7 +22,7 @@ ui({
 
 A browser page in dark mode re-reads its CSS live: a `prefers-color-scheme`
 media query, or a class a script toggles. An e-mail's HTML is built once,
-`@nxgt/mail-ui`'s light styles are **inlined** on every element as a `style`
+`@softistx/mail-ui`'s light styles are **inlined** on every element as a `style`
 attribute (`bun run build`'s `maizzle build` does this, with `juice`), and an
 inline style always wins over an external one of the same importance. So a
 second, external stylesheet with different colours changes nothing on its
@@ -32,7 +32,7 @@ HTML still carries** — a `class`, since juice drops the `style` it already
 copied out, but keeps `class` when a rule in the kept stylesheet still needs
 it.
 
-That is the shape of every rule `@nxgt/mail-ui` ships: a class alongside the
+That is the shape of every rule `@softistx/mail-ui` ships: a class alongside the
 light one (`class="bg-card nx-dark-bg-card"`), and an `!important` rule for
 it in a stylesheet the build keeps.
 
@@ -64,7 +64,7 @@ than generated per template.
 `@nxgt/material-vue`'s `.dark` class only recolours **background,
 foreground, card, card-foreground, accent, accent-foreground and border** —
 **secondary, muted, success, info, warning and error keep the same value in
-both modes there**. `@nxgt/mail-ui` mirrors exactly that split: that first
+both modes there**. `@softistx/mail-ui` mirrors exactly that split: that first
 group has a `-dark` token (`color-background-dark`, …), the second has none.
 
 **`primary`, `muted` and `info` keep their value too, unless you set one for

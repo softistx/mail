@@ -20,7 +20,7 @@ import type { MailBatchResult, Mailer, MailMessage } from './types';
  * third-party one written before this function existed, works with it.**
  *
  * ```ts
- * import { sendBatch } from '@nxgt/mail';
+ * import { sendBatch } from '@softistx/mail';
  *
  * const results = await sendBatch(mailer, [messageA, messageB]);
  * for (const [message, result] of results.map((r, i) => [messages[i], r] as const)) {

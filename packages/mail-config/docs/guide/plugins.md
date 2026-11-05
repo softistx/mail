@@ -7,7 +7,7 @@ global properties, build hooks — so a project adds it with one line in
 ```ts
 // brand.ts in a package, say `acme-mail-brand`, next to its components/ folder
 import { fileURLToPath } from 'node:url';
-import { defineMailPlugin } from '@nxgt/mail-config';
+import { defineMailPlugin } from '@softistx/mail-config';
 
 export const brand = defineMailPlugin({
 	name: 'brand',
@@ -21,7 +21,7 @@ export const brand = defineMailPlugin({
 
 ```ts
 // maizzle.config.ts, in the project
-import { defineMailConfig } from '@nxgt/mail-config';
+import { defineMailConfig } from '@softistx/mail-config';
 import { brand } from 'acme-mail-brand';
 
 export default defineMailConfig({ plugins: [brand] });
@@ -86,7 +86,7 @@ path, with a `prefix`:
 
 ```ts
 import { fileURLToPath } from 'node:url';
-import { defineMailPlugin } from '@nxgt/mail-config';
+import { defineMailPlugin } from '@softistx/mail-config';
 
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
@@ -126,7 +126,7 @@ over an earlier one's, the project's over every plugin's, and a key only one
 layer sets stays.
 
 ```ts
-import { defineMailConfig, defineMailPlugin } from '@nxgt/mail-config';
+import { defineMailConfig, defineMailPlugin } from '@softistx/mail-config';
 
 const alpha = defineMailPlugin({
 	name: 'alpha',
@@ -153,7 +153,7 @@ turn, and a string it returns is what the next one reads. The table of events
 is in [The project config](config.md#build-events).
 
 ```ts
-import { defineMailPlugin } from '@nxgt/mail-config';
+import { defineMailPlugin } from '@softistx/mail-config';
 
 export const tracking = defineMailPlugin({
 	name: 'tracking',
@@ -174,7 +174,7 @@ Two plugins that each rewrite what the other wrote give a different result the
 other way round:
 
 ```ts
-import { defineMailConfig, defineMailPlugin } from '@nxgt/mail-config';
+import { defineMailConfig, defineMailPlugin } from '@softistx/mail-config';
 
 /** Rewrites `[[mark]]` to `[[alpha]]`, which only beta knows how to finish. */
 const alpha = defineMailPlugin({
@@ -204,7 +204,7 @@ a wiring mistake, raised when the config loads, never in the middle of a build:
 
 ```ts
 import { fileURLToPath } from 'node:url';
-import { defineMailPlugin, type MailPlugin } from '@nxgt/mail-config';
+import { defineMailPlugin, type MailPlugin } from '@softistx/mail-config';
 
 export interface BrandOptions {
 	/** Shown in every template as {{ company }}. */
@@ -260,7 +260,7 @@ none:
 | `defineMailPlugin: plugin "a": beforeRender must be a function` | A build event set to something other than a function |
 
 ```ts
-import { defineMailPlugin } from '@nxgt/mail-config';
+import { defineMailPlugin } from '@softistx/mail-config';
 
 export const broken = defineMailPlugin({
 	name: 'a',

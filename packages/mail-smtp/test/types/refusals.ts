@@ -1,5 +1,5 @@
 /**
- * What `@nxgt/mail-smtp` refuses at COMPILE time.
+ * What `@softistx/mail-smtp` refuses at COMPILE time.
  *
  * Checked by `tsc --noEmit`, never run. Every `@ts-expect-error` here is a
  * refusal that stops holding the moment the directive goes unused — so a
@@ -13,7 +13,7 @@
  * **Six plausible mistakes, six refused.**
  */
 
-import type { Mailer, MailMessage, SentMail } from '@nxgt/mail';
+import type { Mailer, MailMessage, SentMail } from '@softistx/mail';
 import nodemailer from 'nodemailer';
 import { createSmtpMailer, type SmtpMailerOptions } from '../../src/index';
 

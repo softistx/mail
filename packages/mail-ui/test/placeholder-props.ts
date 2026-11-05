@@ -1,5 +1,5 @@
 /**
- * Every prop of every `@nxgt/mail-ui` component, read from its own
+ * Every prop of every `@softistx/mail-ui` component, read from its own
  * `defineProps<{ … }>()` — so a new component, or a new prop on an existing
  * one, has no entry here and fails `build.spec.ts`'s generic placeholder
  * spec until it is given one.

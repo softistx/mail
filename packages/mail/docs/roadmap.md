@@ -1,6 +1,6 @@
 # Roadmap
 
-Where `@nxgt/mail` and the packages around it are heading. A direction, not a
+Where `@softistx/mail` and the packages around it are heading. A direction, not a
 commitment: there are no dates here, and the version something shipped in is
 the only number.
 
@@ -17,7 +17,7 @@ Nothing yet.
 ## Later
 
 - **More transports** — Amazon SES, Postmark and Mailgun, one package each,
-  each passing the conformance suite and throwing `@nxgt/mail`'s errors.
+  each passing the conformance suite and throwing `@softistx/mail`'s errors.
 - **A `describeMailEvent` conformance suite** — `checkMailEvent` grows into a
   full suite, the way `describeMailer` runs the whole `Mailer` port, the day
   a second provider maps its webhook to `MailEvent`.
@@ -47,7 +47,7 @@ Nothing yet.
   that will stay empty. A failure throws `MailFailure`.
 - **Falling back to the raw message when one fails to format** — that sends an
   e-mail with `{link}` in it. A catalogue problem fails the build instead.
-- **A transport's own error class** — a transport throws `@nxgt/mail`'s
+- **A transport's own error class** — a transport throws `@softistx/mail`'s
   `MailFailure` and `MailRefused`, so `instanceof` holds whichever transport
   you wire.
 - **A display name inside an address string** — `"Ada <ada@example.com>"` is
@@ -71,7 +71,7 @@ before is in the [CHANGELOG](../CHANGELOG.md).
   gone — `withTelemetry`, `withRendererTelemetry` and `RetryOptions`; import
   `withMailTelemetry`, `withMailRendererTelemetry` and `MailRetryOptions`.
   Nothing else changes, and a prebuilt format-1 build still reads, so a
-  package that ships one can peer `@nxgt/mail` `>=0.1.0 <2`.
+  package that ships one can peer `@softistx/mail` `>=0.1.0 <2`.
 - **`RetryOptions` renamed, v0.9.0** — `withRetry`'s options type is renamed
   `MailRetryOptions`: `@nxgt/httpyz` exports its own `RetryOptions`,
   colliding for a project importing both. The old name is kept as a
@@ -88,12 +88,12 @@ before is in the [CHANGELOG](../CHANGELOG.md).
   never a throw for one message's own outcome. Every message is checked with
   `checkMessage` before any of them is sent. Optional on `Mailer`: a
   transport implements it to use its provider's own batching
-  (`@nxgt/mail-resend`'s `POST /emails/batch`); `sendBatch(mailer, messages)`
+  (`@softistx/mail-resend`'s `POST /emails/batch`); `sendBatch(mailer, messages)`
   falls back to one `send` per message otherwise, so every `Mailer` works
   with it. `withRetry` passes it through untouched; `withMailTelemetry` gives it
   its own span, `mail.sendBatch`. `checkScheduledAt` is now exported, and
   `MailScheduleRefused` (`ALREADY_SENT`, `UNKNOWN_ID`) is what a
-  provider-specific action against a scheduled send — `@nxgt/mail-resend`'s
+  provider-specific action against a scheduled send — `@softistx/mail-resend`'s
   `cancel` and `reschedule` — refuses with.
 - **Delivery events, v0.8.0** — `MailEvent`, the neutral shape a provider's
   webhook is mapped to: `delivered`, `bounced` (`bounceType`, `hard` or
@@ -103,9 +103,9 @@ before is in the [CHANGELOG](../CHANGELOG.md).
   payload untouched. `MailWebhookRefused` (`INVALID_SIGNATURE`,
   `EXPIRED_TIMESTAMP`) is what a webhook subpath throws when the *request*
   cannot be trusted; an event type it does not map is `null`, never a throw.
-  `@nxgt/mail-resend/webhooks` is the first mapping; `@nxgt/mail/conformance`
+  `@softistx/mail-resend/webhooks` is the first mapping; `@softistx/mail/conformance`
   gains `sampleMailEvent` and `checkMailEvent` for a second provider's.
-- **Observability, v0.8.0** — `@nxgt/mail/telemetry`: `withMailTelemetry(mailer,
+- **Observability, v0.8.0** — `@softistx/mail/telemetry`: `withMailTelemetry(mailer,
   { transport })` wraps a `Mailer` with a span `mail.send` per send, kind
   `CLIENT`; `withMailRendererTelemetry(renderer)` wraps a `MailRenderer` with a
   span `mail.render` per render, staying synchronous. Both record a
@@ -125,8 +125,8 @@ before is in the [CHANGELOG](../CHANGELOG.md).
   sends the e-mail later instead of now. `checkMessage` refuses a value that
   is not a valid `Date`, one in the past (a small tolerance for clock skew),
   or more than 30 days ahead — Resend's own limit, held for every transport.
-  `@nxgt/mail-resend` sends it as Resend's `scheduled_at`, ISO 8601;
-  `@nxgt/mail-smtp` refuses it — SMTP cannot schedule, and sending it now
+  `@softistx/mail-resend` sends it as Resend's `scheduled_at`, ISO 8601;
+  `@softistx/mail-smtp` refuses it — SMTP cannot schedule, and sending it now
   would be wrong. The memory mailer records it, and includes it in the
   idempotency fingerprint; the conformance suite gains `send.scheduled`,
   seventeen cases in all.

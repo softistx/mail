@@ -1,5 +1,5 @@
 /**
- * What `@nxgt/mail-presets` refuses at COMPILE time.
+ * What `@softistx/mail-presets` refuses at COMPILE time.
  *
  * Checked by `tsc --noEmit`, never run. Every `@ts-expect-error` here is a
  * refusal that stops holding the moment the directive goes unused. The
@@ -8,7 +8,7 @@
  * **Five plausible mistakes, five refused.**
  */
 
-import { i18n } from '@nxgt/mail-i18n';
+import { i18n } from '@softistx/mail-i18n';
 import { type PresetName, presets } from '../../src/index';
 
 // Must keep compiling.

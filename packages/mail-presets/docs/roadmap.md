@@ -1,6 +1,6 @@
 # Roadmap
 
-Where `@nxgt/mail-presets` is heading. A direction, not a commitment: there
+Where `@softistx/mail-presets` is heading. A direction, not a commitment: there
 are no dates here, and the version something shipped in is the only number.
 
 ## Now
@@ -46,8 +46,8 @@ before is in the [CHANGELOG](../CHANGELOG.md).
   fifteen names.
 - **A stable surface, v1.0.0** — semantic versioning from here: a new
   required variable or a renamed catalogue key waits for the next major. The
-  `@nxgt/mail-i18n` and `@nxgt/mail-ui` peers move to `^1.0.0`, so upgrade
-  the `@nxgt/mail*` packages together. Nothing is
+  `@softistx/mail-i18n` and `@softistx/mail-ui` peers move to `^1.0.0`, so upgrade
+  the `@softistx/mail*` packages together. Nothing is
   removed or renamed.
 - **`recovery-code-used`, v1.0.0** — a security notice for a spent
   second-factor recovery code: `name`, `when` and `recoveryCodesLeft` (text
@@ -59,10 +59,10 @@ before is in the [CHANGELOG](../CHANGELOG.md).
   required `expiresIn` for its restoration link), `two-factor-enabled` and
   `two-factor-disabled` (security), and `invitation-accepted` (lifecycle,
   tells the inviter). `PRESETS` now lists thirteen names.
-- **`@nxgt/mail-i18n` 0.5, v0.4.0** — the peer moves to `^0.5.0`, the version
+- **`@softistx/mail-i18n` 0.5, v0.4.0** — the peer moves to `^0.5.0`, the version
   that gives every template `dir`. The e-mails do not change; a project
   building the presets in a right-to-left locale gets `NxLayout`'s and the
-  other `@nxgt/mail-ui` components' mirroring for free.
+  other `@softistx/mail-ui` components' mirroring for free.
 - **Messages under `kebab-case` keys, v0.3.0** — each preset's group is named
   after its file (`verify-email.*`, not `verifyEmail.*`), and the shared ones
   are `presets.link-expires`, `presets.code-expires`, `presets.link-fallback`
@@ -78,17 +78,17 @@ before is in the [CHANGELOG](../CHANGELOG.md).
   part.
   Breaking: a send without it no longer compiles against `MailEmails`, and
   throws [`render: <email> needs the variable expiresIn`](troubleshooting.md#render-reset-password-needs-the-variable-expiresin).
-- **`@nxgt/mail-ui` 0.2, v0.2.0** — the peer moves to `^0.2.0`, where a tag
+- **`@softistx/mail-ui` 0.2, v0.2.0** — the peer moves to `^0.2.0`, where a tag
   that resolves to no component fails the build, and the layout, content and
   details components come.
-- **`@nxgt/mail-i18n` 0.3, v0.1.2** — the peer moves to `^0.3.0`, the version
+- **`@softistx/mail-i18n` 0.3, v0.1.2** — the peer moves to `^0.3.0`, the version
   that writes the manifest's `formatVersion`. The e-mails do not change.
-- **`@nxgt/mail-i18n` 0.2, v0.1.1** — the peer moves to `^0.2.0`, the version
+- **`@softistx/mail-i18n` 0.2, v0.1.1** — the peer moves to `^0.2.0`, the version
   that writes its generated files under `.maizzle/emails/`. The e-mails and
   their output do not change.
 - **Nine ready e-mails, v0.1.0** — `verify-email`, `reset-password`,
   `password-changed` and `email-changed` for accounts; `sign-in-code` and
   `magic-link` for passwordless sign-in; `new-sign-in` for security; `welcome`
-  and `invitation` for the lifecycle. Each is a template of `@nxgt/mail-ui`
+  and `invitation` for the lifecycle. Each is a template of `@softistx/mail-ui`
   components with its messages in `en` and `fr`, and leaves the values only
   known at send time (`{{ name }}`, `{{ link }}`, …) as placeholders.

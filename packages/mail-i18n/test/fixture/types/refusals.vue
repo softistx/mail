@@ -8,7 +8,7 @@
   Eight plausible mistakes, eight refused.
 -->
 <script setup lang="ts">
-import type { TemplateKey } from '@nxgt/mail-i18n';
+import type { TemplateKey } from '@softistx/mail-i18n';
 
 // A key that may be any message: checked by the build alone.
 const key = 'verify-email.greeting' as TemplateKey;

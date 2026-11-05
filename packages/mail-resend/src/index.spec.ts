@@ -1,11 +1,11 @@
 import { describe, expect, it, test } from 'bun:test';
-import { MailFailure, MailRefused, MailScheduleRefused } from '@nxgt/mail';
+import { MailFailure, MailRefused, MailScheduleRefused } from '@softistx/mail';
 import {
 	type DeliveredMail,
 	describeMailer,
 	type MailerHarness,
 	sampleMessage,
-} from '@nxgt/mail/conformance';
+} from '@softistx/mail/conformance';
 import { createResendMailer, formatAddress } from './index';
 
 const API_KEY = 're_test_5ecr3t';

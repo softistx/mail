@@ -5,11 +5,11 @@
  *
  *   bun run build && bun run send
  *
- * In production, `mailer` is a transport's — `@nxgt/mail-smtp` or
- * `@nxgt/mail-resend` — and the locale comes from the recipient.
+ * In production, `mailer` is a transport's — `@softistx/mail-smtp` or
+ * `@softistx/mail-resend` — and the locale comes from the recipient.
  */
-import { createMemoryMailer } from '@nxgt/mail';
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import { createMemoryMailer } from '@softistx/mail';
+import { createMailRenderer } from '@softistx/mail/renderer';
 import type { MailEmails } from './generated/mail'; // written by each `maizzle build`, git-ignored
 
 const mails = createMailRenderer<MailEmails>({ dir: 'dist' }); // reads dist/ now, or throws

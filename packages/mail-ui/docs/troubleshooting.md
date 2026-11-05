@@ -1,4 +1,4 @@
-# Troubleshooting `@nxgt/mail-ui`
+# Troubleshooting `@softistx/mail-ui`
 
 Each entry is headed by the message you see. The last section holds the traps
 that fail no build — a build that succeeds and is wrong. Search this page for
@@ -71,7 +71,7 @@ The samples below use the locales `en` and `fr`, the template
 - [The editor says `Property 'brand' does not exist` in a template](#the-editor-says-property-brand-does-not-exist-in-a-template)
 - [Biome reports `parse` errors in a template as soon as you edit it](#biome-reports-parse-errors-in-a-template-as-soon-as-you-edit-it)
 - [`NxLink` is unreadable in light mode, or in dark mode](#nxlink-is-unreadable-in-light-mode-or-in-dark-mode)
-- [A bug in `@nxgt/mail-ui` itself](#a-bug-in-nxgtmail-ui-itself)
+- [A bug in `@softistx/mail-ui` itself](#a-bug-in-nxgtmail-ui-itself)
 
 ---
 
@@ -87,8 +87,8 @@ because the layout's header and footer show it.
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
-import { ui } from '@nxgt/mail-ui';
+import { defineMailConfig } from '@softistx/mail-config';
+import { ui } from '@softistx/mail-ui';
 
 export default defineMailConfig({
   plugins: [ui({ brand: { name: 'Acme' } })],   // not ui('Acme')
@@ -226,7 +226,7 @@ The message names the token you passed.
 **When:** loading `maizzle.config.ts`, for a token written as CSS writes it
 (`'--color-primary'`), in camelCase (`colorPrimary`), misspelt
 (`color-primery`), or not declared by the theme (`color-brand`).
-**Why:** `theme` only overrides the tokens `@nxgt/mail-ui/theme.css`
+**Why:** `theme` only overrides the tokens `@softistx/mail-ui/theme.css`
 declares, named without their `--`; a token it does not declare would style
 nothing, so it is refused rather than ignored.
 **Fix:**
@@ -235,7 +235,7 @@ nothing, so it is refused rather than ignored.
 theme: { 'color-primary': '#0f766e' }   // not '--color-primary'
 ```
 
-The tokens are the `--…` lines of `node_modules/@nxgt/mail-ui/theme.css`:
+The tokens are the `--…` lines of `node_modules/@softistx/mail-ui/theme.css`:
 colours (`color-primary`, `color-error`, …) and radii (`radius-sm` to
 `radius-xl`). A colour's tints (`color-primary-15`, …) follow it when you
 override the colour; a tint can also be overridden alone.
@@ -274,10 +274,10 @@ Vite plugins — a Maizzle other than 6, or none.
 **Why:** `ui()` resolves the tags of files installed from npm, which Maizzle
 skips, by asking Maizzle's own resolver, so they resolve as a project's
 template would. `@maizzle/framework` 6 is a required peer.
-**Fix:** install Maizzle 6 in the project, beside `@nxgt/mail-ui`:
+**Fix:** install Maizzle 6 in the project, beside `@softistx/mail-ui`:
 
 ```sh
-bun add @nxgt/mail-ui @maizzle/framework@^6
+bun add @softistx/mail-ui @maizzle/framework@^6
 ```
 
 ### `[Vue warn]: Failed to resolve component: NxLayout`
@@ -287,7 +287,7 @@ One such warning for each tag that did not resolve: `NxTypography`,
 
 **When:** `maizzle build`, when `ui()` is not in the plugins. What follows
 depends on the template: `TypeError: Cannot read properties of undefined
-(reading 'name')` when it reads `brand.name`; with `@nxgt/mail-i18n`,
+(reading 'name')` when it reads `brand.name`; with `@softistx/mail-i18n`,
 `i18n: en/welcome.html is empty — a tag of its template resolved to no
 component; list the plugin that brings it, as ui()` after the build; without
 it, nothing. The build then succeeds, and the built e-mail holds its doctype
@@ -295,7 +295,7 @@ and nothing else.
 **Why:** Vue renders a component it cannot resolve as nothing. Maizzle
 resolves the tags of the project's own templates from its `components`
 folders, but skips every file under `node_modules`: the package's components,
-and templates installed from npm such as `@nxgt/mail-presets`'s. `ui()`
+and templates installed from npm such as `@softistx/mail-presets`'s. `ui()`
 resolves the tags of those files with Maizzle's own resolver: the project's
 `components/` and its subfolders, every `components.source` folder, the
 `Nx*` components, then Maizzle's built-ins, as in a project's template.
@@ -304,8 +304,8 @@ resolves the tags of those files with Maizzle's own resolver: the project's
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
-import { ui } from '@nxgt/mail-ui';
+import { defineMailConfig } from '@softistx/mail-config';
+import { ui } from '@softistx/mail-ui';
 
 export default defineMailConfig({
   plugins: [ui({ brand: { name: 'Acme' } })],
@@ -329,8 +329,8 @@ Registering the folder makes `<NxLayout>` resolve, but provides neither.
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
-import { ui } from '@nxgt/mail-ui';
+import { defineMailConfig } from '@softistx/mail-config';
+import { ui } from '@softistx/mail-ui';
 
 export default defineMailConfig({
   plugins: [ui({ brand: { name: 'Acme' } })],
@@ -385,7 +385,7 @@ past its `max` (its `+N` calls `t('common.avatar-group.more')`), an
 `label` (`t('common.metrics.this-period')`, `t('common.metrics.last-period')`),
 an `<NxSeeAlso>` with links and no `label` (`t('common.see-also')`), an
 `<NxCountBadge>` above 0 (`t('common.count-badge.label')`), or that calls
-`t('common.greeting')` or another `common.` key, when `@nxgt/mail-i18n` is in the plugins without
+`t('common.greeting')` or another `common.` key, when `@softistx/mail-i18n` is in the plugins without
 the package's messages.
 **Why:** the `common.*` messages ship in `uiCatalogues`, not in the
 project's `locales/`. The i18n plugin only knows them when they are passed
@@ -394,9 +394,9 @@ to it.
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
-import { i18n } from '@nxgt/mail-i18n';
-import { ui, uiCatalogues } from '@nxgt/mail-ui';
+import { defineMailConfig } from '@softistx/mail-config';
+import { i18n } from '@softistx/mail-i18n';
+import { ui, uiCatalogues } from '@softistx/mail-ui';
 
 export default defineMailConfig({
   plugins: [
@@ -621,11 +621,11 @@ contact a `label` and the closest type — `WEBSITE` for a profile page:
 
 ### `i18n: en: welcome calls t('common.avatarGroup.more'), which is not a key of the catalogues`
 
-**When:** after upgrading `@nxgt/mail-ui` to a version whose shared
+**When:** after upgrading `@softistx/mail-ui` to a version whose shared
 `common.*` messages moved to `kebab-case` keys (0.3), on your own override in
 `locales/<locale>.json`, or a template of your own that still calls the old
 `camelCase` key.
-**Why:** `@nxgt/mail-i18n` accepts a `camelCase` or a `kebab-case` key, so
+**Why:** `@softistx/mail-i18n` accepts a `camelCase` or a `kebab-case` key, so
 this is not a format refusal — but the specific key moved, `avatarGroup`
 becoming `avatar-group` (and the same for `ofTarget`, `thisPeriod`,
 `lastPeriod`, `seeAlso`, `countBadge`, `fileList`, `postalAddress`,
@@ -819,7 +819,7 @@ still-near-white ground measured 1.28:1 — nowhere near readable.
 `color-primary-dark` instead of the light `color-primary`, so a near-white
 dark primary washed the whole page ground towards white too (1.02:1 against
 the dark card).
-**Fix:** upgrade `@nxgt/mail-ui` to the version that fixed both — the tints
+**Fix:** upgrade `@softistx/mail-ui` to the version that fixed both — the tints
 now follow `color-primary-dark` once it is set (12.7–13.2:1 for the tonal
 text, 3.2–4.6:1 for the outlined border, in the reported case), and
 `color-paper-dark` keeps mixing the light `color-primary` regardless. A
@@ -840,7 +840,7 @@ documented, but their own text stayed pinned to the unflipped
 `color-foreground` instead of following `color-muted-foreground-dark`
 alongside it — a near-black light-mode foreground over the new dark ground
 measured 1.36:1.
-**Fix:** upgrade `@nxgt/mail-ui` to the version that flips the text with the
+**Fix:** upgrade `@softistx/mail-ui` to the version that flips the text with the
 ground (11.87:1 for the documented pair, `#e2e8f0` over `#1e293b`). A project
 that never sets `color-muted-dark` is unaffected either way.
 
@@ -866,7 +866,7 @@ unconditionally, but these variants' and tones' own ground is a light tint
 with no dark twin at all — it never flips. A text colour must flip only if
 its own ground does; only `NxAlert`'s `foreground` variant's ground
 (`bg-muted`) actually has one.
-**Fix:** upgrade `@nxgt/mail-ui` to the version that stops flipping the
+**Fix:** upgrade `@softistx/mail-ui` to the version that stops flipping the
 description (and `NxEventChip`'s compact title, `NxListTile`'s subtitle and
 disabled title, and `NxHero`'s description — the same bug, each over its own
 never-flipping ground) — back to the light-mode contrast (4.46:1 for the
@@ -901,7 +901,7 @@ and `NxTimeline`'s `info` marker keep the light colour: their own ground
 (`bg-info-5`, `bg-info-15`) has no dark twin. See
 [Dark mode](guide/dark-mode.md#which-tokens-have-a-dark-value).
 
-### A bug in `@nxgt/mail-ui` itself
+### A bug in `@softistx/mail-ui` itself
 
 A component that renders differently from what its props ask for, a colour
 left as `oklch()`, `var(--…)` or `color-mix()` in the built HTML, or a theme

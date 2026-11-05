@@ -1,4 +1,4 @@
-# @nxgt/mail-presets — documentation
+# @softistx/mail-presets — documentation
 
 The [README](../README.md) shows that it works. These pages show how, one area
 at a time, with an example for every rule. A *preset* is one of the package's
@@ -17,5 +17,5 @@ defined once, in the
 The built HTML of every preset, in both locales, is in
 [`samples/`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/README.md),
 on GitHub. The package's specs check it against a build made the way a
-project makes it: `@nxgt/mail-ui` and `@nxgt/mail-presets` installed in a
+project makes it: `@softistx/mail-ui` and `@softistx/mail-presets` installed in a
 `node_modules`, with the configuration of [The e-mails](guide/emails.md).
