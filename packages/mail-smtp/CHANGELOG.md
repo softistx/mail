@@ -1,5 +1,16 @@
 # @nxgt/mail-smtp
 
+## 1.1.0
+
+### Minor Changes
+
+- [#120](https://github.com/softistx/nxgt-mail/pull/120) [`54641bb`](https://github.com/softistx/nxgt-mail/commit/54641bb2e0d3d83bdaa26894dc87398dae0d28a5) Thanks [@SteveGT96](https://github.com/SteveGT96)! - The package moved from `@nxgt/mail-smtp` (npm) to `@softistx/mail-smtp` on GitHub Packages, private. Nothing in the API changed: replace `@nxgt/mail-smtp` with `@softistx/mail-smtp` in your imports and `package.json`, and add the `@softistx` scope to `bunfig.toml` with a token that has `read:packages`. `@nxgt/mail-smtp` gets no new version.
+
+### Patch Changes
+
+- Updated dependencies [[`54641bb`](https://github.com/softistx/nxgt-mail/commit/54641bb2e0d3d83bdaa26894dc87398dae0d28a5)]:
+  - @softistx/mail@1.3.0
+
 ## 1.0.2
 
 ### Patch Changes

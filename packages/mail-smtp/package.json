@@ -1,6 +1,6 @@
 {
 	"name": "@softistx/mail-smtp",
-	"version": "1.0.2",
+	"version": "1.1.0",
 	"description": "An SMTP transport for @softistx/mail, on the nodemailer you install: it throws the MailFailure and MailRefused of its @softistx/mail peer, and passes the conformance suite.",
 	"license": "MIT",
 	"type": "module",
