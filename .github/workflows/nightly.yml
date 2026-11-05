@@ -1,0 +1,100 @@
+name: Nightly
+
+# What a pull request's CI (ci.yml) no longer runs (owner's rule of
+# 2026-11-05, "CI stays light"): the whole workspace, every package and the
+# starter, with `verify:artifacts`. Every night on `develop`, and on demand. A
+# red run here is read, not required.
+#
+# It is also what warms the caches: a cache a pull request writes is readable
+# by that pull request only, so the `full` job, which runs on `develop` with
+# the lockfile, saves Bun's install cache where every pull request reads it.
+# This repository has no matrix that installs outside the lockfile (no newest
+# peers, no floors); one added later restores that cache and never saves it
+# (`save-cache: 'false'`), in a job of its own.
+#
+# `verify:artifacts` also runs before every publish (release.yml).
+
+on:
+  schedule:
+    # 07:23 UTC, off the hour, when scheduled runs queue.
+    - cron: '23 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  full:
+    name: Full
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
+    timeout-minutes: 30
+    env:
+      GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Setup
+        uses: ./.github/actions/setup
+        with:
+          token: ${{ secrets.PACKAGES_TOKEN }}
+      # Every package's `exports` points at `./dist/*`: build first.
+      - name: Build packages
+        run: bun run build
+      - name: Type checking
+        run: bun run typecheck
+      - name: Run tests
+        run: bun run test
+      - name: Setup Node at the run-time packages' floor
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Verify the built artifacts load
+        run: bun run verify:artifacts
+      - name: Setup Node at the Maizzle build's floor
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.3
+      - name: Build the starter
+        working-directory: examples/starter
+        run: bun run build
+      - name: Render the starter's e-mails in both locales
+        working-directory: examples/starter
+        run: bun run send
+
+  # Opens one "Nightly run failed" issue when a job failed (a comment on it the
+  # next nights), and closes it when the run is green again. Scheduled runs
+  # only: a run by hand reports in the Actions tab.
+  alert:
+    name: Alert
+    needs: [full]
+    if: ${{ always() && github.event_name == 'schedule' }}
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TITLE: Nightly run failed
+    steps:
+      - name: Open or update the issue
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: |
+          body="A job of the nightly run failed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 500 --json number,title --jq "map(select(.title == env.TITLE))[0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "$body"
+          fi
+      - name: Close the issue
+        if: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
+        run: |
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 500 --json number,title --jq "map(select(.title == env.TITLE))[0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "Green again: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          fi
