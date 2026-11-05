@@ -6,8 +6,8 @@ text message, a string a test compares with, or a subject built outside
 Maizzle.
 
 ```ts
-import { pickLocale } from '@nxgt/mail';
-import { createTranslator } from '@nxgt/mail-i18n';
+import { pickLocale } from '@softistx/mail';
+import { createTranslator } from '@softistx/mail-i18n';
 import en from './locales/en.json';
 import fr from './locales/fr.json';
 
@@ -18,7 +18,7 @@ const t = createTranslator({ en, fr }, () => pickLocale(user.locale, ['en', 'fr'
 t('verify-email.expires', { minutes: 15 }); // 'The link expires in 15 minutes.' for an English user
 ```
 
-`pickLocale` comes from `@nxgt/mail` (`bun add @nxgt/mail`, a package with
+`pickLocale` comes from `@softistx/mail` (`bun add @softistx/mail`, a package with
 no dependency). It answers the first of the user's locales that the
 catalogues have, or the fallback. It picks `fr` for `fr-CA`, and `en` for
 `null` or `de`. Put it in the language provider, and `t` never meets a
@@ -28,7 +28,7 @@ catalogues' locales works as well: `() => (user.locale === 'fr' ? 'fr' : 'en')`.
 ## The signature
 
 ```ts
-import type { Catalogues } from '@nxgt/mail-i18n';
+import type { Catalogues } from '@softistx/mail-i18n';
 
 type LanguageProvider = string | (() => string);
 type MessageArgs = Readonly<Record<string, string | number | Date>>;
@@ -68,7 +68,7 @@ The shape is the same: `createTranslator(resources, getLanguage)` answers
 answers one. The difference is what happens when a translation cannot be
 right:
 
-| Situation | `@nxgt/i18n` | `@nxgt/mail-i18n` |
+| Situation | `@nxgt/i18n` | `@softistx/mail-i18n` |
 | --- | --- | --- |
 | A key the language's catalogue does not have | Answers the key, `'verify-email.titel'` | **Throws** `t: fr: verify-email.titel is not a key`. So does a key that names a group of messages, `verify-email` |
 | A language with no catalogue | Answers the key | **Throws** `t: the language is not a locale of the catalogues — pick one with pickLocale` |
@@ -122,8 +122,8 @@ catalogues as the e-mails:
 
 ```ts
 // reminders.ts, in the application
-import { pickLocale } from '@nxgt/mail';
-import { createTranslator } from '@nxgt/mail-i18n';
+import { pickLocale } from '@softistx/mail';
+import { createTranslator } from '@softistx/mail-i18n';
 import en from './locales/en.json';
 import fr from './locales/fr.json';
 
@@ -151,7 +151,7 @@ locale under test:
 ```ts
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { createTranslator } from '@nxgt/mail-i18n';
+import { createTranslator } from '@softistx/mail-i18n';
 import en from './locales/en.json';
 import fr from './locales/fr.json';
 

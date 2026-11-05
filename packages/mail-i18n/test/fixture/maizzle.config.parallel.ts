@@ -1,4 +1,4 @@
-import { defineMailConfig } from '@nxgt/mail-config';
+import { defineMailConfig } from '@softistx/mail-config';
 import { i18n } from '../../src/index';
 
 // Every template in its own worker: each loads this file again.

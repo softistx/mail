@@ -1,5 +1,5 @@
 /**
- * What `@nxgt/mail-config` refuses at COMPILE time.
+ * What `@softistx/mail-config` refuses at COMPILE time.
  *
  * Checked by `tsc --noEmit`, never run. Every `@ts-expect-error` here is a
  * refusal that stops holding the moment the directive goes unused — so a

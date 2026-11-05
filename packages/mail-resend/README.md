@@ -1,14 +1,14 @@
-# @nxgt/mail-resend
+# @softistx/mail-resend
 
 A [Resend](https://resend.com) transport for
-[`@nxgt/mail`](https://github.com/softistx/nxgt-mail/tree/develop/packages/mail),
+[`@softistx/mail`](https://github.com/softistx/nxgt-mail/tree/develop/packages/mail),
 over `fetch`, with no SDK and no dependency. It throws the `MailFailure` and
-`MailRefused` of its `@nxgt/mail` peer, so `instanceof` holds whichever
-transport is wired, and it passes the `@nxgt/mail/conformance` suite against a
+`MailRefused` of its `@softistx/mail` peer, so `instanceof` holds whichever
+transport is wired, and it passes the `@softistx/mail/conformance` suite against a
 local server answering as Resend's API does.
 
 ```ts
-import { createResendMailer } from '@nxgt/mail-resend';
+import { createResendMailer } from '@softistx/mail-resend';
 
 const mailer = createResendMailer({
 	apiKey: process.env.RESEND_API_KEY ?? '',
@@ -29,12 +29,12 @@ const { messageId } = await mailer.send({
 ## Install
 
 ```sh
-bun add @nxgt/mail-resend @nxgt/mail
+bun add @softistx/mail-resend @softistx/mail
 ```
 
 Peers, all required:
 
-- `@nxgt/mail` (`^1`) — the port, the errors and the checks. One copy in your
+- `@softistx/mail` (`^1`) — the port, the errors and the checks. One copy in your
   tree, so `error instanceof MailFailure` holds.
 - `typescript` (6 or 7). Bundler resolution (`"moduleResolution": "bundler"`) is
   what is supported and tested; `nodenext` is out of contract.
@@ -65,7 +65,7 @@ the packed package under Node 20.
 | `timeoutMs` | `number` | `30000` | A send taking longer fails with `MailFailure`, whatever `fetch` does with the signal. At most `2147483647` |
 
 ```ts
-import { createResendMailer } from '@nxgt/mail-resend';
+import { createResendMailer } from '@softistx/mail-resend';
 
 const mailer = createResendMailer({ apiKey: process.env.RESEND_API_KEY ?? '', timeoutMs: 10_000 });
 
@@ -80,14 +80,14 @@ await mailer.send({
 });
 ```
 
-- Every message is checked by `checkMessage` from `@nxgt/mail` first: the
+- Every message is checked by `checkMessage` from `@softistx/mail` first: the
   same refusals, with the same messages, as every transport.
 - A message's own `from` wins over the default.
 - A name is sent as a quoted string — `"Doe, John" <john@example.com>` — so a
   comma or an angle bracket in it never names another recipient.
 - `messageId` is Resend's `id`, or `null` when the answer carries none.
 - For marketing mail, build `List-Unsubscribe` and `List-Unsubscribe-Post`
-  with `listUnsubscribe` from `@nxgt/mail` rather than by hand — see
+  with `listUnsubscribe` from `@softistx/mail` rather than by hand — see
   [one-click unsubscribe](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md#one-click-unsubscribe).
 
 ### Attachments
@@ -134,7 +134,7 @@ await mailer.send({
 `checkMessage` refuses an id over 127 characters — Resend takes fewer than
 128 — and a `cid:` the HTML shows with no attachment of that `contentId`,
 with `MailRefused`. Resend's dashboard preview does not show inline images
-yet; the recipient's mail client does. Needs `@nxgt/mail` 0.6 or later.
+yet; the recipient's mail client does. Needs `@softistx/mail` 0.6 or later.
 
 ### Tags — grouping sends in Resend's dashboard
 
@@ -154,7 +154,7 @@ await mailer.send({
 `checkMessage` holds each name and value to Resend's rule — 1 to 256 ASCII
 letters, digits, `_` or `-` — and the transport refuses more than 75 tags,
 Resend's limit, with `MailRefused` before sending. No address or secret in a
-tag: it lands in Resend's logs and your webhooks. Needs `@nxgt/mail` 0.6 or
+tag: it lands in Resend's logs and your webhooks. Needs `@softistx/mail` 0.6 or
 later.
 
 ### Idempotency — a retry that delivers once
@@ -164,7 +164,7 @@ Resend keeps a key for **24 hours**: a retry within them answers the first
 send's id, and delivers nothing more.
 
 ```ts
-import { MailFailure } from '@nxgt/mail';
+import { MailFailure } from '@softistx/mail';
 
 const receipt = {
 	to: 'ada@example.com',
@@ -229,10 +229,10 @@ await mailer.send({
 ```
 
 Resend answers an id right away, as any send does; the e-mail itself goes out
-later. `@nxgt/mail`'s `checkMessage` already refuses a `scheduledAt` more than
+later. `@softistx/mail`'s `checkMessage` already refuses a `scheduledAt` more than
 30 days ahead — [Resend's own limit](https://resend.com/docs/dashboard/emails/schedule-email) —
 before anything is sent, so a message accepted here is never refused by
-Resend for being too far out. Needs `@nxgt/mail` 0.7 or later.
+Resend for being too far out. Needs `@softistx/mail` 0.7 or later.
 
 ### Cancel and reschedule
 
@@ -243,7 +243,7 @@ Resend sends it — its own [`POST /emails/{id}/cancel`](https://resend.com/docs
 held to the same 30-day and clock-skew rule as `send`'s own `scheduledAt`.
 
 ```ts
-import { MailScheduleRefused } from '@nxgt/mail';
+import { MailScheduleRefused } from '@softistx/mail';
 
 const { messageId } = await mailer.send({ ...message, scheduledAt: inThreeDays });
 if (messageId === null) {
@@ -261,7 +261,7 @@ try {
 ```
 
 Both resolve once Resend confirms it, and both refuse with
-`@nxgt/mail`'s `MailScheduleRefused` — `UNKNOWN_ID` for an id Resend does not
+`@softistx/mail`'s `MailScheduleRefused` — `UNKNOWN_ID` for an id Resend does not
 hold pending (already cancelled, or never valid), `ALREADY_SENT` for one it
 already sent — Resend documents neither answer precisely; this reads a `404`
 as `UNKNOWN_ID` and a `400` as `ALREADY_SENT`, the only two observed for these
@@ -280,7 +280,7 @@ See [Setting up — cancel and reschedule](docs/guide/setup.md#cancel-and-resche
 | A bad option | `TypeError` from `createResendMailer` | — |
 
 ```ts
-import { MailFailure, MailRefused } from '@nxgt/mail';
+import { MailFailure, MailRefused } from '@softistx/mail';
 
 try {
 	await mailer.send(message);
@@ -300,20 +300,20 @@ Resend said — that is on `cause.detail`. Nothing is retried. Every case is in
 
 ### Testing
 
-In an application's tests, use `createMemoryMailer()` from `@nxgt/mail`. To
+In an application's tests, use `createMemoryMailer()` from `@softistx/mail`. To
 test this transport, see [Testing](docs/guide/testing.md): a local Bun server
 answering as Resend does, `baseUrl` pointed at it, and `describeMailer`.
 
 ## Webhooks — delivery events
 
-`@nxgt/mail-resend/webhooks` verifies Resend's webhook signature and answers
-a neutral `MailEvent` from `@nxgt/mail`: what happened to a message after
+`@softistx/mail-resend/webhooks` verifies Resend's webhook signature and answers
+a neutral `MailEvent` from `@softistx/mail`: what happened to a message after
 `send` handed it over.
 
 ```ts
 // A plain fetch handler
-import { MailWebhookRefused } from '@nxgt/mail';
-import { createResendWebhook } from '@nxgt/mail-resend/webhooks';
+import { MailWebhookRefused } from '@softistx/mail';
+import { createResendWebhook } from '@softistx/mail-resend/webhooks';
 
 declare function suppress(recipient: string): Promise<void>; // your own: stop sending to this address
 
@@ -336,8 +336,8 @@ export default {
 
 ```ts
 // Hono — c.req.raw is the standard Request; verify reads its raw body itself
-import { MailWebhookRefused } from '@nxgt/mail';
-import { createResendWebhook } from '@nxgt/mail-resend/webhooks';
+import { MailWebhookRefused } from '@softistx/mail';
+import { createResendWebhook } from '@softistx/mail-resend/webhooks';
 import { Hono } from 'hono';
 
 declare function suppress(recipient: string): Promise<void>; // your own: stop sending to this address
@@ -383,7 +383,7 @@ app.post('/webhooks/resend', async (c) => {
 - **An event type Resend sends but this package does not map is `null`** —
   `email.sent`, `email.scheduled`, `email.failed`, `email.received`,
   `email.suppressed`, and any type Resend adds later — never a throw.
-- **A bad or old signature throws `MailWebhookRefused`** from the `@nxgt/mail`
+- **A bad or old signature throws `MailWebhookRefused`** from the `@softistx/mail`
   peer, with a `code`: `INVALID_SIGNATURE` (a header missing, no signature
   matches, or the body was not the exact raw text) or `EXPIRED_TIMESTAMP` (the
   timestamp is outside `toleranceMs`). Both mean the same thing to a
@@ -392,8 +392,8 @@ app.post('/webhooks/resend', async (c) => {
 See [Resend's event types](https://resend.com/docs/dashboard/webhooks/event-types),
 [verifying webhook requests](https://resend.com/docs/dashboard/webhooks/verify-webhooks-requests)
 and [Svix's signing algorithm](https://docs.svix.com/receiving/verifying-payloads/how-manual),
-and [`@nxgt/mail`'s guide to delivery events](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/events.md)
-for the `MailEvent` shape. Needs `@nxgt/mail` 0.8 or later.
+and [`@softistx/mail`'s guide to delivery events](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/events.md)
+for the `MailEvent` shape. Needs `@softistx/mail` 0.8 or later.
 
 ## Traps
 

@@ -3,8 +3,8 @@
 `nxgt-mail` cuts the boilerplate of a **Maizzle 6 project** of transactional
 e-mails, and translates it. A developer keeps a normal Maizzle project — the
 official starter: `emails/`, `public/`, `maizzle serve`, `maizzle build` — and
-adds three packages: a base config (`@nxgt/mail-config`), shared components and
-theme (`@nxgt/mail-ui`), and i18n (`@nxgt/mail-i18n`). One template per
+adds three packages: a base config (`@softistx/mail-config`), shared components and
+theme (`@softistx/mail-ui`), and i18n (`@softistx/mail-i18n`). One template per
 e-mail, its text as keys into ICU catalogues, built once per locale:
 
 ```ts
@@ -14,11 +14,11 @@ export default defineMailConfig({
 });
 ```
 
-At run time, `@nxgt/mail` fills the values only known at send time into the
+At run time, `@softistx/mail` fills the values only known at send time into the
 built files and hands the result to a transport:
 
 ```ts
-const mails = createMailRenderer<MailEmails>({ dir: 'dist', getLanguage: () => user.locale }); // @nxgt/mail/renderer
+const mails = createMailRenderer<MailEmails>({ dir: 'dist', getLanguage: () => user.locale }); // @softistx/mail/renderer
 await mailer.send({ to, ...mails.render('verify-email', { name, link }) });
 ```
 
@@ -130,11 +130,11 @@ a subject, never a link — a link in a verification e-mail is a credential.
 ## The manifest is a contract across versions
 
 A build is often made by one version and read by another: a package ships a
-prebuilt `mails/` folder, and its consumer installs whatever `@nxgt/mail` it
+prebuilt `mails/` folder, and its consumer installs whatever `@softistx/mail` it
 has. So, in every version:
 
 - `mail-manifest.json` carries `formatVersion`, `MANIFEST_FORMAT` in both
-  `@nxgt/mail-i18n` (what it writes) and `@nxgt/mail/renderer` (the newest it
+  `@softistx/mail-i18n` (what it writes) and `@softistx/mail/renderer` (the newest it
   reads). The two constants are copies: change both.
 - The format changes only when the manifest's shape does. A renderer reads
   **every** format up to its own — never drop an older reader — and a
@@ -148,7 +148,7 @@ has. So, in every version:
   of at least the first renderer that reads it — never a silent misread.
 - `packages/mail/test/built` is format 1 as written; a spec reads it without
   the field too. A new format adds its own fixture, and the old ones stay.
-- A new format is a **minor** of both `@nxgt/mail` and `@nxgt/mail-i18n`:
+- A new format is a **minor** of both `@softistx/mail` and `@softistx/mail-i18n`:
   nothing existing breaks.
 
 ## Versioning, since 1.0
@@ -162,9 +162,9 @@ Every package is `1.x`, and follows the policies of
   next major**, and its doc comment says so.
 - **Internal peers are `workspace:^`**, published as `^1.0.0`, and move to
   the next major together, in one release.
-- **TypeScript peer**: `^6.0.3 || ^7.0.0` for `@nxgt/mail`, `-smtp`, `-resend` and `-config`. The Vue template packages (`-i18n`, `-ui`, `-presets`) stay `^6.0.3` until vue-tsc supports TypeScript 7: vue-tsc 3.3.11 and 3.3.13 (last tried 2026-10-14, TypeScript 7.0.2) both fail `bun run typecheck:templates` with `Error [ERR_PACKAGE_PATH_NOT_EXPORTED]: Package subpath './lib/tsc' is not defined by "exports"` (`resolveTscPath` in `vue-tsc/index.js`). Retry on the next vue-tsc release.
+- **TypeScript peer**: `^6.0.3 || ^7.0.0` for `@softistx/mail`, `-smtp`, `-resend` and `-config`. The Vue template packages (`-i18n`, `-ui`, `-presets`) stay `^6.0.3` until vue-tsc supports TypeScript 7: vue-tsc 3.3.11 and 3.3.13 (last tried 2026-10-14, TypeScript 7.0.2) both fail `bun run typecheck:templates` with `Error [ERR_PACKAGE_PATH_NOT_EXPORTED]: Package subpath './lib/tsc' is not defined by "exports"` (`resolveTscPath` in `vue-tsc/index.js`). Retry on the next vue-tsc release.
 - **Each README names its Node floor**, next to its peers; there is no
-  `engines` field. `@nxgt/mail`, `-smtp` and `-resend` run on Node `>=20`;
+  `engines` field. `@softistx/mail`, `-smtp` and `-resend` run on Node `>=20`;
   the four build-time packages run wherever `maizzle build` does — Node
   `^22.22.3`, `^24.15.0` or `>=26`, the range Maizzle 6's own dependencies
   (`postcss-merge-longhand`) require. CI checks both floors.
@@ -174,7 +174,7 @@ Every package is `1.x`, and follows the policies of
 Every key is `camelCase`: options, variables, theme tokens. Held by Biome's
 `useNamingConvention`, as in `nxgt-janus`. **Catalogue keys are the
 exception**: each dotted segment is `camelCase` or `kebab-case`
-(`verify-email.link-expires`, not `verify_email.link_expires`) — `@nxgt/mail-i18n`
+(`verify-email.link-expires`, not `verify_email.link_expires`) — `@softistx/mail-i18n`
 checks it, since a catalogue key is data (a JSON property, or a quoted object
 key), never a JS identifier `useNamingConvention` sees. Our convention for a
 new key is `kebab-case`; `camelCase` stays accepted so a project migrates on
@@ -216,12 +216,12 @@ they are built.
 
 | Package | Runs | Holds |
 | --- | --- | --- |
-| `@nxgt/mail` | at run time | The `Mailer` port, the errors, locale selection, a memory mailer, `./conformance` for transports, and `./renderer`, which fills built files. **No dependency**; only `./renderer` (`node:fs`) and `./unsubscribe-token` (`node:crypto`) import a Node built-in; `.`, `./conformance` and `./telemetry` are held by `nxgt.noNodeBuiltins` |
-| `@nxgt/mail-config` | in the Maizzle project | `defineMailConfig`: the base config, and the plugins merged with their hooks chained |
-| `@nxgt/mail-i18n` | in the Maizzle project | The i18n plugin: ICU catalogues, `t()` in templates, one output per locale, the manifest; `createTranslator` |
-| `@nxgt/mail-ui` | in the Maizzle project | The `Nx*` components in the style of `@nxgt/material-vue`, its theme, the shared messages |
-| `@nxgt/mail-presets` | in the Maizzle project | Seventeen ready e-mails (templates and `en`/`fr` messages) for `i18n({ templates, catalogues })`, and their built HTML as samples |
-| `@nxgt/mail-smtp`, `@nxgt/mail-resend`, … | at run time | One transport each, implementing the port, passing the conformance suite |
+| `@softistx/mail` | at run time | The `Mailer` port, the errors, locale selection, a memory mailer, `./conformance` for transports, and `./renderer`, which fills built files. **No dependency**; only `./renderer` (`node:fs`) and `./unsubscribe-token` (`node:crypto`) import a Node built-in; `.`, `./conformance` and `./telemetry` are held by `nxgt.noNodeBuiltins` |
+| `@softistx/mail-config` | in the Maizzle project | `defineMailConfig`: the base config, and the plugins merged with their hooks chained |
+| `@softistx/mail-i18n` | in the Maizzle project | The i18n plugin: ICU catalogues, `t()` in templates, one output per locale, the manifest; `createTranslator` |
+| `@softistx/mail-ui` | in the Maizzle project | The `Nx*` components in the style of `@nxgt/material-vue`, its theme, the shared messages |
+| `@softistx/mail-presets` | in the Maizzle project | Seventeen ready e-mails (templates and `en`/`fr` messages) for `i18n({ templates, catalogues })`, and their built HTML as samples |
+| `@softistx/mail-smtp`, `@softistx/mail-resend`, … | at run time | One transport each, implementing the port, passing the conformance suite |
 
 `@nxgt/janus-mail` lives in `nxgt-janus`: a Maizzle project built with these
 packages.
@@ -250,7 +250,7 @@ through untouched, and never branches or computes on it
 ### Rules carried over from nxgt-janus, without discussion
 
 - **Factoring across packages is forbidden**; a transport depends on
-  `@nxgt/mail` as a **required peer** and **defines no error class** — it
+  `@softistx/mail` as a **required peer** and **defines no error class** — it
   throws the peer's, so `instanceof` holds. The one-class-per-entry-point scan
   in `scripts/verify-artifacts.ts` guards it, from the first commit.
 - The repository skeleton (`build.ts`, `scripts/verify-artifacts.ts`,
@@ -264,7 +264,18 @@ through untouched, and never branches or computes on it
   the starter already ignores.
 - **Imports carry no extension**, in sources and in emitted declarations.
   `moduleResolution: nodenext` is not supported.
-- `bunfig.toml` carries the npm token, **never `.npmrc`**.
+- `bunfig.toml` maps the `@softistx` scope to GitHub Packages
+  (`https://npm.pkg.github.com/`) with `$GITHUB_TOKEN`, **never `.npmrc`**: a
+  classic PAT with `read:packages` locally (`export GITHUB_TOKEN=$(gh auth token)`),
+  the org secret `PACKAGES_TOKEN` to install in CI (composite actions cannot
+  read secrets, so the job passes it as the `token` input of
+  `.github/actions/setup`), and the release job's own `GITHUB_TOKEN`
+  (`packages: write`) to publish. No `NPM_TOKEN`, no `npm` environment. Every
+  package's `publishConfig` is `{ registry: "https://npm.pkg.github.com",
+  access: "restricted" }`, held by `verify:artifacts`; `scripts/publish.ts`
+  treats a 404 as "not published" and a 401 or 403 as an error. The packages
+  were `@nxgt/mail*` on npm until 2026-11-05; `@nxgt/i18n-vue` (not moved yet)
+  still comes from npm.
 - **A new package starts `"private": true`.** Removing the flag is a
   deliberate commit of its own, with the changeset that versions it.
 - **A private package never gets a changeset before that commit.**
@@ -274,8 +285,8 @@ through untouched, and never branches or computes on it
   changeset naming a private package, one that does not exist, or one it
   cannot read.
 - **A subpath that says it runs anywhere lists itself under
-  `nxgt.noNodeBuiltins`** in its package's `package.json`: `@nxgt/mail`'s
-  `.` and `./conformance`, `@nxgt/mail-resend`'s `.`. `verify:artifacts`
+  `nxgt.noNodeBuiltins`** in its package's `package.json`: `@softistx/mail`'s
+  `.` and `./conformance`, `@softistx/mail-resend`'s `.`. `verify:artifacts`
   follows each one's imports through the installed tarball, shared chunks
   included, and fails on a built-in (`node:*`, a bare `fs`, `bun:*`). Node and
   Bun load such an import, so nothing else notices it; an edge runtime
@@ -318,8 +329,8 @@ skipped locally and fails in CI.
 `scripts/check-nxgt-versions.ts` (and its `nxgt-versions` workflow, weekly)
 differs by reading `dependencies` as well as `devDependencies`: here the one
 `@nxgt/*` package from outside, `@nxgt/i18n-vue`, is a runtime dependency of
-`@nxgt/mail-i18n`, which every consumer installs by range. Bumping it is a
-patch of `@nxgt/mail-i18n`, with `bun.lock`.
+`@softistx/mail-i18n`, which every consumer installs by range. Bumping it is a
+patch of `@softistx/mail-i18n`, with `bun.lock`.
 
 `scripts/publish.ts` differs by `pinDocs` and `pinPackageDocs`, which pin the
 docs' picture URLs to the release tag: janus's READMEs show no picture.
@@ -362,7 +373,7 @@ errors (`exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`,
 identical**: in `packages/mail-presets`, `bun check` reports TS2883 on
 `test/types/refusals.ts:16` ("The inferred type of 'plugin' cannot be named
 without a reference to 'MailPlugin' from
-'@nxgt/mail-ui/node_modules/@nxgt/mail-config'"), every run, where tsc 6.0.3
+'@softistx/mail-ui/node_modules/@softistx/mail-config'"), every run, where tsc 6.0.3
 reports nothing. Retry on the next Bun release. Traps, for whoever retries:
 - A `package.json` `check` script shadows the builtin (the root's `check` is
   biome), and the lookup walks up to the root, so `bun check -p scripts`,
@@ -401,7 +412,7 @@ real transport.
 `https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/…`,
 in a README and in `docs/`. GitHub then shows the latest pictures, and
 `scripts/publish.ts` pins every such URL to the release tag
-(`@nxgt/mail-ui@0.2.0`, which it creates on the commit it publishes) in the
+(`@softistx/mail-ui@0.2.0`, which it creates on the commit it publishes) in the
 package's README and `docs/` just before `bun publish`, then puts the files
 back: the npm page shows the pictures of the version it describes. A spec in
 `scripts/publish.spec.ts` fails on a tag pinned by hand.

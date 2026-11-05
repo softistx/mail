@@ -2,11 +2,11 @@
 
 `createResendMailer` sends each message with one `POST /emails` to Resend's
 API, over `fetch`: no SDK, no dependency, no Node built-in. It adds the
-`Mailer` contract of `@nxgt/mail` — the same refusals as every transport, the
+`Mailer` contract of `@softistx/mail` — the same refusals as every transport, the
 two errors, no retry.
 
 ```ts
-import { createResendMailer } from '@nxgt/mail-resend';
+import { createResendMailer } from '@softistx/mail-resend';
 
 export const mailer = createResendMailer({
 	apiKey: process.env.RESEND_API_KEY ?? '',
@@ -46,7 +46,7 @@ means. `process.env.RESEND_API_KEY` is `string | undefined`, which does not
 compile as `apiKey`:
 
 ```ts
-import { createResendMailer } from '@nxgt/mail-resend';
+import { createResendMailer } from '@softistx/mail-resend';
 
 // An unset variable: a TypeError now, at start-up — never a failure at the first send.
 const mailer = createResendMailer({ apiKey: process.env.RESEND_API_KEY ?? '' });
@@ -58,7 +58,7 @@ instead:
 
 ```ts
 import { readFileSync } from 'node:fs';
-import { createResendMailer } from '@nxgt/mail-resend';
+import { createResendMailer } from '@softistx/mail-resend';
 
 const apiKey = readFileSync('/run/secrets/resend', 'utf8').trim();
 const mailer = createResendMailer({ apiKey });
@@ -72,7 +72,7 @@ A message's own `from` wins; the default is used when it has none; with
 neither, the send is refused with `MailRefused` before any request:
 
 ```ts
-import { createResendMailer } from '@nxgt/mail-resend';
+import { createResendMailer } from '@softistx/mail-resend';
 
 const mailer = createResendMailer({
 	apiKey: process.env.RESEND_API_KEY ?? '',
@@ -97,7 +97,7 @@ The sending domain must be verified in Resend; one that is not is answered
 `baseUrl` moves every request; `fetch` replaces the function that makes it:
 
 ```ts
-import { createResendMailer } from '@nxgt/mail-resend';
+import { createResendMailer } from '@softistx/mail-resend';
 
 // Through a gateway of your own.
 const viaGateway = createResendMailer({
@@ -137,7 +137,7 @@ would fire at once, and is refused at wiring. A send awaited in a request handle
 usually wants less:
 
 ```ts
-import { createResendMailer } from '@nxgt/mail-resend';
+import { createResendMailer } from '@softistx/mail-resend';
 
 const mailer = createResendMailer({ apiKey: process.env.RESEND_API_KEY ?? '', timeoutMs: 10_000 });
 ```
@@ -182,7 +182,7 @@ Content-Type: application/json
   Resend requests of its own:
 
   ```ts
-  import { formatAddress } from '@nxgt/mail-resend';
+  import { formatAddress } from '@softistx/mail-resend';
 
   formatAddress({ name: 'Doe, John', address: 'john@example.com' }); // '"Doe, John" <john@example.com>'
   ```
@@ -192,7 +192,7 @@ Content-Type: application/json
 - `headers` are sent as written, and Resend DKIM-signs the message with your
   domain's key — check that the `DKIM-Signature` of a received message names
   the headers you rely on in `h=`; build `List-Unsubscribe` with `listUnsubscribe` from
-  `@nxgt/mail` — see
+  `@softistx/mail` — see
   [one-click unsubscribe](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md#one-click-unsubscribe).
 - Each attachment is sent as `{ filename, content, content_type }`: its bytes
   as base64, encoded in slices with `btoa` — no `Buffer`, so it runs on an
@@ -205,7 +205,7 @@ Content-Type: application/json
   `checkMessage` has refused, first, an id Resend would not take (128
   characters or more, or outside letters, digits, `.` `_` `~` `+` `-` and one
   `@`) and a `cid:` in the HTML that no attachment names — see
-  [`@nxgt/mail` — inline images](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md#inline-images--cid).
+  [`@softistx/mail` — inline images](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md#inline-images--cid).
 
   ```json
   { "filename": "logo.png", "content": "iVBORw0K…", "content_type": "image/png", "content_id": "logo@acme.test" }
@@ -232,9 +232,9 @@ Content-Type: application/json
   a third larger; over it, the answer is a `4xx` and `send` throws
   `MailRefused`. A large or sensitive file is a signed link in the template
   instead.
-- Before any of it, `checkMessage` from `@nxgt/mail` refuses what no transport
+- Before any of it, `checkMessage` from `@softistx/mail` refuses what no transport
   hands over. Its messages are listed in
-  [`@nxgt/mail`'s troubleshooting](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/troubleshooting.md#sending).
+  [`@softistx/mail`'s troubleshooting](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/troubleshooting.md#sending).
 
 `send` answers `{ messageId }`: Resend's `id`, or `null` when a `2xx` answer
 carries none, or is not JSON — the message was accepted, the id is absent.
@@ -284,8 +284,8 @@ the key is what makes **your** retry safe.
 A job that retries after a failure, with the key it was queued with:
 
 ```ts
-import { MailFailure, type MailMessage } from '@nxgt/mail';
-import { createResendMailer } from '@nxgt/mail-resend';
+import { MailFailure, type MailMessage } from '@softistx/mail';
+import { createResendMailer } from '@softistx/mail-resend';
 
 const mailer = createResendMailer({ apiKey: process.env.RESEND_API_KEY ?? '', from: 'noreply@acme.test' });
 
@@ -306,8 +306,8 @@ export async function sendReceiptJob(order: { id: string; email: string }, rende
 ## With the renderer
 
 ```ts
-import { createMailRenderer } from '@nxgt/mail/renderer';
-import { createResendMailer } from '@nxgt/mail-resend';
+import { createMailRenderer } from '@softistx/mail/renderer';
+import { createResendMailer } from '@softistx/mail-resend';
 
 const mails = createMailRenderer({ dir: 'dist' });
 const mailer = createResendMailer({ apiKey: process.env.RESEND_API_KEY ?? '', from: 'noreply@acme.test' });
@@ -325,7 +325,7 @@ await mailer.send({
 order — never a throw for one message's own outcome:
 
 ```ts
-import { createResendMailer } from '@nxgt/mail-resend';
+import { createResendMailer } from '@softistx/mail-resend';
 
 const mailer = createResendMailer({ apiKey: process.env.RESEND_API_KEY ?? '', from: 'noreply@acme.test' });
 
@@ -430,7 +430,7 @@ Wired into a job that sends a digest and requeues only the recipients whose
 request failed:
 
 ```ts
-import { createResendMailer } from '@nxgt/mail-resend';
+import { createResendMailer } from '@softistx/mail-resend';
 
 const mailer = createResendMailer({ apiKey: process.env.RESEND_API_KEY ?? '', from: 'noreply@acme.test' });
 
@@ -454,7 +454,7 @@ export async function sendWeeklyDigest(recipients: readonly string[]): Promise<v
 ```
 
 See [Errors — sendBatch](errors.md#sendbatch) for every message it throws or
-reports, and [`@nxgt/mail`'s guide to `sendBatch`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md#sending-many-at-once--sendbatch)
+reports, and [`@softistx/mail`'s guide to `sendBatch`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md#sending-many-at-once--sendbatch)
 for the port-level function this method backs.
 
 ## Cancel and reschedule
@@ -468,7 +468,7 @@ sending `{ scheduled_at: scheduledAt.toISOString() }`. Both resolve once
 Resend confirms:
 
 ```ts
-import { createResendMailer } from '@nxgt/mail-resend';
+import { createResendMailer } from '@softistx/mail-resend';
 
 const mailer = createResendMailer({ apiKey: process.env.RESEND_API_KEY ?? '', from: 'noreply@acme.test' });
 
@@ -501,7 +501,7 @@ that is not a non-empty string is a bare `TypeError`, before any request:
 **`reschedule`'s `scheduledAt` is held to the same rule as `send`'s own** —
 a valid `Date`, no earlier than now (within a small clock-skew tolerance),
 no more than 30 days ahead, Resend's own limit — via `checkScheduledAt` from
-`@nxgt/mail`, before any request:
+`@softistx/mail`, before any request:
 
 ```ts
 declare const messageId: string; // send answered { messageId }, checked not null
@@ -518,11 +518,11 @@ await mailer.reschedule(messageId, new Date(Date.now() - 60_000)); // MailRefuse
 **Resend does not document precisely what it answers for an id it already
 sent, or one it never held** — this reads a `404` as `UNKNOWN_ID`, and a
 `400` as `ALREADY_SENT`, the only two answers observed for either endpoint.
-Both are the `@nxgt/mail` peer's `MailScheduleRefused`, never a `MailRefused`
+Both are the `@softistx/mail` peer's `MailScheduleRefused`, never a `MailRefused`
 or a `MailFailure`:
 
 ```ts
-import { MailScheduleRefused } from '@nxgt/mail';
+import { MailScheduleRefused } from '@softistx/mail';
 
 declare const messageId: string; // send answered { messageId }, checked not null
 
@@ -547,7 +547,7 @@ timeout — is a `MailFailure`, `cancel: Resend could not take the request` or
 `cause`, the same as `send`'s own failures.
 
 See [Errors — cancel and reschedule](errors.md#cancel-and-reschedule) for
-every message, and [`@nxgt/mail`'s guide to scheduling](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md#scheduling--scheduledat)
+every message, and [`@softistx/mail`'s guide to scheduling](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md#scheduling--scheduledat)
 for `scheduledAt` on `send` itself.
 
 ## See also

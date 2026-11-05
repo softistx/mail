@@ -1,5 +1,5 @@
 /**
- * `@nxgt/mail/conformance` — **what makes the transport contract checkable.**
+ * `@softistx/mail/conformance` — **what makes the transport contract checkable.**
  *
  * A transport author runs this against their transport, and it fails one that
  * breaks the contract of the port — above all *a failure throws*: an outage

@@ -1,9 +1,9 @@
 /**
- * `@nxgt/mail-config` — a shareable Maizzle config.
+ * `@softistx/mail-config` — a shareable Maizzle config.
  *
  * ```ts
  * // maizzle.config.ts
- * import { defineMailConfig } from '@nxgt/mail-config';
+ * import { defineMailConfig } from '@softistx/mail-config';
  *
  * export default defineMailConfig({
  *   plugins: [ui({ brand }), i18n({ locales: ['en', 'fr'] })],
@@ -144,7 +144,7 @@ export function defineMailConfig(config: MailConfig = {}): MaizzleConfig {
  * ```ts
  * // maizzle.config.production.ts — `maizzle build -c maizzle.config.production.ts`
  * import config from './maizzle.config';
- * import { productionConfig } from '@nxgt/mail-config';
+ * import { productionConfig } from '@softistx/mail-config';
  *
  * export default productionConfig(config, { output: { path: 'dist-production' } });
  * ```

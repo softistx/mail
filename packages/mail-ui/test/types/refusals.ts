@@ -1,5 +1,5 @@
 /**
- * What `@nxgt/mail-ui` refuses at COMPILE time.
+ * What `@softistx/mail-ui` refuses at COMPILE time.
  *
  * Checked by `tsc --noEmit`, never run. Every `@ts-expect-error` here is a
  * refusal that stops holding the moment the directive goes unused. The
@@ -11,8 +11,8 @@
  * **Nine plausible mistakes, nine refused.**
  */
 
-import type { MailPlugin } from '@nxgt/mail-config';
-import type { Catalogues } from '@nxgt/mail-i18n';
+import type { MailPlugin } from '@softistx/mail-config';
+import type { Catalogues } from '@softistx/mail-i18n';
 import type { ComponentCustomProperties } from 'vue';
 import type {
 	Brand as ComponentsBrand,

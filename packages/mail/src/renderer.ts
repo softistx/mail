@@ -1,6 +1,6 @@
 /**
- * `@nxgt/mail/renderer` — fills the files `maizzle build` wrote with
- * `@nxgt/mail-i18n`. Its own entry because it reads them with `node:fs`: the
+ * `@softistx/mail/renderer` — fills the files `maizzle build` wrote with
+ * `@softistx/mail-i18n`. Its own entry because it reads them with `node:fs`: the
  * main entry, which every transport imports, stays free of Node built-ins.
  */
 
@@ -14,13 +14,13 @@ import {
 } from './renderer-source';
 import type { Rendered } from './types';
 
-/** The manifest's name in the build's output folder, as `@nxgt/mail-i18n` writes it. */
+/** The manifest's name in the build's output folder, as `@softistx/mail-i18n` writes it. */
 const MANIFEST_FILE = 'mail-manifest.json';
 
 /**
  * The newest manifest format this renderer reads. It reads every format up
- * to this one: a build from any earlier `@nxgt/mail-i18n` keeps working. A manifest without `formatVersion` is format 1, as
- * `@nxgt/mail-i18n` 0.1 and 0.2 wrote it. Copied in
+ * to this one: a build from any earlier `@softistx/mail-i18n` keeps working. A manifest without `formatVersion` is format 1, as
+ * `@softistx/mail-i18n` 0.1 and 0.2 wrote it. Copied in
  * packages/mail-i18n/src/manifest.ts: change both.
  */
 export const MANIFEST_FORMAT = 1;
@@ -33,7 +33,7 @@ export type MailVariables = Readonly<Record<string, string | number>>;
 
 /**
  * The e-mails of a build, each with the variables it takes: the `MailEmails`
- * that `@nxgt/mail-i18n` writes in `generated/mail.ts`.
+ * that `@softistx/mail-i18n` writes in `generated/mail.ts`.
  */
 export type MailEmailsOf<E> = { readonly [K in keyof E]: MailVariables };
 
@@ -43,7 +43,7 @@ export type AnyMailEmails = Readonly<Record<string, MailVariables>>;
 /**
  * `render`'s arguments after the e-mail's name: its variables, which may be
  * left out when it takes none, and the options. An e-mail without variables
- * is `Readonly<Record<string, never>>`, as `@nxgt/mail-i18n`'s
+ * is `Readonly<Record<string, never>>`, as `@softistx/mail-i18n`'s
  * `rendererTypes()` writes it: change both together.
  */
 export type RenderArguments<V> =
@@ -108,7 +108,7 @@ interface Email {
 }
 
 /**
- * `{{ name }}` — what `@nxgt/mail-i18n`'s `placeholder('name')` writes. A
+ * `{{ name }}` — what `@softistx/mail-i18n`'s `placeholder('name')` writes. A
  * copy of `PLACEHOLDER` in `packages/mail-i18n/src/manifest.ts`, as is the
  * manifest's shape below: change both, or a declared variable goes unfilled.
  */
@@ -201,7 +201,7 @@ function readManifest(built: Built) {
 	}
 	const notManifest = () =>
 		new Error(
-			`createMailRenderer: ${file} is not a manifest of @nxgt/mail-i18n — build with its i18n() plugin`,
+			`createMailRenderer: ${file} is not a manifest of @softistx/mail-i18n — build with its i18n() plugin`,
 		);
 	if (!isObject(manifest)) throw notManifest();
 	// The format first, before any field it may change: a newer format is
@@ -217,7 +217,7 @@ function readManifest(built: Built) {
 	}
 	if (format > MANIFEST_FORMAT) {
 		throw new Error(
-			`createMailRenderer: ${file} is manifest format ${format}, newer than this @nxgt/mail reads (${MANIFEST_FORMAT}) — upgrade @nxgt/mail`,
+			`createMailRenderer: ${file} is manifest format ${format}, newer than this @softistx/mail reads (${MANIFEST_FORMAT}) — upgrade @softistx/mail`,
 		);
 	}
 	if (
@@ -268,7 +268,7 @@ function readEmail(
 		}
 		if (typeof files.text !== 'string') {
 			throw new Error(
-				`createMailRenderer: ${name} has no text part in ${locale} — keep Maizzle's plaintext on, as @nxgt/mail-config sets it`,
+				`createMailRenderer: ${name} has no text part in ${locale} — keep Maizzle's plaintext on, as @softistx/mail-config sets it`,
 			);
 		}
 		parts.set(locale, {
@@ -342,7 +342,7 @@ const fill = (
 
 /**
  * The run-time renderer: the files `maizzle build` wrote with
- * `@nxgt/mail-i18n`, filled with the values of one send.
+ * `@softistx/mail-i18n`, filled with the values of one send.
  *
  * ```ts
  * import type { MailEmails } from './generated/mail';

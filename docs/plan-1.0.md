@@ -31,7 +31,7 @@ is still allowed; nothing here is removed or renamed without a major), what
 is still unstable and should change **before** the freeze, and anything
 awkward found while reading it for this plan.
 
-### `@nxgt/mail`
+### `@softistx/mail`
 
 **Surface to freeze** — entry `.`: `sendBatch`; `MailError`/`MailErrorCode`/
 `MailErrorOptions`, `MailFailure`, `MailRefused`; the event union
@@ -64,7 +64,7 @@ just today's state.
 (`outage`, `refusal`, `recovers`), 2 `batch` (`deliversEach`,
 `refusalPerMessage`). Manifest format is **1**, unchanged since the format
 was introduced (`MANIFEST_FORMAT` in `src/renderer.ts` and, identically, in
-`@nxgt/mail-i18n`'s `src/manifest.ts`). Type safety: 31 `@ts-expect-error`
+`@softistx/mail-i18n`'s `src/manifest.ts`). Type safety: 31 `@ts-expect-error`
 refusals measured in `test/types/refusals.ts`.
 
 **Change before freezing:** drop `withTelemetry`, `withRendererTelemetry` and
@@ -74,7 +74,7 @@ refusals measured in `test/types/refusals.ts`.
 
 **Awkward:** none found beyond the aliases already known.
 
-### `@nxgt/mail-smtp`
+### `@softistx/mail-smtp`
 
 **Surface to freeze:** `createSmtpMailer(options)`, `SmtpMailerOptions`,
 `SmtpTransporter`, `SmtpSentInfo`. One entry point (`.`), no subpaths. 6
@@ -82,11 +82,11 @@ refusals measured in `test/types/refusals.ts`.
 
 **Change before freezing:** nothing — no deprecated export, no `TODO`.
 
-**Peers today (0.x cascade):** `@nxgt/mail: workspace:^` (publishes as
-whatever `^0.N.0` `@nxgt/mail` is at release — currently trending to
+**Peers today (0.x cascade):** `@softistx/mail: workspace:^` (publishes as
+whatever `^0.N.0` `@softistx/mail` is at release — currently trending to
 `^0.9.0`), `nodemailer: >=7.0.0 <11`, `typescript: ^6.0.3`.
 
-### `@nxgt/mail-resend`
+### `@softistx/mail-resend`
 
 **Surface to freeze:** entry `.` — `createResendMailer(options)`,
 `ResendMailerOptions`, `ResendMailer` (`send` from the port, plus
@@ -108,9 +108,9 @@ retrying a whole `sendBatch` call can duplicate every message that already
 went out — already documented in the source and the README, just noted here
 since it is exactly the kind of behaviour a 1.0 freeze locks in.
 
-**Peers today:** `@nxgt/mail: workspace:^`, `typescript: ^6.0.3`.
+**Peers today:** `@softistx/mail: workspace:^`, `typescript: ^6.0.3`.
 
-### `@nxgt/mail-config`
+### `@softistx/mail-config`
 
 **Surface to freeze:** `defineMailConfig(config)`, `defineMailPlugin(plugin)`,
 `baseConfig`, `productionConfig(...)`, `MailConfig`, `MailPlugin`,
@@ -120,10 +120,10 @@ since it is exactly the kind of behaviour a 1.0 freeze locks in.
 **Change before freezing:** nothing deprecated, no `TODO`.
 
 **Peers today:** `@maizzle/framework: ^6.1.7`, `@maizzle/tailwindcss: ^1.5.6`,
-`typescript: ^6.0.3`. No `@nxgt/mail` dependency at all — this package only
+`typescript: ^6.0.3`. No `@softistx/mail` dependency at all — this package only
 merges Maizzle config.
 
-### `@nxgt/mail-i18n`
+### `@softistx/mail-i18n`
 
 **Surface to freeze:** `i18n(options)`, `I18nOptions`, `MANIFEST_FILE`,
 `WRAPPERS_DIR`; `emailKey`, `MANIFEST_FORMAT`, `Manifest`, `ManifestEmail`;
@@ -131,19 +131,19 @@ merges Maizzle config.
 `localeDirection`, `Direction`; the catalogue types `ArgumentKind`,
 `Catalogue`, `Catalogues`; the template types `TemplateSource`,
 `TemplateArgs`, `TemplateKey`, `TemplateMessages`, `Layout`. One entry point.
-20 `@ts-expect-error` refusals measured — the largest count after `@nxgt/mail`
+20 `@ts-expect-error` refusals measured — the largest count after `@softistx/mail`
 itself, reflecting how much of this package's contract is enforced by
 generated types rather than a run-time check.
 
 **Change before freezing:** nothing deprecated, no `TODO`. `MANIFEST_FORMAT`
-here and in `@nxgt/mail/renderer` must stay identical constants (already the
+here and in `@softistx/mail/renderer` must stay identical constants (already the
 rule in `AGENTS.md`); nothing suggests they have drifted.
 
-**Peers today:** `@maizzle/framework: ^6.1.7`, `@nxgt/mail-config:
+**Peers today:** `@maizzle/framework: ^6.1.7`, `@softistx/mail-config:
 workspace:^`, `typescript: ^6.0.3`, `vue: ^3.5.0` (optional — `peerDependenciesMeta`
 marks it so, since a project without Vue templates still needs the plugin).
 
-### `@nxgt/mail-ui`
+### `@softistx/mail-ui`
 
 **Surface to freeze:** `ui(options)`, `UiOptions`, `Brand`, `UI_CONTEXT`,
 `UiContext`, `COMPONENTS_DIR`; `uiCatalogues`; `THEME_FILE`. **62** `Nx*`
@@ -168,7 +168,7 @@ freeze of theme tokens should wait until that work has landed and the
 roadmap's "Now"/"Next" are empty again, so the frozen defaults are the
 settled ones, not a snapshot mid-change.
 
-### `@nxgt/mail-presets`
+### `@softistx/mail-presets`
 
 **Surface to freeze:** `presets(options)`, `PresetsOptions`,
 `presetCatalogues`, `PRESETS`, `PresetName`, `Presets`, `TEMPLATES_DIR`.
@@ -186,8 +186,8 @@ PR, alongside the root README and `AGENTS.md`, which had the same stale
 count; `packages/mail-presets/README.md` and its `docs/roadmap.md` already
 said "thirteen" correctly.
 
-**Peers today:** `@maizzle/framework: ^6.1.7`, `@nxgt/mail-i18n:
-workspace:^`, `@nxgt/mail-ui: workspace:^`, `typescript: ^6.0.3`,
+**Peers today:** `@maizzle/framework: ^6.1.7`, `@softistx/mail-i18n:
+workspace:^`, `@softistx/mail-ui: workspace:^`, `typescript: ^6.0.3`,
 `vue: ^3.5.0`.
 
 ---
@@ -204,12 +204,12 @@ a build-time plugin than for a component library:
 | A renamed, removed or re-typed export, option field, or error `code` | Yes — major |
 | A new **required** preset variable (a template that did not need a value now refuses to build without one) | Yes — major |
 | A renamed catalogue key (`mail-ui`'s or a preset's) | Yes — major: a project's own override, or its catalogue merge, keys on the old name |
-| A new conformance case a passing transport can now fail | Yes — major for `@nxgt/mail` (a transport author's CI can go red on an upgrade with no code change of their own) |
+| A new conformance case a passing transport can now fail | Yes — major for `@softistx/mail` (a transport author's CI can go red on an upgrade with no code change of their own) |
 | A theme token **removed or renamed** | Yes — major |
 | A theme token's **default value changed** (colour, spacing) with the token itself untouched | No — minor, documented in the changelog and the roadmap's Shipped entry, since a project can already override any token and the component's contract (props/slots) is unchanged |
 | Rendered HTML changed **cosmetically** (spacing, colour, attribute order) with no prop, slot or catalogue key touched | No — minor |
 | Rendered HTML changed **structurally** (a prop or slot removed, an element a caller's own CSS/tests key off removed) | Yes — major |
-| A new manifest format | No — minor, both for `@nxgt/mail` and `@nxgt/mail-i18n` — the manifest contract already guarantees every renderer reads every format up to its own; a project simply needs the peer bump the docs already call for, exactly as within 0.x |
+| A new manifest format | No — minor, both for `@softistx/mail` and `@softistx/mail-i18n` — the manifest contract already guarantees every renderer reads every format up to its own; a project simply needs the peer bump the docs already call for, exactly as within 0.x |
 | A new optional export, option field, component, preset or conformance helper | No — minor |
 | A bug fix with no surface change | No — patch |
 
@@ -224,10 +224,10 @@ an alias added in 1.x stays until 2.0.
 
 ### Peer ranges after 1.0
 
-Decided: every `workspace:^`-published peer on a `@nxgt/mail*` package
+Decided: every `workspace:^`-published peer on a `@softistx/mail*` package
 moves from the 0.x cascade to `^1` once the peer itself reaches 1.0 —
-`@nxgt/mail-smtp` and `@nxgt/mail-resend`'s `@nxgt/mail` peer, `@nxgt/mail-i18n`'s
-`@nxgt/mail-config` peer, `@nxgt/mail-presets`'s `@nxgt/mail-i18n`/`@nxgt/mail-ui`
+`@softistx/mail-smtp` and `@softistx/mail-resend`'s `@softistx/mail` peer, `@softistx/mail-i18n`'s
+`@softistx/mail-config` peer, `@softistx/mail-presets`'s `@softistx/mail-i18n`/`@softistx/mail-ui`
 peers. `@maizzle/framework` (`^6.1.7`), `@maizzle/tailwindcss` (`^1.5.6`) and
 `vue` (`^3.5.0`) stay on their own upstream semver, unaffected by this
 repository's own 1.0.
@@ -239,8 +239,8 @@ versions") and not changed by this plan: `MANIFEST_FORMAT` bumps only when the
 shape changes, a renderer reads every format up to its own forever, and a
 newer format than a renderer understands is refused at start-up naming both
 numbers. The only addition made here is the semver classification above
-— a new format is a **minor**, not a major, of both `@nxgt/mail` and
-`@nxgt/mail-i18n`, since nothing existing breaks.
+— a new format is a **minor**, not a major, of both `@softistx/mail` and
+`@softistx/mail-i18n`, since nothing existing breaks.
 
 ### Node, Bun and Maizzle support ranges
 
@@ -249,11 +249,11 @@ pins `packageManager: bun@1.4.2`, and CI runs Bun only (no Node version
 matrix). Decided for 1.0: no `engines` field is added; each README's peers table
 names the supported Node floor, Node `>=20` (the active LTS this plan was
 written against), even though CI runs Bun only and does not test Node
-directly, since `@nxgt/mail`'s runtime-agnostic packages are used from
+directly, since `@softistx/mail`'s runtime-agnostic packages are used from
 Node servers today.
 
 **Corrected 2026-09-28**, once CI tested it: Node `>=20` holds for
-`@nxgt/mail`, `-smtp` and `-resend`, but not for the four build-time
+`@softistx/mail`, `-smtp` and `-resend`, but not for the four build-time
 packages. `maizzle build` runs under Node, and Maizzle 6.1.7's own
 dependency `postcss-merge-longhand` 9 requires Node `^22.22.3`, `^24.15.0`
 or `>=26` (it calls `Set.prototype.difference`). Their READMEs name that
@@ -273,7 +273,7 @@ which he runs on his own schedule; a defect either finds is a 1.x patch.
 3 to 6 held at the cut.
 
 1. **`@nxgt/janus-mail` in production for at least four weeks** with no
-   rollback attributed to a `@nxgt/mail*` package.
+   rollback attributed to a `@softistx/mail*` package.
 2. **Real-client checks green**: `bun run send-samples` (in flight on
    `chore/send-samples`, not yet merged) run manually against a real SMTP
    and Resend account for every preset, both locales, with the output
@@ -319,9 +319,9 @@ Each with a recommended answer. **Steve accepted all five recommendations.**
 4. **Node floor — `>=20`, or track whatever Bun's own supported minimum
    is instead of naming Node at all, since these packages are "no Node
    built-in" by design?** **Recommended:** name Node `>=20` anyway in each
-   README's peers table (not `engines`, since `@nxgt/mail`'s own contract is
+   README's peers table (not `engines`, since `@softistx/mail`'s own contract is
    "runs anywhere") — consumers read a README before an `engines` field, and
-   `@nxgt/mail-smtp` in particular is only ever run under Node or Bun.
+   `@softistx/mail-smtp` in particular is only ever run under Node or Bun.
 5. **Four weeks of `@nxgt/janus-mail` production is Steve's number to set** —
    is four weeks the right bar, or does Steve want a different measure (a
    count of e-mails sent, rather than time elapsed)? **Recommended:** keep

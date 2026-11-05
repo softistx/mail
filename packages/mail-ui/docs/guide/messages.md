@@ -1,14 +1,14 @@
 # Shared messages
 
-This page is for the messages `@nxgt/mail-ui` brings to `@nxgt/mail-i18n`:
+This page is for the messages `@softistx/mail-ui` brings to `@softistx/mail-i18n`:
 what they are, how your catalogues override them, and what a project in
 another locale writes.
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
-import { i18n } from '@nxgt/mail-i18n';
-import { ui, uiCatalogues } from '@nxgt/mail-ui';
+import { defineMailConfig } from '@softistx/mail-config';
+import { i18n } from '@softistx/mail-i18n';
+import { ui, uiCatalogues } from '@softistx/mail-ui';
 
 export default defineMailConfig({
 	plugins: [
@@ -61,8 +61,8 @@ because you have an account with Acme.`
 | `common.rating.star` | `{value} of {max}` | `{value} sur {max}` | `value`, `max` |
 
 ```ts
-import type { Catalogues } from '@nxgt/mail-i18n';
-import { uiCatalogues } from '@nxgt/mail-ui';
+import type { Catalogues } from '@softistx/mail-i18n';
+import { uiCatalogues } from '@softistx/mail-ui';
 
 const shared: Catalogues = uiCatalogues; // { en: { common: {…} }, fr: { common: {…} } }
 ```
@@ -100,7 +100,7 @@ Pass `catalogues: [uiCatalogues]`, or write the key yourself. The layout
 formats it even when you fill its `footer` slot, so the key is needed either
 way.
 
-Without `@nxgt/mail-i18n`, `<NxLayout>` calls nothing and the footer shows the
+Without `@softistx/mail-i18n`, `<NxLayout>` calls nothing and the footer shows the
 brand's name alone.
 
 ## Overriding a message
@@ -126,7 +126,7 @@ keys you want to change, and keep the others.
 The English build writes `Hi {{ name }},`, the French one
 `Bonjour {{ name }},`; both keep the 30 other `common` messages from the
 package. The merge rules — several sources, a
-message replacing a group — are in `@nxgt/mail-i18n`'s
+message replacing a group — are in `@softistx/mail-i18n`'s
 [Catalogues](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/guide/catalogues.md#catalogues-from-a-package).
 
 The merged catalogues are checked as your own are, against the fallback
@@ -207,6 +207,6 @@ leave one out; it cannot add another argument.
 
 - [Components](components.md#nxlayout) — the layout's footer slot, and the
   components that write a shared message.
-- `@nxgt/mail-i18n`'s
+- `@softistx/mail-i18n`'s
   [Templates](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/guide/templates.md)
   — `t` and `placeholder`.

@@ -1,17 +1,17 @@
-# @nxgt/mail-ui
+# @softistx/mail-ui
 
 E-mail components for a normal [Maizzle](https://maizzle.com) 6 project, in
 the style of `@nxgt/material-vue`: `<NxLayout>`, `<NxButton>`, `<NxCard>`,
 `<NxAlert>`, `<NxTable>`, `<NxTimeline>`, `<NxStatCard>`, `<NxActionCard>`… with its variants,
 colours and tokens, rendered with tables and
 inlined styles. One plugin gives every template the components, your brand
-and the theme; a second export gives `@nxgt/mail-i18n` the messages they share.
+and the theme; a second export gives `@softistx/mail-i18n` the messages they share.
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
-import { i18n } from '@nxgt/mail-i18n';
-import { ui, uiCatalogues } from '@nxgt/mail-ui';
+import { defineMailConfig } from '@softistx/mail-config';
+import { i18n } from '@softistx/mail-i18n';
+import { ui, uiCatalogues } from '@softistx/mail-ui';
 
 export default defineMailConfig({
 	plugins: [
@@ -37,13 +37,13 @@ The components from `NxLayout` to `NxCode` in one e-mail, with the brand
 ## Install
 
 ```sh
-bun add @nxgt/mail-ui @nxgt/mail-config @maizzle/framework @maizzle/tailwindcss vue
+bun add @softistx/mail-ui @softistx/mail-config @maizzle/framework @maizzle/tailwindcss vue
 ```
 
 Peers, all required:
 
 - `@maizzle/framework` (`^6.1.7`) — Maizzle itself.
-- `@nxgt/mail-config` — `ui()` is a plugin for its `defineMailConfig`. It
+- `@softistx/mail-config` — `ui()` is a plugin for its `defineMailConfig`. It
   needs `@maizzle/tailwindcss` (`^1.5.6`) **as a direct dependency of your
   project**; see [Setup](#setup).
 - `vue` (`^3.5`) — the components are Vue single-file components, and the
@@ -55,13 +55,13 @@ Runs wherever `maizzle build` does: Node `^22.22.3`, `^24.15.0` or `>=26` — th
 range Maizzle 6's own dependencies require — or Bun. CI runs the tests on
 Bun, and builds the starter under Node 22.22.3.
 
-`@nxgt/mail-i18n` is not a peer: add it (`bun add @nxgt/mail-i18n`) to
+`@softistx/mail-i18n` is not a peer: add it (`bun add @softistx/mail-i18n`) to
 translate your e-mails and to use `uiCatalogues`.
 
 One dependency comes with the package: `unplugin-vue-components`, which
 Maizzle already uses. Maizzle resolves no tag in a `.vue` file under
 `node_modules`, so `ui()` resolves them itself for the files a package ships —
-ours, and a package's templates such as `@nxgt/mail-presets`'. See
+ours, and a package's templates such as `@softistx/mail-presets`'. See
 [Components from a package](docs/guide/plugin.md#components-from-a-package).
 
 ## Setup
@@ -106,8 +106,8 @@ in the starter's `.gitignore`. See
 
 | Subpath | What it is |
 | --- | --- |
-| `@nxgt/mail-ui` | The exports above |
-| `@nxgt/mail-ui/theme.css` | The theme: `@theme` tokens for Tailwind 4 |
+| `@softistx/mail-ui` | The exports above |
+| `@softistx/mail-ui/theme.css` | The theme: `@theme` tokens for Tailwind 4 |
 
 ## Usage
 
@@ -130,7 +130,7 @@ in the starter's `.gitignore`. See
 `<NxLayout>` is the page: the brand's logo or name at the top, the content on
 a card, and a footer that says why the e-mail came (`common.footer.why`) and
 links the brand. Every other component goes inside it. `t` and `placeholder`
-come from `@nxgt/mail-i18n`; without it, write the text directly. See
+come from `@softistx/mail-i18n`; without it, write the text directly. See
 [Components](docs/guide/components.md) for every component, its props and
 its slots.
 
@@ -186,7 +186,7 @@ the `Nx` — except `NxSpacer` and `NxCode`, the e-mail's own:
 ### The plugin — `ui({ brand, theme })`
 
 ```ts
-import { ui } from '@nxgt/mail-ui';
+import { ui } from '@softistx/mail-ui';
 
 ui({
 	brand: {
@@ -296,7 +296,7 @@ The light version is [above](#nxgtmail-ui); [`components-en.png`](https://raw.gi
 ### Right-to-left languages
 
 `NxLayout` writes `dir` on `<html>`, the body and the wrapper table, from
-`@nxgt/mail-i18n`'s `dir` global (or, without it, a small built-in list of
+`@softistx/mail-i18n`'s `dir` global (or, without it, a small built-in list of
 right-to-left scripts by locale). Seventeen other components mirror their
 physical CSS for the direction they build in — an alert's accent bar, a
 delta's and a see-also's arrow, a timeline's side, a list tile's trailing
@@ -312,7 +312,7 @@ i18n({ locales: ['en', 'ar'] }); // dir is 'rtl' for ar, 'ltr' for en
 <td class="border-0 border-solid p-4 border-r-8 ...">
 ```
 
-`@nxgt/mail-ui`'s own shared messages ship `en`/`fr` only; add a right-to-left
+`@softistx/mail-ui`'s own shared messages ship `en`/`fr` only; add a right-to-left
 locale's translation of the `common.*` keys you use, the same way you add its
 templates.
 
@@ -359,7 +359,7 @@ bun add -d vue-tsc
 bunx vue-tsc --noEmit   # after maizzle prepare, as in CI
 ```
 
-`t`, `locale` and `placeholder` are typed by `@nxgt/mail-i18n`, which writes
+`t`, `locale` and `placeholder` are typed by `@softistx/mail-i18n`, which writes
 its own file beside this one. See
 [`brand` in templates](docs/guide/plugin.md#brand-in-templates), and
 [`Property 'brand' does not exist`](docs/troubleshooting.md#the-editor-says-property-brand-does-not-exist-in-a-template)
@@ -395,7 +395,7 @@ naming the tag and the file:
 the plugin or the components folder that brings it`. Correct the tag, or
 bring its component. It fails under `NODE_ENV=production` too.
 
-**With `@nxgt/mail-i18n`, give it the shared messages.** `<NxLayout>` calls
+**With `@softistx/mail-i18n`, give it the shared messages.** `<NxLayout>` calls
 `t('common.footer.why')` once the i18n plugin is listed, and the build fails
 with `calls t('common.footer.why'), which is not a key of the catalogues`
 unless `catalogues: [uiCatalogues]` is passed, or your catalogues hold the

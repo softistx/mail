@@ -1,7 +1,7 @@
 {
-	"name": "@nxgt/mail-presets",
+	"name": "@softistx/mail-presets",
 	"version": "1.3.0",
-	"description": "Ready transactional e-mails for a Maizzle project built with @nxgt/mail-ui and @nxgt/mail-i18n — verify-email, reset-password, sign-in-code, magic-link, new-sign-in, welcome, invitation… in en and fr — with their built HTML as samples.",
+	"description": "Ready transactional e-mails for a Maizzle project built with @softistx/mail-ui and @softistx/mail-i18n — verify-email, reset-password, sign-in-code, magic-link, new-sign-in, welcome, invitation… in en and fr — with their built HTML as samples.",
 	"license": "MIT",
 	"type": "module",
 	"main": "./dist/index.js",
@@ -36,8 +36,8 @@
 		"directory": "packages/mail-presets"
 	},
 	"publishConfig": {
-		"registry": "https://registry.npmjs.org",
-		"access": "public"
+		"registry": "https://npm.pkg.github.com",
+		"access": "restricted"
 	},
 	"scripts": {
 		"build": "bun run ../../build.ts",
@@ -50,18 +50,18 @@
 	"devDependencies": {
 		"@maizzle/framework": "6.1.7",
 		"@maizzle/tailwindcss": "1.5.6",
-		"@nxgt/mail": "workspace:*",
-		"@nxgt/mail-config": "workspace:*",
-		"@nxgt/mail-i18n": "workspace:*",
-		"@nxgt/mail-ui": "workspace:*",
+		"@softistx/mail": "workspace:*",
+		"@softistx/mail-config": "workspace:*",
+		"@softistx/mail-i18n": "workspace:*",
+		"@softistx/mail-ui": "workspace:*",
 		"@types/bun": "^1.4.3",
 		"vue": "3.5.43",
 		"vue-tsc": "^3.3.13"
 	},
 	"peerDependencies": {
 		"@maizzle/framework": "^6.1.7",
-		"@nxgt/mail-i18n": "workspace:^",
-		"@nxgt/mail-ui": "workspace:^",
+		"@softistx/mail-i18n": "workspace:^",
+		"@softistx/mail-ui": "workspace:^",
 		"typescript": "^6.0.3",
 		"vue": "^3.5.0"
 	}

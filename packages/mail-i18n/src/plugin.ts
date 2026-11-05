@@ -6,7 +6,7 @@ import {
 	type ReadCatalogues,
 	readCatalogues,
 } from '@nxgt/i18n-vue/node';
-import { defineMailPlugin, type MailPlugin } from '@nxgt/mail-config';
+import { defineMailPlugin, type MailPlugin } from '@softistx/mail-config';
 import {
 	type Catalogues,
 	checkCatalogues,
@@ -62,13 +62,13 @@ export interface I18nOptions {
 	readonly layout?: Layout;
 	/**
 	 * Catalogues under the project's own, as a package ships them —
-	 * `[uiCatalogues]` from `@nxgt/mail-ui`. Each is merged key by key under
+	 * `[uiCatalogues]` from `@softistx/mail-ui`. Each is merged key by key under
 	 * the next, and the project's `<locale>.json` over all of them.
 	 */
 	readonly catalogues?: readonly Catalogues[];
 	/**
 	 * Folders of templates under the project's own, as a package ships them —
-	 * `presets().templates` from `@nxgt/mail-presets`. A template in the
+	 * `presets().templates` from `@softistx/mail-presets`. A template in the
 	 * project's `emails/` replaces a package's of the same name.
 	 */
 	readonly templates?: readonly TemplateSource[];

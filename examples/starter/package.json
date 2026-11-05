@@ -13,11 +13,11 @@
 	"dependencies": {
 		"@maizzle/framework": "6.1.7",
 		"@maizzle/tailwindcss": "1.5.6",
-		"@nxgt/mail": "workspace:*",
-		"@nxgt/mail-config": "workspace:*",
-		"@nxgt/mail-i18n": "workspace:*",
-		"@nxgt/mail-presets": "workspace:*",
-		"@nxgt/mail-ui": "workspace:*",
+		"@softistx/mail": "workspace:*",
+		"@softistx/mail-config": "workspace:*",
+		"@softistx/mail-i18n": "workspace:*",
+		"@softistx/mail-presets": "workspace:*",
+		"@softistx/mail-ui": "workspace:*",
 		"vue": "3.5.43"
 	},
 	"devDependencies": {

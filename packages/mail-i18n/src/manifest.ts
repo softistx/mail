@@ -24,8 +24,8 @@ export interface ManifestEmail {
 
 /**
  * The manifest's format. It changes only with the manifest's shape, and
- * `@nxgt/mail`'s renderer reads every format up to its own: a build from
- * an older `@nxgt/mail-i18n` keeps working with a newer renderer.
+ * `@softistx/mail`'s renderer reads every format up to its own: a build from
+ * an older `@softistx/mail-i18n` keeps working with a newer renderer.
  * Copied in packages/mail/src/renderer.ts: change both.
  */
 export const MANIFEST_FORMAT = 1;
@@ -34,7 +34,7 @@ export const MANIFEST_FORMAT = 1;
 export interface Manifest {
 	/**
 	 * {@link MANIFEST_FORMAT} when built, and the first key written. This type
-	 * is what this version writes: a manifest from `@nxgt/mail-i18n` 0.1 or
+	 * is what this version writes: a manifest from `@softistx/mail-i18n` 0.1 or
 	 * 0.2 has no such field, and the renderer reads it as format 1.
 	 */
 	readonly formatVersion: number;

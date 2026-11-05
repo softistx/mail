@@ -27,7 +27,7 @@
  * `prefers-color-scheme` to `dark` (`--blink-settings=preferredColorScheme=0`,
  * this build's `kDark`; Playwright's `colorScheme: 'dark'` sets the same
  * Blink preference through the DevTools protocol instead) to show
- * `@nxgt/mail-ui`'s dark styles — the media-query part of the technique
+ * `@softistx/mail-ui`'s dark styles — the media-query part of the technique
  * only; a browser has no `[data-ogsc]`/`[data-ogsb]` of its own to shoot.
  */
 

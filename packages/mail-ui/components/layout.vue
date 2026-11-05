@@ -9,7 +9,7 @@ import { dirOf, useUi } from './ui';
  */
 const props = withDefaults(
 	defineProps<{
-		/** Default the template's locale from `@nxgt/mail-i18n`, else `en`. */
+		/** Default the template's locale from `@softistx/mail-i18n`, else `en`. */
 		lang?: string;
 		/** The text a client shows beside the subject, before the e-mail is opened. */
 		preheader?: string;
@@ -26,14 +26,14 @@ if (typeof props.width !== 'number' || !Number.isFinite(props.width)) {
 }
 
 const { brand, css } = useUi('NxLayout');
-// Read loosely: `t` and `locale` exist only when @nxgt/mail-i18n is listed.
+// Read loosely: `t` and `locale` exist only when @softistx/mail-i18n is listed.
 const globals: Record<string, unknown> =
 	getCurrentInstance()?.appContext.config.globalProperties ?? {};
 const lang =
 	props.lang ?? (typeof globals.locale === 'string' ? globals.locale : 'en');
 const dir = dirOf(globals);
 const style = `@import "@maizzle/tailwindcss";\n${css}`;
-// With @nxgt/mail-i18n, the footer says why the e-mail came.
+// With @softistx/mail-i18n, the footer says why the e-mail came.
 const why =
 	typeof globals.t === 'function'
 		? (globals.t('common.footer.why', { brand: brand.name }) as string)

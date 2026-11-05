@@ -7,6 +7,7 @@ import {
 	changesetsGitTagEvent,
 	DEVELOP_FILES,
 	inDependencyOrder,
+	isPublished,
 	type Pkg,
 	pinDocs,
 	pinPackageDocs,
@@ -15,20 +16,31 @@ import {
 
 describe('changesets/action@v2 output', () => {
 	test('emits one NDJSON git-tag event per line', () => {
-		const line = changesetsGitTagEvent('@nxgt/shared', '@nxgt/shared@1.2.3');
+		const line = changesetsGitTagEvent(
+			'@softistx/shared',
+			'@softistx/shared@1.2.3',
+		);
 		expect(line.endsWith('\n')).toBe(true);
 		expect(JSON.parse(line)).toEqual({
 			type: 'git-tag',
-			tag: '@nxgt/shared@1.2.3',
-			packageName: '@nxgt/shared',
+			tag: '@softistx/shared@1.2.3',
+			packageName: '@softistx/shared',
 		});
 	});
 
 	test('appends events so a second publish does not clobber the first', async () => {
 		const dir = await mkdtemp(join(tmpdir(), 'changesets-output-'));
 		const path = join(dir, 'output.ndjson');
-		await appendChangesetsOutput(path, '@nxgt/i18n', '@nxgt/i18n@1.0.3');
-		await appendChangesetsOutput(path, '@nxgt/shared', '@nxgt/shared@1.0.4');
+		await appendChangesetsOutput(
+			path,
+			'@softistx/i18n',
+			'@softistx/i18n@1.0.3',
+		);
+		await appendChangesetsOutput(
+			path,
+			'@softistx/shared',
+			'@softistx/shared@1.0.4',
+		);
 		const raw = await readFile(path, 'utf8');
 		const events = raw
 			.trim()
@@ -37,13 +49,13 @@ describe('changesets/action@v2 output', () => {
 		expect(events).toEqual([
 			{
 				type: 'git-tag',
-				tag: '@nxgt/i18n@1.0.3',
-				packageName: '@nxgt/i18n',
+				tag: '@softistx/i18n@1.0.3',
+				packageName: '@softistx/i18n',
 			},
 			{
 				type: 'git-tag',
-				tag: '@nxgt/shared@1.0.4',
-				packageName: '@nxgt/shared',
+				tag: '@softistx/shared@1.0.4',
+				packageName: '@softistx/shared',
 			},
 		]);
 	});
@@ -59,29 +71,31 @@ describe('inDependencyOrder', () => {
 
 	test('publishes a dependency before the package that needs it', () => {
 		const order = inDependencyOrder([
-			pkg('@nxgt/app', ['@nxgt/core']),
-			pkg('@nxgt/core'),
-			pkg('@nxgt/plugin', ['@nxgt/app']),
+			pkg('@softistx/app', ['@softistx/core']),
+			pkg('@softistx/core'),
+			pkg('@softistx/plugin', ['@softistx/app']),
 		]);
 		expect(order.map((p) => p.name)).toEqual([
-			'@nxgt/core',
-			'@nxgt/app',
-			'@nxgt/plugin',
+			'@softistx/core',
+			'@softistx/app',
+			'@softistx/plugin',
 		]);
 	});
 
 	test('a dependency outside the workspace waits for nothing', () => {
-		const order = inDependencyOrder([pkg('@nxgt/one', ['@nxgt/elsewhere'])]);
-		expect(order.map((p) => p.name)).toEqual(['@nxgt/one']);
+		const order = inDependencyOrder([
+			pkg('@softistx/one', ['@softistx/elsewhere']),
+		]);
+		expect(order.map((p) => p.name)).toEqual(['@softistx/one']);
 	});
 
 	test('names the packages in a cycle rather than looping', () => {
 		expect(() =>
 			inDependencyOrder([
-				pkg('@nxgt/a', ['@nxgt/b']),
-				pkg('@nxgt/b', ['@nxgt/a']),
+				pkg('@softistx/a', ['@softistx/b']),
+				pkg('@softistx/b', ['@softistx/a']),
 			]),
-		).toThrow('dependency cycle between: @nxgt/a, @nxgt/b');
+		).toThrow('dependency cycle between: @softistx/a, @softistx/b');
 	});
 });
 
@@ -94,32 +108,32 @@ describe('readPackages', () => {
 				JSON.stringify(body),
 			);
 		await manifest('janus', {
-			name: '@nxgt/janus',
+			name: '@softistx/janus',
 			version: '0.0.0',
 			private: true,
 		});
 		await manifest('janus-mongo', {
-			name: '@nxgt/janus-mongo',
+			name: '@softistx/janus-mongo',
 			version: '0.1.0',
-			peerDependencies: { '@nxgt/janus': '^0.1.0', mongodb: '>=7' },
+			peerDependencies: { '@softistx/janus': '^0.1.0', mongodb: '>=7' },
 		});
 
 		const pkgs = await readPackages(root);
 
-		expect(pkgs.map((p) => p.name)).toEqual(['@nxgt/janus-mongo']);
-		expect([...(pkgs[0]?.deps ?? [])]).toEqual(['@nxgt/janus']);
+		expect(pkgs.map((p) => p.name)).toEqual(['@softistx/janus-mongo']);
+		expect([...(pkgs[0]?.deps ?? [])]).toEqual(['@softistx/janus']);
 	});
 });
 
 describe('the docs a release publishes', () => {
 	const tag =
-		'https://raw.githubusercontent.com/softistx/nxgt-mail/refs/tags/@nxgt/mail-ui@0.2.0/';
+		'https://raw.githubusercontent.com/softistx/nxgt-mail/refs/tags/@softistx/mail-ui@0.2.0/';
 
 	test('pinDocs points every raw file on develop at the release tag', () => {
 		expect(
 			pinDocs(
 				`<img src="${DEVELOP_FILES}packages/mail-ui/previews/a.png"> ${DEVELOP_FILES}b.png`,
-				'@nxgt/mail-ui',
+				'@softistx/mail-ui',
 				'0.2.0',
 			),
 		).toBe(`<img src="${tag}packages/mail-ui/previews/a.png"> ${tag}b.png`);
@@ -132,7 +146,7 @@ describe('the docs a release publishes', () => {
 		const guide = `![b](${DEVELOP_FILES}b.png)\n`;
 		await writeFile(join(dir, 'README.md'), readme);
 		await writeFile(join(dir, 'docs', 'guide', 'x.md'), guide);
-		const restore = await pinPackageDocs(dir, '@nxgt/mail-ui', '0.2.0');
+		const restore = await pinPackageDocs(dir, '@softistx/mail-ui', '0.2.0');
 		expect(await readFile(join(dir, 'README.md'), 'utf8')).toBe(
 			`![a](${tag}a.png)\n`,
 		);
@@ -159,5 +173,39 @@ describe('the docs a release publishes', () => {
 			if (text.includes('softistx/nxgt-mail/refs/tags/')) pinned.push(rel);
 		}
 		expect(pinned).toEqual([]);
+	});
+});
+
+describe('isPublished', () => {
+	const answer = (status: number, body?: unknown) =>
+		(async () =>
+			new Response(body === undefined ? null : JSON.stringify(body), {
+				status,
+			})) as unknown as typeof fetch;
+
+	test('a 404 means never published', async () => {
+		process.env.GITHUB_TOKEN = 't';
+		expect(await isPublished('@softistx/a', '1.0.0', answer(404))).toBe(false);
+	});
+
+	test('a listed version is published, an unlisted one is not', async () => {
+		process.env.GITHUB_TOKEN = 't';
+		const doc = { versions: { '1.0.0': {} } };
+		expect(await isPublished('@softistx/a', '1.0.0', answer(200, doc))).toBe(
+			true,
+		);
+		expect(await isPublished('@softistx/a', '1.1.0', answer(200, doc))).toBe(
+			false,
+		);
+	});
+
+	test('a 401 or 403 throws instead of reading as not published', async () => {
+		process.env.GITHUB_TOKEN = 't';
+		await expect(
+			isPublished('@softistx/a', '1.0.0', answer(401)),
+		).rejects.toThrow('401');
+		await expect(
+			isPublished('@softistx/a', '1.0.0', answer(403)),
+		).rejects.toThrow('403');
 	});
 });

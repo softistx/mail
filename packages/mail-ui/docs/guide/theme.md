@@ -6,8 +6,8 @@ changes.
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
-import { ui } from '@nxgt/mail-ui';
+import { defineMailConfig } from '@softistx/mail-config';
+import { ui } from '@softistx/mail-ui';
 
 export default defineMailConfig({
 	plugins: [
@@ -68,7 +68,7 @@ The exact values are in the file itself:
 
 ```ts
 import { readFileSync } from 'node:fs';
-import { THEME_FILE } from '@nxgt/mail-ui';
+import { THEME_FILE } from '@softistx/mail-ui';
 
 const css = readFileSync(THEME_FILE, 'utf8'); // @theme { --radius-sm: 6px; … }
 ```
@@ -83,7 +83,7 @@ only `UI_CONTEXT` carries:
     <Head>
       <style>
         @import "@maizzle/tailwindcss";
-        @import "@nxgt/mail-ui/theme.css";
+        @import "@softistx/mail-ui/theme.css";
       </style>
     </Head>
     <Body><p class="bg-primary-15 text-primary">…</p></Body>

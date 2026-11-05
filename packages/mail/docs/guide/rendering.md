@@ -1,13 +1,13 @@
 # Rendering
 
-This page is for turning a Maizzle build made with `@nxgt/mail-i18n` into an
+This page is for turning a Maizzle build made with `@softistx/mail-i18n` into an
 e-mail ready to send: `createMailRenderer` reads the built files once, and
 `render` fills the values only known at send time, escaped, in the locale
 wanted.
 
 ```ts
-import { createMemoryMailer } from '@nxgt/mail';
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import { createMemoryMailer } from '@softistx/mail';
+import { createMailRenderer } from '@softistx/mail/renderer';
 
 const mails = createMailRenderer({ dir: 'dist' }); // the folder `maizzle build` wrote
 const mailer = createMemoryMailer(); // in production, a transport's mailer
@@ -27,7 +27,7 @@ of the message.
 
 ## What it reads
 
-`maizzle build`, with the `i18n()` plugin of `@nxgt/mail-i18n`, writes one
+`maizzle build`, with the `i18n()` plugin of `@softistx/mail-i18n`, writes one
 HTML and one text file per e-mail and locale, and `mail-manifest.json` beside
 them:
 
@@ -42,7 +42,7 @@ dist/
 
 The manifest lists each e-mail's variables, the ones that must be URLs, its
 subject in each locale and its files. The renderer reads nothing else. Its
-shape is described in `@nxgt/mail-i18n`'s
+shape is described in `@softistx/mail-i18n`'s
 [manifest guide](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/guide/manifest.md).
 
 Nothing is evaluated at send time: no template engine and no Maizzle run in
@@ -55,9 +55,9 @@ The manifest carries its format, `formatVersion`, and the renderer exports the
 newest format it reads:
 
 ```ts
-import { MANIFEST_FORMAT } from '@nxgt/mail/renderer';
+import { MANIFEST_FORMAT } from '@softistx/mail/renderer';
 
-MANIFEST_FORMAT; // 1 — the newest manifest format this @nxgt/mail reads
+MANIFEST_FORMAT; // 1 — the newest manifest format this @softistx/mail reads
 ```
 
 ```ts
@@ -67,28 +67,28 @@ const MANIFEST_FORMAT = 1;
 The promise:
 
 - **A renderer reads every format up to its own.** A build from any earlier
-  `@nxgt/mail-i18n` keeps working with a newer `@nxgt/mail`: a package that
-  ships a prebuilt format-1 build can peer `@nxgt/mail` `>=0.1.0 <2`.
-  The peer's lower bound is the first `@nxgt/mail` that reads the build's
+  `@softistx/mail-i18n` keeps working with a newer `@softistx/mail`: a package that
+  ships a prebuilt format-1 build can peer `@softistx/mail` `>=0.1.0 <2`.
+  The peer's lower bound is the first `@softistx/mail` that reads the build's
   format.
-- **A manifest without `formatVersion` is format 1**, as `@nxgt/mail-i18n`
+- **A manifest without `formatVersion` is format 1**, as `@softistx/mail-i18n`
   0.1 and 0.2 wrote it.
 - **The format changes only when the manifest's shape does.** A new
-  `@nxgt/mail-i18n` that writes the same shape writes the same format.
+  `@softistx/mail-i18n` that writes the same shape writes the same format.
 
-So upgrade `@nxgt/mail` no later than `@nxgt/mail-i18n`. From 0.5.1, a
+So upgrade `@softistx/mail` no later than `@softistx/mail-i18n`. From 0.5.1, a
 renderer refuses a newer format when it starts, before reading any other
 field. 0.1.0 to 0.5.0 know no format and read only format 1: a build in a
-later format must peer at least the first `@nxgt/mail` that reads it.
+later format must peer at least the first `@softistx/mail` that reads it.
 
 | The manifest's `formatVersion` | At start-up |
 | --- | --- |
 | absent | Read as format 1 |
 | `1` to `MANIFEST_FORMAT` | Read |
-| an integer above `MANIFEST_FORMAT` | `Error`: `createMailRenderer: dist/mail-manifest.json is manifest format 2, newer than this @nxgt/mail reads (1) — upgrade @nxgt/mail` |
-| anything else — `0`, `1.5`, `'1'`, `null` | `Error`: `createMailRenderer: dist/mail-manifest.json is not a manifest of @nxgt/mail-i18n — build with its i18n() plugin` |
+| an integer above `MANIFEST_FORMAT` | `Error`: `createMailRenderer: dist/mail-manifest.json is manifest format 2, newer than this @softistx/mail reads (1) — upgrade @softistx/mail` |
+| anything else — `0`, `1.5`, `'1'`, `null` | `Error`: `createMailRenderer: dist/mail-manifest.json is not a manifest of @softistx/mail-i18n — build with its i18n() plugin` |
 
-`@nxgt/mail` 0.5.0 and earlier do not export `MANIFEST_FORMAT` and ignore
+`@softistx/mail` 0.5.0 and earlier do not export `MANIFEST_FORMAT` and ignore
 `formatVersion`; they read format 1. A package that ships its build checks the
 format it wrote against the renderers it supports when it builds: see
 [the manifest guide — shipping a build in a package](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/guide/manifest.md#shipping-a-build-in-a-package).
@@ -138,7 +138,7 @@ checks the names and the variables at compile time: see
 The renderer it answers is frozen:
 
 ```ts
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import { createMailRenderer } from '@softistx/mail/renderer';
 
 const mails = createMailRenderer({ dir: 'dist' });
 
@@ -155,7 +155,7 @@ at start-up and share it; creating one per request reads the whole build each
 time.
 
 ```ts
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import { createMailRenderer } from '@softistx/mail/renderer';
 
 // At start-up: a missing build stops the process here.
 export const mails = createMailRenderer({ dir: process.env.MAIL_DIR ?? 'dist' });
@@ -185,7 +185,7 @@ template's path under `emails/`, without `.vue`, as `verify-email` or
 `auth/reset-password` — with every variable filled:
 
 ```ts
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import { createMailRenderer } from '@softistx/mail/renderer';
 
 const mails = createMailRenderer({ dir: 'dist' });
 
@@ -211,7 +211,7 @@ mails.render('sign-in-code', { code: 123456 }, { locale: 'fr' });
 
 ## Typing the renderer
 
-After each `maizzle build`, `@nxgt/mail-i18n` writes `generated/mail.ts` in
+After each `maizzle build`, `@softistx/mail-i18n` writes `generated/mail.ts` in
 the project: `MailEmails`, each e-mail of the build with the variables it
 takes. Git-ignore it — each build rewrites it — and run `maizzle build`
 before type-checking, as `"typecheck": "maizzle build && tsc --noEmit"`
@@ -228,7 +228,7 @@ export interface MailEmails {
 ```
 
 ```ts
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import { createMailRenderer } from '@softistx/mail/renderer';
 import type { MailEmails } from './generated/mail';
 
 const mails = createMailRenderer<MailEmails>({ dir: 'dist' });
@@ -241,7 +241,7 @@ mails.emails; // typed readonly ('auth/reset-password' | 'sign-in-code' | 'verif
 
 A URL variable (one of the manifest's `urlVariables`) is `string`; any other
 variable is `string | number`, as `render` writes it. How the file is
-written, where, and how to turn it off is in `@nxgt/mail-i18n`'s
+written, where, and how to turn it off is in `@softistx/mail-i18n`'s
 [manifest guide](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/guide/manifest.md#the-renderers-types--generatedmailts).
 
 ### What it refuses
@@ -284,7 +284,7 @@ time, as a `Record<string, string>` read from a queue — the typed `render`
 refuses it — and for a renderer over a build this code does not know.
 
 ```ts
-import { createMailRenderer, type MailVariables } from '@nxgt/mail/renderer';
+import { createMailRenderer, type MailVariables } from '@softistx/mail/renderer';
 
 const mails = createMailRenderer({ dir: 'dist' });
 
@@ -316,8 +316,8 @@ The locale of an e-mail is the **recipient's**, not the request's (see
 pick it where you know the recipient, with `pickLocale`, and pass it:
 
 ```ts
-import { pickLocale } from '@nxgt/mail';
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import { pickLocale } from '@softistx/mail';
+import { createMailRenderer } from '@softistx/mail/renderer';
 
 const mails = createMailRenderer({ dir: 'dist' });
 
@@ -333,7 +333,7 @@ render, so it reads the context of the current call:
 
 ```ts
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import { createMailRenderer } from '@softistx/mail/renderer';
 
 const recipient = new AsyncLocalStorage<{ locale: string | null }>();
 
@@ -363,7 +363,7 @@ is done to it:
 | `subject` | Written as is, then each run of line breaks becomes one space, and the subject is trimmed |
 
 ```ts
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import { createMailRenderer } from '@softistx/mail/renderer';
 
 const mails = createMailRenderer({ dir: 'dist' });
 const name = '<script>alert("x")</script> & \'Ada\'';
@@ -418,7 +418,7 @@ vertical tab, a form feed, `U+0085`, `U+2028`, `U+2029` — becomes **one
 space**, and the result is trimmed, so a value cannot add a header:
 
 ```ts
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import { createMailRenderer } from '@softistx/mail/renderer';
 
 const mails = createMailRenderer({ dir: 'dist' });
 
@@ -441,7 +441,7 @@ rely on a folder next to its code. Inline the build's files and pass them as
 `files`; nothing is written to disk and nothing is read from it:
 
 ```ts
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import { createMailRenderer } from '@softistx/mail/renderer';
 
 const files = {
 	'mail-manifest.json': '{ "locales": ["en"], … }', // the build's, as text
@@ -474,11 +474,11 @@ read. The paths are `dir` joined with the file, as you passed `dir`; with
 | `createMailRenderer: getLanguage must be a function that answers the wanted locales, as () => user.locale` | `TypeError` | `getLanguage` given as a locale rather than a function |
 | `createMailRenderer: dist/mail-manifest.json cannot be read — run maizzle build, and deploy its output folder` | `Error` | No build at `dir`: not built, not deployed, or `dir` read from another working directory |
 | `createMailRenderer: dist/mail-manifest.json is not valid JSON` | `Error` | The manifest was cut or edited |
-| `createMailRenderer: dist/mail-manifest.json is not a manifest of @nxgt/mail-i18n — build with its i18n() plugin` | `Error` | A JSON file without `locales`, `fallbackLocale` and `emails`, or with a `formatVersion` that is not a positive integer |
-| `createMailRenderer: dist/mail-manifest.json is manifest format 2, newer than this @nxgt/mail reads (1) — upgrade @nxgt/mail` | `Error` | A build from a newer `@nxgt/mail-i18n`, whose manifest format this renderer predates — see [which builds it reads](#which-builds-it-reads--manifest_format) |
+| `createMailRenderer: dist/mail-manifest.json is not a manifest of @softistx/mail-i18n — build with its i18n() plugin` | `Error` | A JSON file without `locales`, `fallbackLocale` and `emails`, or with a `formatVersion` that is not a positive integer |
+| `createMailRenderer: dist/mail-manifest.json is manifest format 2, newer than this @softistx/mail reads (1) — upgrade @softistx/mail` | `Error` | A build from a newer `@softistx/mail-i18n`, whose manifest format this renderer predates — see [which builds it reads](#which-builds-it-reads--manifest_format) |
 | `createMailRenderer: fallbackLocale must be one of the build's locales, en, fr` | `TypeError` | `fallbackLocale` names a locale the build does not have |
 | `createMailRenderer: mail-manifest.json describes verify-email in a shape its format does not have — it was changed after the build; run maizzle build again` | `Error` | An entry of the manifest lacks a field, or a locale: every format has them, so the file was edited, merged or cut after `maizzle build` wrote it |
-| `createMailRenderer: verify-email has no text part in fr — keep Maizzle's plaintext on, as @nxgt/mail-config sets it` | `Error` | The project turned Maizzle's `plaintext` off; every e-mail sent has a text part |
+| `createMailRenderer: verify-email has no text part in fr — keep Maizzle's plaintext on, as @softistx/mail-config sets it` | `Error` | The project turned Maizzle's `plaintext` off; every e-mail sent has a text part |
 | `createMailRenderer: dist/fr/verify-email.txt cannot be read — run maizzle build, and deploy its output folder` | `Error` | A file the manifest lists is gone: only part of the build was deployed |
 
 ### When an e-mail is rendered
@@ -512,7 +512,7 @@ into a response covers it when `render` is inside the same `try`
 
   ```ts
   import { fileURLToPath } from 'node:url';
-  import { createMailRenderer } from '@nxgt/mail/renderer';
+  import { createMailRenderer } from '@softistx/mail/renderer';
 
   const mails = createMailRenderer({
   	dir: fileURLToPath(new URL('../mails/dist', import.meta.url)),
@@ -521,8 +521,8 @@ into a response covers it when `render` is inside the same `try`
 
 - **The renderer needs a file system.** It imports `node:fs` and `node:path`,
   so it runs on Node, Bun and Deno — not on an edge runtime without `fs`.
-  That is why it is its own entry, `@nxgt/mail/renderer`: `@nxgt/mail` and
-  `@nxgt/mail/conformance` import no Node built-in, so the port, the errors
+  That is why it is its own entry, `@softistx/mail/renderer`: `@softistx/mail` and
+  `@softistx/mail/conformance` import no Node built-in, so the port, the errors
   and a transport run anywhere.
 
 ## A realistic case — the account e-mails of a service
@@ -531,8 +531,8 @@ One renderer, created at start-up, and a mailer, passed in so a test can use
 the memory mailer:
 
 ```ts
-import { MailError, type Mailer, pickLocale } from '@nxgt/mail';
-import { type MailRenderer } from '@nxgt/mail/renderer';
+import { MailError, type Mailer, pickLocale } from '@softistx/mail';
+import { type MailRenderer } from '@softistx/mail/renderer';
 import type { MailEmails } from './generated/mail';
 
 interface User {
@@ -569,8 +569,8 @@ Its test renders the real build and reads the outbox:
 
 ```ts
 import { expect, it } from 'bun:test';
-import { createMemoryMailer } from '@nxgt/mail';
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import { createMemoryMailer } from '@softistx/mail';
+import { createMailRenderer } from '@softistx/mail/renderer';
 import { AccountMails } from './account-mails';
 import type { MailEmails } from './generated/mail';
 

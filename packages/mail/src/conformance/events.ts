@@ -21,7 +21,7 @@ export function sampleMailEvent(overrides?: Partial<MailEvent>): MailEvent {
 /**
  * Holds a provider's mapping to the {@link MailEvent} shape — for a package
  * mapping a **second** provider's webhook, so its tests check the same
- * invariants `@nxgt/mail-resend/webhooks` does, without depending on it.
+ * invariants `@softistx/mail-resend/webhooks` does, without depending on it.
  *
  * Checks the fields every event carries, and the ones only `bounced`,
  * `opened` and `clicked` add. Never checks `raw`: it is the provider's own

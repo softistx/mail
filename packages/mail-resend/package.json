@@ -1,7 +1,7 @@
 {
-	"name": "@nxgt/mail-resend",
+	"name": "@softistx/mail-resend",
 	"version": "1.0.2",
-	"description": "A Resend transport for @nxgt/mail over fetch, with no SDK: it throws the MailFailure and MailRefused of its @nxgt/mail peer, and passes the conformance suite.",
+	"description": "A Resend transport for @softistx/mail over fetch, with no SDK: it throws the MailFailure and MailRefused of its @softistx/mail peer, and passes the conformance suite.",
 	"license": "MIT",
 	"type": "module",
 	"main": "./dist/index.js",
@@ -39,8 +39,8 @@
 		"directory": "packages/mail-resend"
 	},
 	"publishConfig": {
-		"registry": "https://registry.npmjs.org",
-		"access": "public"
+		"registry": "https://npm.pkg.github.com",
+		"access": "restricted"
 	},
 	"scripts": {
 		"build": "bun run ../../build.ts",
@@ -48,11 +48,11 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"devDependencies": {
-		"@nxgt/mail": "workspace:*",
+		"@softistx/mail": "workspace:*",
 		"@types/bun": "^1.4.3"
 	},
 	"peerDependencies": {
-		"@nxgt/mail": "workspace:^",
+		"@softistx/mail": "workspace:^",
 		"typescript": "^6.0.3 || ^7.0.0"
 	},
 	"nxgt": {

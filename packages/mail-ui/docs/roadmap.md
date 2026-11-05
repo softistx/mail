@@ -1,6 +1,6 @@
 # Roadmap
 
-Where `@nxgt/mail-ui` is heading. A direction, not a commitment: there are
+Where `@softistx/mail-ui` is heading. A direction, not a commitment: there are
 no dates here, and the version something shipped in is the only number.
 
 ## Now
@@ -60,8 +60,8 @@ before is in the [CHANGELOG](../CHANGELOG.md).
 
 - **A stable surface, v1.0.0** — semantic versioning from here: a breaking
   change waits for the next major; a new default for a theme token is a
-  minor, a token renamed or removed a major. The `@nxgt/mail-config` peer
-  moves to `^1.0.0`, so upgrade the `@nxgt/mail*` packages together. Nothing is
+  minor, a token renamed or removed a major. The `@softistx/mail-config` peer
+  moves to `^1.0.0`, so upgrade the `@softistx/mail*` packages together. Nothing is
   removed or renamed.
 - **Optional dark info, v1.0.0** — `color-info-dark` and
   `color-info-foreground-dark`, the same pattern as `color-primary-dark` and
@@ -127,7 +127,7 @@ before is in the [CHANGELOG](../CHANGELOG.md).
   hidden); they now fail with the message the other computed props give. A
   spec checks every prop of every component against a placeholder.
 - **Right-to-left languages, v0.4.0** — `NxLayout` writes `dir` on `<html>`,
-  the body and the wrapper table, from `@nxgt/mail-i18n`'s `dir` (or a small
+  the body and the wrapper table, from `@softistx/mail-i18n`'s `dir` (or a small
   built-in fallback list of right-to-left scripts). `NxAlert`, `NxCompareCard`,
   `NxStatCard`, `NxTimeline` and `NxSeeAlso` mirror their physical CSS — a
   border side, a padding, an alignment, the see-also arrow — for the

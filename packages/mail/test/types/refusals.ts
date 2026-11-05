@@ -1,5 +1,5 @@
 /**
- * What `@nxgt/mail` refuses at COMPILE time.
+ * What `@softistx/mail` refuses at COMPILE time.
  *
  * Checked by `tsc --noEmit`, never run. Every `@ts-expect-error` here is a
  * refusal that stops holding the moment the directive goes unused — so a
@@ -144,7 +144,7 @@ createMailRenderer({ dir: 'dist', getLanguage: 'en' });
 mails.render('verify-email', { link: new URL('https://app.example') });
 
 // ── The renderer, given the build's MailEmails ───────────────────────────────
-// As @nxgt/mail-i18n writes it in generated/mail.ts for test/built, plus an
+// As @softistx/mail-i18n writes it in generated/mail.ts for test/built, plus an
 // e-mail that takes no variable.
 interface MailEmails {
 	'sign-in-code': { readonly code: string | number };

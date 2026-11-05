@@ -6,7 +6,7 @@ else only production needs.
 
 ```ts
 // maizzle.config.production.ts
-import { productionConfig } from '@nxgt/mail-config';
+import { productionConfig } from '@softistx/mail-config';
 import config from './maizzle.config';
 
 export default productionConfig(config, { output: { path: 'dist-production' } });
@@ -59,7 +59,7 @@ changed.
 Only `html.minify`. Everything else is the project's:
 
 ```ts
-import { defineMailConfig, productionConfig } from '@nxgt/mail-config';
+import { defineMailConfig, productionConfig } from '@softistx/mail-config';
 
 const config = defineMailConfig({ output: { path: 'dist' } });
 
@@ -107,7 +107,7 @@ A build event in `overrides` runs **after** the project's — and after every
 plugin's, which the project config already chains:
 
 ```ts
-import { defineMailConfig, productionConfig } from '@nxgt/mail-config';
+import { defineMailConfig, productionConfig } from '@softistx/mail-config';
 
 const config = defineMailConfig({ afterTransform: ({ html }) => `${html}p` });
 
@@ -121,7 +121,7 @@ inbox will show in full.
 
 ```ts
 // maizzle.config.production.ts
-import { productionConfig } from '@nxgt/mail-config';
+import { productionConfig } from '@softistx/mail-config';
 import config from './maizzle.config';
 
 const limit = 100 * 1024; // some clients clip an e-mail past about 100 KB

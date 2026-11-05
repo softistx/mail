@@ -1,13 +1,13 @@
 # Observability
 
-`@nxgt/mail/telemetry` traces a `Mailer` and a `MailRenderer`, on
+`@softistx/mail/telemetry` traces a `Mailer` and a `MailRenderer`, on
 `@opentelemetry/api`. It is its own subpath, imported only where you use it:
 `.`, `./renderer` and `./conformance` never import it, so a project that never
 imports `./telemetry` never needs `@opentelemetry/api` installed.
 
 ```ts
-import { createMailRenderer } from '@nxgt/mail/renderer';
-import { withMailRendererTelemetry, withMailTelemetry } from '@nxgt/mail/telemetry';
+import { createMailRenderer } from '@softistx/mail/renderer';
+import { withMailRendererTelemetry, withMailTelemetry } from '@softistx/mail/telemetry';
 
 const mails = withMailRendererTelemetry(createMailRenderer({ dir: 'dist' }));
 const mailer = withMailTelemetry(resendMailer, { transport: 'resend' });
@@ -161,7 +161,7 @@ Default to the first order unless you specifically want per-attempt spans.
 
 `@opentelemetry/api`'s own no-op tracer and meter make every call here a
 no-op too until a real `TracerProvider` and `MeterProvider` are registered:
-importing `@nxgt/mail/telemetry` and wrapping a `Mailer` in an application
+importing `@softistx/mail/telemetry` and wrapping a `Mailer` in an application
 that has never configured OpenTelemetry costs nothing more than the wrapping
 itself. `@opentelemetry/sdk-trace-base`'s `InMemorySpanExporter` and
 `@opentelemetry/sdk-metrics`' `InMemoryMetricExporter` are how

@@ -7,7 +7,7 @@ is refused.
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
+import { defineMailConfig } from '@softistx/mail-config';
 import { alpha, beta } from './plugins';
 
 export default defineMailConfig({
@@ -49,7 +49,7 @@ object: neither `config` nor any plugin is changed, and neither `plugins` nor a
 plugin's `name` is passed on to Maizzle.
 
 ```ts
-import { defineMailConfig } from '@nxgt/mail-config';
+import { defineMailConfig } from '@softistx/mail-config';
 
 defineMailConfig(); // baseConfig
 defineMailConfig({ plugins: [{ name: 'a', root: 'src' }] }); // { ...baseConfig, root: 'src' }
@@ -71,7 +71,7 @@ below it:
 3. Everything in `config` but `plugins` — your project.
 
 ```ts
-import { defineMailConfig } from '@nxgt/mail-config';
+import { defineMailConfig } from '@softistx/mail-config';
 
 const config = defineMailConfig({
 	plugins: [
@@ -92,7 +92,7 @@ the plain text back off. An object is merged over the base's, so the base's
 `cb` stays under it:
 
 ```ts
-import { breakBlocks, defineMailConfig } from '@nxgt/mail-config';
+import { breakBlocks, defineMailConfig } from '@softistx/mail-config';
 
 defineMailConfig({ plugins: [{ name: 'a', plaintext: false }] }).plaintext; // false
 defineMailConfig({
@@ -214,7 +214,7 @@ the HTML as it was.
 ### `beforeRender`
 
 ```ts
-import { defineMailConfig } from '@nxgt/mail-config';
+import { defineMailConfig } from '@softistx/mail-config';
 
 export default defineMailConfig({
 	plugins: [
@@ -286,7 +286,7 @@ is its address written twice. The base fixes that in two steps:
 
 ```ts
 import { createPlaintext } from '@maizzle/framework';
-import { breakBlocks, tidyPlaintext } from '@nxgt/mail-config';
+import { breakBlocks, tidyPlaintext } from '@softistx/mail-config';
 
 const html = '<p>Hello,</p><p>Your code is <b>123456</b>.</p>';
 
@@ -336,7 +336,7 @@ extension (`plaintext.extension`, `txt` by default) and rewrites it with
   stays, even one that ends the line before (`Seats: 12`, then `2`).
 
 ```ts
-import { tidyPlaintext } from '@nxgt/mail-config';
+import { tidyPlaintext } from '@softistx/mail-config';
 
 tidyPlaintext('Or paste this link: https://example.test/v?t=1\n\nhttps://example.test/v?t=1\n\nBye.');
 // 'Or paste this link: https://example.test/v?t=1\n\nBye.\n'
@@ -356,7 +356,7 @@ run no `afterBuild`: they still show the e-mail on one line.
 ### Keep the `cb`, or replace it
 
 ```ts
-import { breakBlocks, defineMailConfig } from '@nxgt/mail-config';
+import { breakBlocks, defineMailConfig } from '@softistx/mail-config';
 
 // Keeps it: an object merges key by key over the base's.
 defineMailConfig({ plaintext: { extension: 'text' } });
@@ -407,7 +407,7 @@ count is in the [README](../../README.md#type-safety-counted).
 | `defineMailConfig: beforeRender must be a function` | The project sets a build event to something other than a function |
 
 ```ts
-import { defineMailConfig } from '@nxgt/mail-config';
+import { defineMailConfig } from '@softistx/mail-config';
 import { brand } from './plugins/brand'; // a factory: brand(options) answers the plugin
 
 export default defineMailConfig({

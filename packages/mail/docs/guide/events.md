@@ -2,14 +2,14 @@
 
 This page is for what a provider reports **after** `send` hands a message
 over: delivered, bounced, complained, delayed — and, if the provider tracks
-it, opened or clicked. `@nxgt/mail` itself carries only the neutral shape;
+it, opened or clicked. `@softistx/mail` itself carries only the neutral shape;
 verifying a provider's webhook and mapping it to that shape lives in the
-provider's own package, `@nxgt/mail-resend/webhooks` today.
+provider's own package, `@softistx/mail-resend/webhooks` today.
 
 ## The shape — `MailEvent`
 
 ```ts
-import type { MailEvent } from '@nxgt/mail';
+import type { MailEvent } from '@softistx/mail';
 
 declare function suppress(recipient: string): void; // your own: stop sending to this address
 
@@ -90,7 +90,7 @@ signature is either fixed by giving `verify` the right raw body and secret,
 or the request was never a genuine webhook.
 
 ```ts
-import { MailWebhookRefused } from '@nxgt/mail';
+import { MailWebhookRefused } from '@softistx/mail';
 
 try {
 	const event = await webhook.verify(request);
@@ -103,16 +103,16 @@ try {
 
 ## Writing a second provider's mapping
 
-`@nxgt/mail/conformance` exports `sampleMailEvent` and `checkMailEvent`, the
+`@softistx/mail/conformance` exports `sampleMailEvent` and `checkMailEvent`, the
 same way it exports `sampleMessage` for a transport: a package mapping a
 second provider's webhook to `MailEvent` can check its own mapping holds the
 same invariants — a non-empty `messageId` and `recipient`, a valid
 `timestamp`, `tags` of strings only, `bounceType` on every bounced event,
 `tracking: true` and (for `clicked`) a `url` on the two tracking events —
-without depending on `@nxgt/mail-resend`.
+without depending on `@softistx/mail-resend`.
 
 ```ts
-import { checkMailEvent, sampleMailEvent } from '@nxgt/mail/conformance';
+import { checkMailEvent, sampleMailEvent } from '@softistx/mail/conformance';
 
 const event = mapMyProviderWebhook(examplePayload);
 checkMailEvent(event); // throws if the mapping breaks the shape
@@ -121,13 +121,13 @@ checkMailEvent(event); // throws if the mapping breaks the shape
 There is no `describeMailEvent` suite of cases yet, the way `describeMailer`
 runs the whole port against a transport — see the
 [roadmap](../roadmap.md#later) — because there is only one provider mapping
-`@nxgt/mail` so far; `checkMailEvent` grows into one the day a second exists.
+`@softistx/mail` so far; `checkMailEvent` grows into one the day a second exists.
 
 ## See also
 
-- [`@nxgt/mail-resend/webhooks`](https://github.com/softistx/nxgt-mail/tree/develop/packages/mail-resend#webhooks--delivery-events) —
+- [`@softistx/mail-resend/webhooks`](https://github.com/softistx/nxgt-mail/tree/develop/packages/mail-resend#webhooks--delivery-events) —
   verifies Resend's signature and answers `MailEvent`.
 - SMTP has no webhooks of its own: an SMTP relay reports delivery through the
   MTA's own logs, or a bounce back to the envelope sender as a DSN
   (delivery status notification) e-mail — out of scope here; see
-  [`@nxgt/mail-smtp`'s roadmap](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-smtp/docs/roadmap.md).
+  [`@softistx/mail-smtp`'s roadmap](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-smtp/docs/roadmap.md).

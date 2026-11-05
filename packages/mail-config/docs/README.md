@@ -1,4 +1,4 @@
-# @nxgt/mail-config — documentation
+# @softistx/mail-config — documentation
 
 The [README](../README.md) shows that it works; these pages show how, one area
 at a time, with an example for every rule. The words they use — project,

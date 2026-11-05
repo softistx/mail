@@ -7,7 +7,7 @@ proves what your code does when a send throws.
 
 ```ts
 import { expect, it } from 'bun:test';
-import { createMemoryMailer } from '@nxgt/mail';
+import { createMemoryMailer } from '@softistx/mail';
 
 it('sends one e-mail', async () => {
 	const mailer = createMemoryMailer();
@@ -47,7 +47,7 @@ Every message accepted so far, oldest first, each with the id it was answered:
 `send`, changes nothing in the outbox.
 
 ```ts
-import { createMemoryMailer } from '@nxgt/mail';
+import { createMemoryMailer } from '@softistx/mail';
 
 const mailer = createMemoryMailer();
 const headers = { 'X-Ref': 'a' };
@@ -67,7 +67,7 @@ class:
 
 ```ts
 import { expect, it } from 'bun:test';
-import { createMemoryMailer } from '@nxgt/mail';
+import { createMemoryMailer } from '@softistx/mail';
 
 it('attaches the invoice', async () => {
 	const mailer = createMemoryMailer();
@@ -94,7 +94,7 @@ shows went with it:
 
 ```ts
 import { expect, it } from 'bun:test';
-import { createMemoryMailer } from '@nxgt/mail';
+import { createMemoryMailer } from '@softistx/mail';
 
 it('sends the logo the receipt shows', async () => {
 	const mailer = createMemoryMailer();
@@ -120,7 +120,7 @@ The next send that reaches the hand-over rejects with `error` — by default a
 sends, in order. The send after them goes through.
 
 ```ts
-import { createMemoryMailer, MailRefused } from '@nxgt/mail';
+import { createMemoryMailer, MailRefused } from '@softistx/mail';
 
 const mailer = createMemoryMailer();
 const refused = new MailRefused('send: the provider refused the message');
@@ -133,7 +133,7 @@ send that resolves by mistake fails the test rather than slipping past it:
 
 ```ts
 import { expect, it } from 'bun:test';
-import { createMemoryMailer, MailFailure } from '@nxgt/mail';
+import { createMemoryMailer, MailFailure } from '@softistx/mail';
 
 it('fails the next send when told to', async () => {
 	const mailer = createMemoryMailer();
@@ -155,7 +155,7 @@ as malformed never reaches it, and a queued failure keeps waiting for one that
 does:
 
 ```ts
-import { createMemoryMailer } from '@nxgt/mail';
+import { createMemoryMailer } from '@softistx/mail';
 
 const mailer = createMemoryMailer();
 mailer.failNext();
@@ -188,7 +188,7 @@ A test proving that a job run twice e-mails once:
 
 ```ts
 import { expect, it } from 'bun:test';
-import { createMemoryMailer, type Mailer, MailRefused } from '@nxgt/mail';
+import { createMemoryMailer, type Mailer, MailRefused } from '@softistx/mail';
 
 // The code under test: a job that may run more than once for the same order.
 async function sendReceipt(mailer: Mailer, orderId: string): Promise<string | null> {
@@ -263,7 +263,7 @@ send it to:
 
 ```ts
 import { expect, it } from 'bun:test';
-import { createMemoryMailer } from '@nxgt/mail';
+import { createMemoryMailer } from '@softistx/mail';
 
 it('records scheduledAt on the delivered message', async () => {
 	const mailer = createMemoryMailer();
@@ -311,7 +311,7 @@ test proves the user is told the truth when the send fails:
 
 ```ts
 import { describe, expect, it } from 'bun:test';
-import { createMemoryMailer, MailError, type Mailer } from '@nxgt/mail';
+import { createMemoryMailer, MailError, type Mailer } from '@softistx/mail';
 
 // The code under test: it answers whether the e-mail left.
 async function sendReset(mailer: Mailer, email: string): Promise<{ sent: boolean }> {

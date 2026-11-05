@@ -1,4 +1,4 @@
-# Troubleshooting `@nxgt/mail-config`
+# Troubleshooting `@softistx/mail-config`
 
 Each entry is headed by the message you see. The last section holds the
 traps that print nothing — a build that succeeds and is wrong. Search this
@@ -50,7 +50,7 @@ How the messages are shaped:
 - [One of two configs' hooks never runs](#one-of-two-configs-hooks-never-runs)
 - [The plain-text part is one long line again](#the-plain-text-part-is-one-long-line-again)
 - [A table row's cells sit on two lines in the plain-text part](#a-table-rows-cells-sit-on-two-lines-in-the-plain-text-part)
-- [A bug in `@nxgt/mail-config` itself](#a-bug-in-nxgtmail-config-itself)
+- [A bug in `@softistx/mail-config` itself](#a-bug-in-nxgtmail-config-itself)
 
 ---
 
@@ -74,7 +74,7 @@ plugins in its `plugins` key. It does not take the plugins as its argument.
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
+import { defineMailConfig } from '@softistx/mail-config';
 import { brand } from './brand';
 
 export default defineMailConfig({
@@ -111,7 +111,7 @@ is not a plugin.
 leaving `false` in the list:
 
 ```ts
-import { defineMailConfig } from '@nxgt/mail-config';
+import { defineMailConfig } from '@softistx/mail-config';
 import { footer } from './footer';
 import { preview } from './preview';
 
@@ -135,7 +135,7 @@ other message. A plain Maizzle config object listed as a plugin has none.
 
 ```ts
 // brand.ts
-import { defineMailPlugin } from '@nxgt/mail-config';
+import { defineMailPlugin } from '@softistx/mail-config';
 
 export const brand = defineMailPlugin({
   name: 'brand',
@@ -154,7 +154,7 @@ check for two plugins of the same name.
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
+import { defineMailConfig } from '@softistx/mail-config';
 import { brand, footer } from './plugins';
 
 export default defineMailConfig({ plugins: [brand, footer] });
@@ -194,7 +194,7 @@ calling the handler (`afterBuild: done()`) cannot be chained.
 from one function:
 
 ```ts
-import { defineMailPlugin } from '@nxgt/mail-config';
+import { defineMailPlugin } from '@softistx/mail-config';
 import { report } from './report';
 import { upload } from './upload';
 
@@ -224,7 +224,7 @@ and answers it unchanged. It is not a factory, and does not take one.
 function:
 
 ```ts
-import { defineMailPlugin } from '@nxgt/mail-config';
+import { defineMailPlugin } from '@softistx/mail-config';
 
 export const brand = (company: string) =>
   defineMailPlugin({ name: 'brand', vue: { globalProperties: { company } } });
@@ -270,7 +270,7 @@ alone.
 
 ```ts
 // maizzle.config.production.ts
-import { productionConfig } from '@nxgt/mail-config';
+import { productionConfig } from '@softistx/mail-config';
 import config from './maizzle.config';     // the default export
 
 export default productionConfig(config, { output: { path: 'dist-production' } });
@@ -288,7 +288,7 @@ imported before the call.
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
+import { defineMailConfig } from '@softistx/mail-config';
 import { brand } from './brand';
 
 export default defineMailConfig({ plugins: [brand] });   // not export default { plugins: [brand] }
@@ -322,7 +322,7 @@ events run after the project's.
 
 ```ts
 // maizzle.config.production.ts
-import { productionConfig } from '@nxgt/mail-config';
+import { productionConfig } from '@softistx/mail-config';
 import config from './maizzle.config';
 
 export default productionConfig(config, {
@@ -369,7 +369,7 @@ and no utility is generated.
 next to `@maizzle/framework`:
 
 ```sh
-bun add @nxgt/mail-config @maizzle/framework @maizzle/tailwindcss
+bun add @softistx/mail-config @maizzle/framework @maizzle/tailwindcss
 ```
 
 If it is installed and there are still no utilities, check the layout: the
@@ -389,7 +389,7 @@ lists are joined across layers: `components.source`, `vite.plugins` and
 own list:
 
 ```ts
-import { defineMailConfig } from '@nxgt/mail-config';
+import { defineMailConfig } from '@softistx/mail-config';
 import { brand } from './brand';
 
 export default defineMailConfig({
@@ -409,7 +409,7 @@ with `productionConfig`, which also minifies the HTML:
 
 ```ts
 // maizzle.config.production.ts
-import { productionConfig } from '@nxgt/mail-config';
+import { productionConfig } from '@softistx/mail-config';
 import config from './maizzle.config';
 
 export default productionConfig(config, { output: { path: 'dist-production' } });
@@ -429,7 +429,7 @@ object such as `{ html }`, a `Buffer` — is ignored the same way. Reassigning
 **Fix:** return the string:
 
 ```ts
-import { defineMailPlugin } from '@nxgt/mail-config';
+import { defineMailPlugin } from '@softistx/mail-config';
 import posthtml from 'posthtml';
 
 export const tidy = defineMailPlugin({
@@ -445,7 +445,7 @@ export const tidy = defineMailPlugin({
 
 **When:** `maizzle build` succeeds, but a plugin's component — say
 `<BrandFooter>` — is not rendered: the tag is left unresolved in the built
-HTML. With `@nxgt/mail-ui`'s `ui()` in the plugins, the build fails instead,
+HTML. With `@softistx/mail-ui`'s `ui()` in the plugins, the build fails instead,
 on `ui: <BrandFooter> in emails/welcome.vue is no component — check its name,
 or add the plugin or the components folder that brings it`.
 **Why:** the plugin set `components.source` to a relative path
@@ -456,7 +456,7 @@ file, so it looks for the folder in the wrong place and finds no component.
 
 ```ts
 import { fileURLToPath } from 'node:url';
-import { defineMailPlugin } from '@nxgt/mail-config';
+import { defineMailPlugin } from '@softistx/mail-config';
 
 export const brand = defineMailPlugin({
   name: 'brand',
@@ -480,7 +480,7 @@ objects are replaced the same way (`b.css` drops every key of `a.css`).
 chained, in order, and their objects merged:
 
 ```ts
-import { defineMailConfig } from '@nxgt/mail-config';
+import { defineMailConfig } from '@softistx/mail-config';
 import { a, b } from './configs';
 
 // not: export default defineMailConfig({ ...a, ...b });
@@ -506,7 +506,7 @@ so only the paragraphs are lost.
 an object that keeps the `cb`:
 
 ```ts
-import { breakBlocks, defineMailConfig } from '@nxgt/mail-config';
+import { breakBlocks, defineMailConfig } from '@softistx/mail-config';
 
 export default defineMailConfig({
   plaintext: { extension: 'text', options: { cb: breakBlocks } },   // not plaintext: true
@@ -528,10 +528,10 @@ table; the same template built with `defineMailConfig` alone writes
 `Device {{ device }}` on one line.
 **Why:** the minifier leaves a line break before each `</td>`, and the base
 kept it as a break of the text part whenever a placeholder or an address
-followed. Fixed in `@nxgt/mail-config` 1.0.2.
-**Fix:** upgrade `@nxgt/mail-config` to 1.0.2 or later.
+followed. Fixed in `@softistx/mail-config` 1.0.2.
+**Fix:** upgrade `@softistx/mail-config` to 1.0.2 or later.
 
-### A bug in `@nxgt/mail-config` itself
+### A bug in `@softistx/mail-config` itself
 
 A refusal of a config this page says is valid, or two plugins' hooks that do
 not both run, in order, is a bug in this package. Open an issue on

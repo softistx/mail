@@ -1,4 +1,4 @@
-# @nxgt/mail-i18n
+# @softistx/mail-i18n
 
 i18n for a normal [Maizzle](https://maizzle.com) 6 project of transactional
 e-mails: write **one template per e-mail**, its text as keys into
@@ -10,8 +10,8 @@ locale and the key.
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
-import { i18n } from '@nxgt/mail-i18n';
+import { defineMailConfig } from '@softistx/mail-config';
+import { i18n } from '@softistx/mail-i18n';
 
 export default defineMailConfig({
 	plugins: [i18n({ locales: ['en', 'fr'], fallbackLocale: 'en' })],
@@ -28,13 +28,13 @@ template `t`, `locale`, `dir` and `placeholder`.
 ## Install
 
 ```sh
-bun add @nxgt/mail-i18n @nxgt/mail-config @maizzle/framework @maizzle/tailwindcss
+bun add @softistx/mail-i18n @softistx/mail-config @maizzle/framework @maizzle/tailwindcss
 ```
 
 Peers:
 
 - `@maizzle/framework` (`^6.1.7`), required — Maizzle itself.
-- `@nxgt/mail-config`, required — the i18n plugin is a plugin for its
+- `@softistx/mail-config`, required — the i18n plugin is a plugin for its
   `defineMailConfig`. It needs `@maizzle/tailwindcss` (`^1.5.6`) **as a direct
   dependency of your project**; see [Setup](#setup).
 - `typescript` (6), required. Bundler resolution
@@ -93,7 +93,7 @@ file is how the editor learns them. See
 | `createTranslator(catalogues, getLanguage)` | `t(key, args?, language?)` outside templates, shaped like `@nxgt/i18n`, but it throws on a missing key |
 | `emailKey(email)` | Where an e-mail's messages live: `auth/reset-password` → `auth.reset-password` |
 | `MANIFEST_FILE` | `'mail-manifest.json'`, the manifest's name in the output folder |
-| `MANIFEST_FORMAT` | `1`, the manifest format this version writes as `formatVersion`: it changes only with the manifest's shape, and `@nxgt/mail`'s renderer reads every format up to its own within 0.x |
+| `MANIFEST_FORMAT` | `1`, the manifest format this version writes as `formatVersion`: it changes only with the manifest's shape, and `@softistx/mail`'s renderer reads every format up to its own within 0.x |
 | `WRAPPERS_DIR` | `'.maizzle/emails'`, where the generated files go |
 | `I18nOptions`, `Layout`, `TemplateSource` | The plugin's options, `'nested' \| 'flat'`, and a package's folder of templates for `templates` |
 | `Catalogue`, `Catalogues`, `ArgumentKind` | A catalogue as written, catalogues by locale, and `'string' \| 'number' \| 'date'` |
@@ -144,7 +144,7 @@ One template, every language:
 - `dir` is that locale's direction, `'ltr'` or `'rtl'` — derived from the
   runtime's own `Intl.Locale` (Bun's `getTextInfo()`, Node's `textInfo`), with
   a fallback list of right-to-left scripts for a runtime or a locale it
-  cannot answer. `@nxgt/mail-ui`'s `NxLayout` writes it on `<html>` and its
+  cannot answer. `@softistx/mail-ui`'s `NxLayout` writes it on `<html>` and its
   wrapper table already; see [Right-to-left languages](../mail-ui/docs/guide/right-to-left.md).
 - `placeholder('name')` writes `{{ name }}` in the built file, for a value that
   is only known at send time. Write it in text, in an attribute, or pass it as
@@ -161,7 +161,7 @@ dist/
   mail-manifest.json
 ```
 
-The `.txt` files come from `@nxgt/mail-config`'s base config. The e-mail is
+The `.txt` files come from `@softistx/mail-config`'s base config. The e-mail is
 named after its template's path, without `.vue`: `emails/auth/reset-password.vue`
 is `auth/reset-password`, written to `dist/<locale>/auth/reset-password.html`.
 See [Templates](docs/guide/templates.md).
@@ -192,16 +192,16 @@ A wrong option is a bare `TypeError` when the config loads:
 
 ### Catalogues from a package
 
-A package can ship messages your templates share, such as `@nxgt/mail-ui`'s
+A package can ship messages your templates share, such as `@softistx/mail-ui`'s
 `common.greeting`. List them in `catalogues`. Your own
 `locales/<locale>.json` is still required for every locale, and wins key by
 key:
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
-import { i18n } from '@nxgt/mail-i18n';
-import { uiCatalogues } from '@nxgt/mail-ui';
+import { defineMailConfig } from '@softistx/mail-config';
+import { i18n } from '@softistx/mail-i18n';
+import { uiCatalogues } from '@softistx/mail-ui';
 
 export default defineMailConfig({
 	plugins: [i18n({ locales: ['en', 'fr'], catalogues: [uiCatalogues] })],
@@ -265,18 +265,18 @@ project does not build is left out. See
 
 ### Templates from a package
 
-A package can ship whole e-mails, such as `@nxgt/mail-presets`. List its
+A package can ship whole e-mails, such as `@softistx/mail-presets`. List its
 folders in `templates`, and its messages in `catalogues`:
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
-import { i18n } from '@nxgt/mail-i18n';
-import { presets } from '@nxgt/mail-presets';
-import { ui, uiCatalogues } from '@nxgt/mail-ui';
+import { defineMailConfig } from '@softistx/mail-config';
+import { i18n } from '@softistx/mail-i18n';
+import { presets } from '@softistx/mail-presets';
+import { ui, uiCatalogues } from '@softistx/mail-ui';
 
 const mails = presets({ only: ['verify-email', 'reset-password'] });
-// mails.templates → { dir: '/…/node_modules/@nxgt/mail-presets/emails', emails: ['verify-email', 'reset-password'] }
+// mails.templates → { dir: '/…/node_modules/@softistx/mail-presets/emails', emails: ['verify-email', 'reset-password'] }
 
 export default defineMailConfig({
 	plugins: [
@@ -303,7 +303,7 @@ Every e-mail needs a subject, in every locale: the message
 `<emailKey>.subject`. `emailKey` turns the template's path into a key:
 
 ```ts
-import { emailKey } from '@nxgt/mail-i18n';
+import { emailKey } from '@softistx/mail-i18n';
 
 emailKey('verify-email'); // 'verify-email'         → verify-email.subject
 emailKey('auth/reset-password'); // 'auth.reset-password' → auth.reset-password.subject
@@ -345,10 +345,10 @@ locale, and its files:
 }
 ```
 
-`createMailRenderer` from `@nxgt/mail/renderer` reads it at send time:
+`createMailRenderer` from `@softistx/mail/renderer` reads it at send time:
 `createMailRenderer({ dir: 'dist' }).render('verify-email', { name, link })`
 answers the subject, HTML and text, every value escaped. A newer
-`@nxgt/mail` reads a build from any earlier `@nxgt/mail-i18n`: see
+`@softistx/mail` reads a build from any earlier `@softistx/mail-i18n`: see
 [The manifest — `formatVersion`](docs/guide/manifest.md#formatversion).
 
 After the manifest, each build writes `generated/mail.ts`, in the project — the manifest's e-mails
@@ -366,7 +366,7 @@ export interface MailEmails {
 
 ```ts
 // in the code that sends
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import { createMailRenderer } from '@softistx/mail/renderer';
 import type { MailEmails } from './generated/mail';
 
 const mails = createMailRenderer<MailEmails>({ dir: 'dist' });
@@ -384,8 +384,8 @@ A URL variable is `string`, any other `string | number`. Set
 The same catalogues, from your application's code:
 
 ```ts
-import { pickLocale } from '@nxgt/mail';
-import { createTranslator } from '@nxgt/mail-i18n';
+import { pickLocale } from '@softistx/mail';
+import { createTranslator } from '@softistx/mail-i18n';
 import en from './locales/en.json';
 import fr from './locales/fr.json';
 
@@ -397,7 +397,7 @@ t('verify-email.expires', { minutes: 15 }); // in the user's locale
 t('verify-email.expires', { minutes: 15 }, 'fr'); // 'Le lien expire dans 15 minutes.'
 ```
 
-`pickLocale` comes from `@nxgt/mail` (`bun add @nxgt/mail`); `getLanguage`
+`pickLocale` comes from `@softistx/mail` (`bun add @softistx/mail`); `getLanguage`
 can be any function that returns one of the catalogues' locales.
 
 `createTranslator(catalogues, getLanguage)` and `t(key, args, language?)`

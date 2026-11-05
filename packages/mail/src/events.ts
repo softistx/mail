@@ -2,7 +2,7 @@
  * What a provider reports **after** `send` hands a message over: delivered,
  * bounced, complained… Neutral, provider-free — the same shape whichever
  * transport is wired, mapped from the provider's own webhook by a subpath
- * like `@nxgt/mail-resend/webhooks`.
+ * like `@softistx/mail-resend/webhooks`.
  *
  * **No PII beyond what the provider already sends.** `recipient` is the
  * address the provider itself reports — never enriched from your own data —
@@ -12,7 +12,7 @@
  * accept that, and never persist it without a reason.
  *
  * **An absence is `null`.** A webhook event of a type this package does not
- * map answers `null`, not a throw — see `@nxgt/mail-resend/webhooks`'s
+ * map answers `null`, not a throw — see `@softistx/mail-resend/webhooks`'s
  * `verify`. A failure to trust the *request itself* — a bad or old signature
  * — throws {@link MailWebhookRefused}.
  */

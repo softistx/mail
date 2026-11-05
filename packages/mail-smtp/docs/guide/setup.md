@@ -3,12 +3,12 @@
 `createSmtpMailer` wraps a nodemailer transporter that **you** create: every
 SMTP option — host, port, TLS, credentials, a pool, DKIM, timeouts — is
 nodemailer's, and this package passes none of its own. What it adds is the
-`Mailer` contract of `@nxgt/mail`: the same refusals as every transport, the
+`Mailer` contract of `@softistx/mail`: the same refusals as every transport, the
 two errors, and no retry.
 
 ```ts
 import nodemailer from 'nodemailer';
-import { createSmtpMailer } from '@nxgt/mail-smtp';
+import { createSmtpMailer } from '@softistx/mail-smtp';
 
 export const mailer = createSmtpMailer({
 	transporter: nodemailer.createTransport({
@@ -74,7 +74,7 @@ Options are checked when the mailer is created, and a mistake is a bare
 
 ```ts
 import nodemailer from 'nodemailer';
-import { createSmtpMailer } from '@nxgt/mail-smtp';
+import { createSmtpMailer } from '@softistx/mail-smtp';
 
 // Port 465: TLS from the first byte.
 const implicitTls = createSmtpMailer({
@@ -122,7 +122,7 @@ over each. Close it when the process stops, or the process waits for it:
 
 ```ts
 import nodemailer from 'nodemailer';
-import { createSmtpMailer } from '@nxgt/mail-smtp';
+import { createSmtpMailer } from '@softistx/mail-smtp';
 
 const transporter = nodemailer.createTransport({
 	pool: true,
@@ -143,7 +143,7 @@ neither, the send is refused with `MailRefused` before the transporter is
 called:
 
 ```ts
-import { createSmtpMailer, type SmtpTransporter } from '@nxgt/mail-smtp';
+import { createSmtpMailer, type SmtpTransporter } from '@softistx/mail-smtp';
 
 declare const transporter: SmtpTransporter;
 
@@ -179,11 +179,11 @@ A string is only an address: `'Acme <noreply@acme.test>'` is refused. Write
 | an attachment's `contentId` | its `cid`: nodemailer writes the `Content-ID` header, marks the file `inline` and puts it in a `multipart/related` beside the HTML. Left out when the attachment has none |
 | — | `disableFileAccess: true`, `disableUrlAccess: true`: a part or an attachment is never read from a file or fetched from a URL |
 
-Before any of it, `checkMessage` from `@nxgt/mail` refuses what no transport
+Before any of it, `checkMessage` from `@softistx/mail` refuses what no transport
 hands over — no recipient, something that is not an address, a line break in
 the subject or a header, a custom header that would set an address, the
 subject or the MIME structure (`Bcc`, `To`, `Content-Type`…). Its messages are listed in
-[`@nxgt/mail`'s troubleshooting](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/troubleshooting.md#sending).
+[`@softistx/mail`'s troubleshooting](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/troubleshooting.md#sending).
 
 `send` answers `{ messageId }`: nodemailer's `Message-ID` (`<…@acme.test>`), or
 `null` when the transporter answers none — an absence, not a failure.
@@ -209,7 +209,7 @@ await mailer.send(once); // a second e-mail
 ```
 
 Setting the key is still worth it when the same code may run on a
-transport that deduplicates, as `@nxgt/mail-resend`. Over SMTP, a retry
+transport that deduplicates, as `@softistx/mail-resend`. Over SMTP, a retry
 after a `MailFailure` from a timeout or a dropped connection may deliver
 twice: the server may have taken the message before the connection ended.
 
@@ -242,7 +242,7 @@ delays it. A message that carries `scheduledAt` is therefore refused, before
 `transporter.sendMail` is ever called:
 
 ```ts
-import { MailRefused } from '@nxgt/mail';
+import { MailRefused } from '@softistx/mail';
 
 const error = await mailer
 	.send({
@@ -260,16 +260,16 @@ error instanceof MailRefused; // true: send: scheduledAt is not supported — SM
 This is unlike `idempotencyKey` and `tags`, which SMTP has no room for and the
 transport silently ignores: sending the e-mail now instead of refusing it
 would be exactly the mistake `scheduledAt` exists to prevent. Schedule
-through a transport that supports it (`@nxgt/mail-resend`), or hold the
+through a transport that supports it (`@softistx/mail-resend`), or hold the
 e-mail yourself and send it through SMTP, with no `scheduledAt`, when the
-moment comes. Needs `@nxgt/mail` 0.7 or later.
+moment comes. Needs `@softistx/mail` 0.7 or later.
 
 ## Attachments
 
 ```ts
 import { readFile } from 'node:fs/promises';
 import nodemailer from 'nodemailer';
-import { createSmtpMailer } from '@nxgt/mail-smtp';
+import { createSmtpMailer } from '@softistx/mail-smtp';
 
 const mailer = createSmtpMailer({
 	transporter: nodemailer.createTransport(process.env.SMTP_URL ?? 'smtp://localhost:1025'),
@@ -291,7 +291,7 @@ await mailer.send({
 - Each attachment is checked by `checkMessage` first: bytes as a
   `Uint8Array`, a file name not empty, not `.` or `..`, without `/`, `\`, a line break (U+2028 and U+2029 included), a control character or a format character such as a right-to-left override, a `type/subtype` that is not `multipart/*` or `message/*` (which
   nodemailer would write unencoded, as parts of the message) — see
-  [`@nxgt/mail` — attachments](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md#attachments).
+  [`@softistx/mail` — attachments](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md#attachments).
 - The bytes are **copied** into a `Buffer` when `send` is called: changing
   your array while the message is on its way changes nothing.
 - nodemailer writes each one as a base64 MIME part, the name encoded
@@ -317,7 +317,7 @@ with a `Content-ID` header and `Content-Disposition: inline`, inside a
 ```ts
 import { readFile } from 'node:fs/promises';
 import nodemailer from 'nodemailer';
-import { createSmtpMailer } from '@nxgt/mail-smtp';
+import { createSmtpMailer } from '@softistx/mail-smtp';
 
 const mailer = createSmtpMailer({
 	transporter: nodemailer.createTransport(process.env.SMTP_URL ?? 'smtp://localhost:1025'),
@@ -338,18 +338,18 @@ await mailer.send({
   `~` `+` `-` with at most one `@`, unique in the message — and refuses a
   `cid:` the HTML uses — an attribute value or a CSS `url()` — that no attachment's
   `contentId` names: see
-  [`@nxgt/mail` — inline images](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md#inline-images--cid).
+  [`@softistx/mail` — inline images](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md#inline-images--cid).
 - The id is passed without angle brackets; nodemailer adds them in the header.
 - It is still an attachment: bytes only, counted in the message's size.
 
 ## With the renderer
 
-What `@nxgt/mail/renderer` answers spreads into the message:
+What `@softistx/mail/renderer` answers spreads into the message:
 
 ```ts
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import { createMailRenderer } from '@softistx/mail/renderer';
 import nodemailer from 'nodemailer';
-import { createSmtpMailer } from '@nxgt/mail-smtp';
+import { createSmtpMailer } from '@softistx/mail-smtp';
 
 const mails = createMailRenderer({ dir: 'dist' });
 const mailer = createSmtpMailer({

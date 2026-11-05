@@ -22,7 +22,7 @@ export interface MemoryMail extends MailMessage {
  *
  * It honours `scheduledAt` too: a scheduled message is accepted and kept in
  * `sent` with it, rather than sent at once — there being nothing else to
- * "send" to, it is simply recorded, as `@nxgt/mail-resend` hands it to Resend
+ * "send" to, it is simply recorded, as `@softistx/mail-resend` hands it to Resend
  * and Resend answers before the e-mail itself goes out.
  */
 export interface MemoryMailer extends Mailer {

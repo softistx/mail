@@ -1,6 +1,6 @@
 name: nxgt versions
 
-# @nxgt/mail-i18n depends on @nxgt/i18n-vue by range, and the specs run only
+# @softistx/mail-i18n depends on @nxgt/i18n-vue by range, and the specs run only
 # the version bun.lock holds: a new @nxgt/* release reaches every consumer the
 # day it is published and is tested by nobody here until the lock is bumped. This asks npm every week instead of relying on someone remembering.
 #
@@ -30,7 +30,7 @@ permissions:
 jobs:
   check:
     name: '@nxgt/* dependencies at npm latest'
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
     timeout-minutes: 5
     env:
       GH_TOKEN: ${{ github.token }}

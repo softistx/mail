@@ -1,6 +1,6 @@
 # Webhooks — delivery events
 
-This page is for `@nxgt/mail-resend/webhooks`: verifying a Resend webhook and
+This page is for `@softistx/mail-resend/webhooks`: verifying a Resend webhook and
 reading what happened to a message after `send` handed it over. If you only
 send e-mail, you do not need it.
 
@@ -12,7 +12,7 @@ environment the same way as the API key: decide its absence where the
 process starts, never at the first `verify`.
 
 ```ts
-import { createResendWebhook } from '@nxgt/mail-resend/webhooks';
+import { createResendWebhook } from '@softistx/mail-resend/webhooks';
 
 const webhook = createResendWebhook({
 	secret: process.env.RESEND_WEBHOOK_SECRET ?? '', // '' is a TypeError at start-up, not a 500 on the first webhook
@@ -52,7 +52,7 @@ value). Header names are read case-insensitively, as HTTP itself does.
 
 ## What `verify` answers
 
-A `MailEvent` from `@nxgt/mail` — `delivered`, `bounced` (with
+A `MailEvent` from `@softistx/mail` — `delivered`, `bounced` (with
 `bounceType`, `hard` or `soft`), `complained`, `delayed`, or, when Resend's
 open/click tracking is on, `opened`/`clicked` (both carrying
 `tracking: true`) — or `null` for a Resend event type this package does not
@@ -80,7 +80,7 @@ reason.
 ## Errors — `verify` throws only when the request cannot be trusted
 
 ```ts
-import { MailWebhookRefused } from '@nxgt/mail';
+import { MailWebhookRefused } from '@softistx/mail';
 
 try {
 	const event = await webhook.verify(request);
@@ -118,7 +118,7 @@ signature verify during the overlap.
 
 ## See also
 
-- [`@nxgt/mail`'s guide to delivery events](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/events.md) —
+- [`@softistx/mail`'s guide to delivery events](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/events.md) —
   the full `MailEvent` shape, and `checkMailEvent` for a second provider's
   mapping.
 - [Errors](errors.md) — `send`'s own `MailFailure`/`MailRefused`, unrelated to

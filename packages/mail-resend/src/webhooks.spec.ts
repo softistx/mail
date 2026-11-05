@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { MailWebhookRefused } from '@nxgt/mail';
+import { MailWebhookRefused } from '@softistx/mail';
 import { createResendWebhook } from './webhooks';
 
 const SECRET = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';

@@ -248,7 +248,7 @@ describe('createMailRenderer — wiring and a broken build', () => {
 			delete m.locales;
 		});
 		expect(() => createMailRenderer({ dir: at })).toThrow(
-			`createMailRenderer: ${join(at, 'mail-manifest.json')} is not a manifest of @nxgt/mail-i18n — build with its i18n() plugin`,
+			`createMailRenderer: ${join(at, 'mail-manifest.json')} is not a manifest of @softistx/mail-i18n — build with its i18n() plugin`,
 		);
 		rmSync(at, { recursive: true });
 		rmSync(join(copy(), 'fr/sign-in-code.txt'));
@@ -257,7 +257,7 @@ describe('createMailRenderer — wiring and a broken build', () => {
 		);
 	});
 
-	it('reads a manifest without formatVersion, as @nxgt/mail-i18n 0.1 and 0.2 wrote it', () => {
+	it('reads a manifest without formatVersion, as @softistx/mail-i18n 0.1 and 0.2 wrote it', () => {
 		const at = editManifest((m) => {
 			delete m.formatVersion;
 		});
@@ -273,7 +273,7 @@ describe('createMailRenderer — wiring and a broken build', () => {
 			m.formatVersion = MANIFEST_FORMAT + 1;
 		});
 		expect(() => createMailRenderer({ dir: newer })).toThrow(
-			`createMailRenderer: ${join(newer, 'mail-manifest.json')} is manifest format 2, newer than this @nxgt/mail reads (1) — upgrade @nxgt/mail`,
+			`createMailRenderer: ${join(newer, 'mail-manifest.json')} is manifest format 2, newer than this @softistx/mail reads (1) — upgrade @softistx/mail`,
 		);
 		// A newer format may change any field: it is refused as newer first.
 		const reshaped = editManifest((m) => {
@@ -281,7 +281,7 @@ describe('createMailRenderer — wiring and a broken build', () => {
 			delete m.locales;
 		});
 		expect(() => createMailRenderer({ dir: reshaped })).toThrow(
-			`createMailRenderer: ${join(reshaped, 'mail-manifest.json')} is manifest format 2, newer than this @nxgt/mail reads (1) — upgrade @nxgt/mail`,
+			`createMailRenderer: ${join(reshaped, 'mail-manifest.json')} is manifest format 2, newer than this @softistx/mail reads (1) — upgrade @softistx/mail`,
 		);
 	});
 
@@ -292,7 +292,7 @@ describe('createMailRenderer — wiring and a broken build', () => {
 				m.formatVersion = formatVersion;
 			});
 			expect(() => createMailRenderer({ dir: at })).toThrow(
-				`createMailRenderer: ${join(at, 'mail-manifest.json')} is not a manifest of @nxgt/mail-i18n — build with its i18n() plugin`,
+				`createMailRenderer: ${join(at, 'mail-manifest.json')} is not a manifest of @softistx/mail-i18n — build with its i18n() plugin`,
 			);
 		},
 	);
@@ -313,7 +313,7 @@ describe('createMailRenderer — wiring and a broken build', () => {
 			if (fr) fr.text = null;
 		});
 		expect(() => createMailRenderer({ dir: at })).toThrow(
-			"createMailRenderer: sign-in-code has no text part in fr — keep Maizzle's plaintext on, as @nxgt/mail-config sets it",
+			"createMailRenderer: sign-in-code has no text part in fr — keep Maizzle's plaintext on, as @softistx/mail-config sets it",
 		);
 	});
 });

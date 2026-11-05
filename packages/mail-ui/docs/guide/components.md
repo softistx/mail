@@ -84,7 +84,7 @@ reads. They need no JavaScript and no web font.
   absolute URL, or a character, where a component has an `icon` slot —
   or to `NxIconButton`'s `icon` prop.
 - **A placeholder passes through.** `:href="placeholder('link')"` or
-  `{{ placeholder('code') }}` from `@nxgt/mail-i18n` is written as is; no
+  `{{ placeholder('code') }}` from `@softistx/mail-i18n` is written as is; no
   component branches on a value only known at send time.
 
 ## Summary
@@ -166,14 +166,14 @@ in its `<style>`.
 
 | Prop | Type | Default | Effect |
 | --- | --- | --- | --- |
-| `lang` | `string` | the template's `locale` with `@nxgt/mail-i18n`, else `'en'` | `<html lang>` |
+| `lang` | `string` | the template's `locale` with `@softistx/mail-i18n`, else `'en'` | `<html lang>` |
 | `preheader` | `string` | none | The text a client shows beside the subject, before the e-mail is opened (Maizzle's `<Preheader>`) |
 | `width` | `number` | `600` | The card's maximum width, in pixels — and the fixed width of the table Outlook on Windows draws, since it ignores a maximum width |
 
 | Slot | Default content |
 | --- | --- |
 | default | — the e-mail's content, on the card |
-| `footer` | With `@nxgt/mail-i18n` listed: `t('common.footer.why', { brand: brand.name })`, as `You received this e-mail because you have an account with Acme.` Without it: nothing |
+| `footer` | With `@softistx/mail-i18n` listed: `t('common.footer.why', { brand: brand.name })`, as `You received this e-mail because you have an account with Acme.` Without it: nothing |
 
 Under the footer slot, the brand's name is always written, linked to
 `brand.url` when there is one.
@@ -644,7 +644,7 @@ side, 4px apart, rather than overlapping as in material-vue: Gmail drops the
 negative margin that stacks them. Avatars from a `v-for` count one by one.
 
 The `+N` is labelled for a screen reader with the shared message
-`common.avatar-group.more` (`2 more`, `2 autres`) when `@nxgt/mail-i18n` is
+`common.avatar-group.more` (`2 more`, `2 autres`) when `@softistx/mail-i18n` is
 listed, and in English otherwise; see [Shared messages](messages.md).
 
 Outlook on Windows ignores the width and height of an inline box: there,
@@ -738,7 +738,7 @@ a line, its title, a time on the right, and a description.
 | Prop | Type | Default | Effect |
 | --- | --- | --- | --- |
 | `items` | `{ id: string; title: string; description?: string; timestampLabel?: string; tone?: TimelineTone }[]` | required | The events, in order; each `id` unique |
-| `empty` | `string` | the shared message `common.timeline.empty` (`No activity yet`); without `@nxgt/mail-i18n`, `No activity yet` in every language | The text shown, centred and muted, when `items` is empty |
+| `empty` | `string` | the shared message `common.timeline.empty` (`No activity yet`); without `@softistx/mail-i18n`, `No activity yet` in every language | The text shown, centred and muted, when `items` is empty |
 
 `TimelineTone` is `'default' | 'primary' | 'success' | 'info' | 'warning' | 'error'`:
 the marker's border at 40% of the tone, its ground at 15%, and its dot in the
@@ -888,7 +888,7 @@ thin bar of the share reached.
 | `unit` | `string` | none | Written right after `value`, with no space: `unit="%"` gives `18%`. Not after the target |
 
 `of 24` is the shared message `common.metrics.of-target` (`of {target}`,
-`sur {target}`) when `@nxgt/mail-i18n` is listed, and English otherwise; see
+`sur {target}`) when `@softistx/mail-i18n` is listed, and English otherwise; see
 [Shared messages](messages.md). The bar is an `NxProgress` of `height` 6: a
 `value` past its `target` fills it, and both are numbers known at build time.
 
@@ -933,7 +933,7 @@ two boxes, and the delta between them.
 | `previous` | `{ value: string; label?: string }` | required | The right box, muted. `label` defaults to `common.metrics.last-period` (`Last period`) |
 | `delta` | `number` | none | On the right of the label, toned by its sign, with its arrow — see [A delta and its arrow](#a-delta-and-its-arrow) |
 
-Without `@nxgt/mail-i18n`, the two default labels are in English. The delta's
+Without `@softistx/mail-i18n`, the two default labels are in English. The delta's
 tone is its sign's: there is no `deltaTone` here.
 
 ## NxBreakdownCard
@@ -983,7 +983,7 @@ e-mail opens a browser.
 | Prop | Type | Default | Effect |
 | --- | --- | --- | --- |
 | `items` | `{ id?: string; title: string; href: string }[]` | required | The links, in order; each `id`, or else each `href`, unique |
-| `label` | `string` | the shared message `common.see-also` (`See also`); without `@nxgt/mail-i18n`, `See also` in every language | The label over the links |
+| `label` | `string` | the shared message `common.see-also` (`See also`); without `@softistx/mail-i18n`, `See also` in every language | The label over the links |
 
 With no `items`, it writes nothing: no line, no label. The `↗` is
 `aria-hidden` and left out of the plain-text version. Its `class` is merged
@@ -1100,7 +1100,7 @@ count — `99+` past `max`, nothing at 0.
 The badge follows the content on its line, 4 pixels after it: a mail client
 does not place it over a corner as material-vue does. A screen reader hears
 the shared message `common.count-badge.label` (`3 notifications`, `1 notification`; without
-`@nxgt/mail-i18n`, in English), and the plain-text version writes the count
+`@softistx/mail-i18n`, in English), and the plain-text version writes the count
 in brackets: `Unread (3)`.
 
 The count is written at build time: a placeholder
@@ -1477,7 +1477,7 @@ a rating known only at send time, write it in text.
 
 ## A complete template
 
-With `@nxgt/mail-i18n` and [`uiCatalogues`](messages.md), in two locales:
+With `@softistx/mail-i18n` and [`uiCatalogues`](messages.md), in two locales:
 
 ```json
 // locales/en.json — locales/fr.json has the same keys

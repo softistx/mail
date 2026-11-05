@@ -121,7 +121,7 @@ export interface MailMessage extends Rendered {
 	 *
 	 * **A transport that cannot schedule refuses the message rather than
 	 * sending it now**: SMTP has no such thing, and sending early would be
-	 * wrong. `@nxgt/mail-resend` sends it as Resend's `scheduled_at`, ISO
+	 * wrong. `@softistx/mail-resend` sends it as Resend's `scheduled_at`, ISO
 	 * 8601 — Resend still answers an id right away, the e-mail itself going
 	 * out later; cancelling one already accepted is Resend's
 	 * `POST /emails/{id}/cancel`, out of scope here, no package wraps it yet.
@@ -167,7 +167,7 @@ export type MailBatchResult =
  * `false`, and it never logs and resolves: a caller that maps a failed send to
  * "sent" has told a user to check an inbox that will stay empty.
  *
- * `@nxgt/mail/conformance` checks a transport against this contract.
+ * `@softistx/mail/conformance` checks a transport against this contract.
  */
 export interface Mailer {
 	send(message: MailMessage): Promise<SentMail>;
@@ -175,7 +175,7 @@ export interface Mailer {
 	 * Sends many messages in one call. **Optional**: a transport whose
 	 * provider batches (Resend's `POST /emails/batch`) implements it to use
 	 * that; a transport with none does not need to — the exported
-	 * `sendBatch(mailer, messages)` from `@nxgt/mail` calls this when it is
+	 * `sendBatch(mailer, messages)` from `@softistx/mail` calls this when it is
 	 * there, and otherwise sends each message in turn over `send`, so **every**
 	 * `Mailer`, including one written before this method existed, works with
 	 * it. Every message is checked with `checkMessage` before any of them is

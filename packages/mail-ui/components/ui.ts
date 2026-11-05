@@ -124,7 +124,7 @@ export function slotComponents(nodes: readonly unknown[] | undefined): VNode[] {
 }
 
 /**
- * `t(key, args)` when `@nxgt/mail-i18n` is listed, else `fallback`: a shared
+ * `t(key, args)` when `@softistx/mail-i18n` is listed, else `fallback`: a shared
  * message a component writes, in English without the i18n plugin.
  */
 export function sharedMessage(
@@ -183,7 +183,7 @@ export interface SeeAlsoItem {
 export const BUTTON_GROUP = 'nxgt:mail-ui:button-group';
 
 /**
- * A `{{ name }}` placeholder of `@nxgt/mail-i18n`, as the renderer finds one:
+ * A `{{ name }}` placeholder of `@softistx/mail-i18n`, as the renderer finds one:
  * copied from packages/mail/src/renderer.ts (PLACEHOLDER), change them together.
  */
 const PLACEHOLDER = /\{\{\s*[a-z][a-zA-Z0-9]*\s*\}\}/;
@@ -240,13 +240,13 @@ export function formatCount(count: number, max = 99): string {
 	return safe > max ? `${max}+` : String(safe);
 }
 
-/** The locale the template is built in, from `@nxgt/mail-i18n`, else `en`. */
+/** The locale the template is built in, from `@softistx/mail-i18n`, else `en`. */
 export function localeOf(globals: Record<string, unknown>): string {
 	return typeof globals.locale === 'string' ? globals.locale : 'en';
 }
 
 /**
- * The base language subtag of every locale `@nxgt/mail-i18n`'s own fallback
+ * The base language subtag of every locale `@softistx/mail-i18n`'s own fallback
  * list (`packages/mail-i18n/src/direction.ts`) reads right to left — kept
  * here too, since mail-ui takes no dependency on mail-i18n and a project may
  * use `NxLayout` and the other components without it. A last resort, tried
@@ -279,8 +279,8 @@ interface TextInfoLocale {
 
 /**
  * The direction the template is built in: `globals.dir` from
- * `@nxgt/mail-i18n`'s `i18n()` plugin when it is listed, else derived from
- * `localeOf(globals)` the same way `@nxgt/mail-i18n`'s own
+ * `@softistx/mail-i18n`'s `i18n()` plugin when it is listed, else derived from
+ * `localeOf(globals)` the same way `@softistx/mail-i18n`'s own
  * `localeDirection` does (`packages/mail-i18n/src/direction.ts`) — asking
  * the runtime's `Intl.Locale` first (Bun's `getTextInfo()`, Node's
  * `textInfo`), and only falling back to {@link RTL_LANGUAGES} when neither

@@ -24,7 +24,7 @@ export type MailErrorCode =
 	 * recipient, something that is not an address, a line break in the
 	 * subject or a header, an attachment that is not bytes or is badly named,
 	 * a provider answering that the message is malformed or too large, or —
-	 * from `@nxgt/mail/renderer` — a URL variable that is not an `http:`,
+	 * from `@softistx/mail/renderer` — a URL variable that is not an `http:`,
 	 * `https:` or `mailto:` URL, or, from `listUnsubscribe`, an unsubscribe URL
 	 * or address it will not write. Sending it again unchanged fails again.
 	 */
@@ -41,7 +41,7 @@ export interface MailErrorOptions {
  * abstract: a transport throws {@link MailFailure} or {@link MailRefused}.
  *
  * **There is exactly one definition of this class.** A transport defines no
- * error class of its own and throws these, imported from its `@nxgt/mail`
+ * error class of its own and throws these, imported from its `@softistx/mail`
  * peer, so `error instanceof MailFailure` holds whatever transport threw it.
  *
  * A message reports **a shape, never a value**: never a recipient address,

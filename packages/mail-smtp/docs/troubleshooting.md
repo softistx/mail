@@ -1,4 +1,4 @@
-# Troubleshooting `@nxgt/mail-smtp`
+# Troubleshooting `@softistx/mail-smtp`
 
 Each entry is headed by the message you see. Search this page for the words of
 your message.
@@ -14,10 +14,10 @@ How the messages are shaped:
   application starts. Fix the code; no handler should answer one.
 - **A `MailError` is a refusal at call time**: a `MailFailure`
   (`MAIL_FAILED`) or a `MailRefused` (`MAIL_REFUSED`), the classes of the
-  `@nxgt/mail` peer.
+  `@softistx/mail` peer.
 
 A `send: …` message not on this page comes from `checkMessage` in
-`@nxgt/mail` — a message no transport hands over. See
+`@softistx/mail` — a message no transport hands over. See
 [its troubleshooting](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/troubleshooting.md#sending).
 
 ## Index
@@ -59,7 +59,7 @@ later, or once the credentials or the sender are fixed.
 **Fix:** read `cause` — nodemailer's error:
 
 ```ts
-import { MailFailure } from '@nxgt/mail';
+import { MailFailure } from '@softistx/mail';
 
 try {
 	await mailer.send(message);
@@ -106,7 +106,7 @@ whole message, after base64 has made each file a third larger. Sending it
 again fails again: send the file as a signed link in the template instead.
 
 ```ts
-import { MailRefused } from '@nxgt/mail';
+import { MailRefused } from '@softistx/mail';
 
 try {
 	await mailer.send(message);
@@ -136,7 +136,7 @@ recipients twice. `cause` is nodemailer's error for the first refused
 recipient: its `responseCode`, and `recipient`.
 
 ```ts
-import { MailRefused } from '@nxgt/mail';
+import { MailRefused } from '@softistx/mail';
 
 declare function markUndeliverable(recipient: string | undefined, responseCode: number | undefined): Promise<void>;
 
@@ -181,7 +181,7 @@ A `MailRefused`, thrown before the transporter is called.
 
 ```ts
 import nodemailer from 'nodemailer';
-import { createSmtpMailer } from '@nxgt/mail-smtp';
+import { createSmtpMailer } from '@softistx/mail-smtp';
 
 const mailer = createSmtpMailer({
 	transporter: nodemailer.createTransport(process.env.SMTP_URL ?? 'smtp://localhost:1025'),
@@ -199,7 +199,7 @@ A `MailRefused`, thrown before the transporter is called.
 field, no header and no later step that delays it. Sending it now instead of
 refusing it would silently do the opposite of what `scheduledAt` asked for.
 
-**Fix:** schedule through a transport that supports it, `@nxgt/mail-resend`;
+**Fix:** schedule through a transport that supports it, `@softistx/mail-resend`;
 or hold the e-mail yourself — a job scheduled for that moment — and send it
 through SMTP, with no `scheduledAt`, when the moment comes:
 
@@ -229,7 +229,7 @@ options were passed where its transporter belongs.
 
 ```ts
 import nodemailer from 'nodemailer';
-import { createSmtpMailer } from '@nxgt/mail-smtp';
+import { createSmtpMailer } from '@softistx/mail-smtp';
 
 // ✗ createSmtpMailer({ transporter: { host: 'smtp.example.com', port: 587 } })
 createSmtpMailer({ transporter: nodemailer.createTransport({ host: 'smtp.example.com', port: 587 }) }); // ✓
@@ -252,10 +252,10 @@ never smuggle a second address into a header.
 
 ### `error instanceof MailFailure` is `false`
 
-Two copies of `@nxgt/mail` are installed, and the transport throws the other
-one's class. `@nxgt/mail` is a **peer** of this package: list it in your own
+Two copies of `@softistx/mail` are installed, and the transport throws the other
+one's class. `@softistx/mail` is a **peer** of this package: list it in your own
 `package.json`, in a range this package accepts, and install again. `bun pm ls
-@nxgt/mail` (or `npm ls @nxgt/mail`) should show one version.
+@softistx/mail` (or `npm ls @softistx/mail`) should show one version.
 
 ### `TS2322: Type 'string | null' is not assignable to type 'string'.`
 

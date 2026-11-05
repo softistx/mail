@@ -1,8 +1,8 @@
 #!/usr/bin/env bun
 
 /**
- * A private, unpublished script: every `@nxgt/mail-presets` e-mail, in each
- * shipped locale, and the `@nxgt/mail-ui` showcase fixtures (`en`, `fr`, and
+ * A private, unpublished script: every `@softistx/mail-presets` e-mail, in each
+ * shipped locale, and the `@softistx/mail-ui` showcase fixtures (`en`, `fr`, and
  * the `ar` right-to-left fixture `packages/mail-ui/src/build.spec.ts` builds
  * for its "a right-to-left locale" tests), sent to one address so Steve can
  * check the real rendering in Gmail, Outlook and Apple Mail — a check no
@@ -37,10 +37,10 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { type Mailer, type MailMessage, withRetry } from '@nxgt/mail';
-import { createMailRenderer } from '@nxgt/mail/renderer';
-import { createResendMailer } from '@nxgt/mail-resend';
-import { createSmtpMailer } from '@nxgt/mail-smtp';
+import { type Mailer, type MailMessage, withRetry } from '@softistx/mail';
+import { createMailRenderer } from '@softistx/mail/renderer';
+import { createResendMailer } from '@softistx/mail-resend';
+import { createSmtpMailer } from '@softistx/mail-smtp';
 import nodemailer from 'nodemailer';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -375,8 +375,8 @@ function buildRtlFixture(mailUi: string): string {
 	rmSync(scratch, { recursive: true, force: true });
 	const files: Record<string, string> = {
 		'maizzle.config.ts': [
-			"import { defineMailConfig } from '@nxgt/mail-config';",
-			"import { i18n } from '@nxgt/mail-i18n';",
+			"import { defineMailConfig } from '@softistx/mail-config';",
+			"import { i18n } from '@softistx/mail-i18n';",
 			"import { ui } from '../../../src/index';",
 			"export default defineMailConfig({ plugins: [ui({ brand: { name: 'Acme' } }), i18n({ locales: ['en', 'ar'] })] });",
 		].join('\n'),

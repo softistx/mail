@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
+	accessProblems,
 	builtinImports,
 	duplicateClasses,
 	importTarget,
@@ -259,13 +260,14 @@ describe('builtinImports — what an edge runtime refuses', () => {
 			builtinImports(
 				'index.js',
 				files({
-					'index.js': 'import { Resend } from "resend";\nimport "@nxgt/mail";',
+					'index.js':
+						'import { Resend } from "resend";\nimport "@softistx/mail";',
 				}),
 			),
 		).toEqual([]);
 	});
 
-	test('passes what @nxgt/mail builds: the root free, the renderer not', () => {
+	test('passes what @softistx/mail builds: the root free, the renderer not', () => {
 		const built = files({
 			'dist/index.js': 'import { x } from "./chunks/errors.js";',
 			'dist/renderer.js':
@@ -378,5 +380,35 @@ describe('noNodeBuiltinProblems', () => {
 		).toEqual([
 			'm: nxgt.noNodeBuiltins must be a list of subpaths, as [".", "./conformance"]',
 		]);
+	});
+});
+
+describe('accessProblems', () => {
+	test('accepts a package published restricted to GitHub Packages', () => {
+		expect(
+			accessProblems({
+				name: '@softistx/mail',
+				publishConfig: {
+					registry: 'https://npm.pkg.github.com',
+					access: 'restricted',
+				},
+			}),
+		).toEqual([]);
+	});
+
+	test('refuses a package with no publishConfig', () => {
+		expect(accessProblems({ name: '@softistx/mail' })).toHaveLength(1);
+	});
+
+	test('refuses a package left on npm as public', () => {
+		expect(
+			accessProblems({
+				name: '@softistx/mail',
+				publishConfig: {
+					registry: 'https://registry.npmjs.org',
+					access: 'public',
+				},
+			}),
+		).toHaveLength(1);
 	});
 });

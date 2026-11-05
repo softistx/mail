@@ -1,4 +1,4 @@
-# Troubleshooting `@nxgt/mail-presets`
+# Troubleshooting `@softistx/mail-presets`
 
 Each entry is headed by the message you see. Search this page for the words of
 your message. Near the end, a trap that fails no build, and a section for
@@ -11,24 +11,24 @@ How the messages are shaped:
   `maizzle build` and `maizzle serve` stop before any template is built. Fix
   the call.
 - **The other failures come from the packages the presets are built with.**
-  `@nxgt/mail-i18n` prints `i18n: …`, and a missing `ui()` shows first as
+  `@softistx/mail-i18n` prints `i18n: …`, and a missing `ui()` shows first as
   Vue's `Failed to resolve component` warnings.
   Most of them mean one of the three lines that wire the presets is missing:
   `ui()`, a catalogue in `catalogues`, or the templates in `templates`. This
   page covers the ones the presets cause. The rest are in
-  [`@nxgt/mail-i18n`'s troubleshooting](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/troubleshooting.md)
+  [`@softistx/mail-i18n`'s troubleshooting](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/troubleshooting.md)
   and
-  [`@nxgt/mail-ui`'s](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-ui/docs/troubleshooting.md).
+  [`@softistx/mail-ui`'s](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-ui/docs/troubleshooting.md).
 
 Every fix below ends in the same config, which builds every preset in `en`
 and `fr`:
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
-import { i18n } from '@nxgt/mail-i18n';
-import { presets } from '@nxgt/mail-presets';
-import { ui, uiCatalogues } from '@nxgt/mail-ui';
+import { defineMailConfig } from '@softistx/mail-config';
+import { i18n } from '@softistx/mail-i18n';
+import { presets } from '@softistx/mail-presets';
+import { ui, uiCatalogues } from '@softistx/mail-ui';
 
 const mails = presets();   // or presets({ only: ['verify-email', 'reset-password'] })
 
@@ -73,7 +73,7 @@ and the brand `Acme`.
 - [`i18n: en: verify-email calls t('presets.linkExpires'), which is not a key of the catalogues`](#i18n-en-verify-email-calls-tpresetslinkexpires-which-is-not-a-key-of-the-catalogues)
 
 **Traps: a build that succeeds and is wrong**
-- [A bug in `@nxgt/mail-presets` itself](#a-bug-in-nxgtmail-presets-itself)
+- [A bug in `@softistx/mail-presets` itself](#a-bug-in-nxgtmail-presets-itself)
 
 **Contributing to this package**
 - [``samples/ is what the build writes — run `bun run samples` after a change``](#samples-is-what-the-build-writes--run-bun-run-samples-after-a-change)
@@ -92,7 +92,7 @@ the presets to build. Call it with nothing to build every preset.
 **Fix:**
 
 ```ts
-import { presets } from '@nxgt/mail-presets';
+import { presets } from '@softistx/mail-presets';
 
 const mails = presets({ only: ['welcome'] });   // not presets(['welcome']), not presets('welcome')
 ```
@@ -122,7 +122,7 @@ TypeScript refuses such a name too, where the config is type-checked.
 **Fix:**
 
 ```ts
-import { PRESETS, presets } from '@nxgt/mail-presets';
+import { PRESETS, presets } from '@softistx/mail-presets';
 
 presets({ only: ['verify-email', 'sign-in-code'] });   // not 'verifyEmail', not 'sign-in'
 console.log(PRESETS);                                   // every name
@@ -146,7 +146,7 @@ presets({ only: [...new Set([...authMails, ...accountMails])] });
 
 **When:** loading `maizzle.config.ts`, most often when the presets' templates
 are passed alone instead of in a list: `templates: mails.templates`.
-**Why:** `@nxgt/mail-i18n` takes a list of template folders, so that several
+**Why:** `@softistx/mail-i18n` takes a list of template folders, so that several
 packages can each ship templates. `presets()` answers one folder.
 **Fix:** wrap it in a list, even when there is one:
 
@@ -165,7 +165,7 @@ folder twice with a preset in common. This usually happens when `presets()`
 is called twice, once for each group of e-mails, the two `only` lists share a
 preset or one call has no `only`, and both answers are listed.
 **Why:** each e-mail is built once. Two entries that ship the same e-mail
-leave no obvious one to build, so `@nxgt/mail-i18n` refuses to pick.
+leave no obvious one to build, so `@softistx/mail-i18n` refuses to pick.
 **Fix:** call `presets()` once, with every preset you build:
 
 ```ts
@@ -195,7 +195,7 @@ as `"Dieser Link läuft in {expiresIn} ab."`.
 **When:** loading `maizzle.config.ts`, when the project builds a locale other
 than `en` and `fr`, such as `locales: ['en', 'de']`.
 **Why:** the presets' messages ship in `en` and `fr` only, and so do
-`@nxgt/mail-ui`'s `common` messages. Every locale must have every key of the
+`@softistx/mail-ui`'s `common` messages. Every locale must have every key of the
 fallback locale.
 **Fix:** write the missing messages in the project's own catalogue:
 
@@ -213,7 +213,7 @@ The keys to write are the ones in `presetCatalogues.en` and
 of the presets kept, as `presets({ only }).catalogues.en` shows:
 
 ```ts
-import { presets } from '@nxgt/mail-presets';
+import { presets } from '@softistx/mail-presets';
 
 console.log(JSON.stringify(presets({ only: ['verify-email'] }).catalogues.en, null, 2));
 ```
@@ -234,7 +234,7 @@ arguments that the fallback locale declares.
 the preset's own message:
 
 ```ts
-import { presetCatalogues } from '@nxgt/mail-presets';
+import { presetCatalogues } from '@softistx/mail-presets';
 
 console.log(presetCatalogues.en['verify-email']);   // body: '… your {brand} account.'
 ```
@@ -266,7 +266,7 @@ The message names a preset, and the key starts `common.`.
 
 **When:** `maizzle build`, on the first preset, when `catalogues` holds the
 presets' messages but not `uiCatalogues`.
-**Why:** a preset's layout and greeting use `@nxgt/mail-ui`'s shared
+**Why:** a preset's layout and greeting use `@softistx/mail-ui`'s shared
 `common.*` messages, which ship in `uiCatalogues`. `presets().catalogues`
 holds only the presets' own messages.
 **Fix:** pass both, `uiCatalogues` first:
@@ -287,7 +287,7 @@ The message names a preset, and the key starts with that preset's key
 **When:** `maizzle build`, on the first preset, when `templates` holds the
 presets' templates but `catalogues` does not hold their messages.
 **Why:** `presets()` answers the templates and their messages separately,
-because `@nxgt/mail-i18n` takes each in its own option. Passing one without
+because `@softistx/mail-i18n` takes each in its own option. Passing one without
 the other builds templates that have no text.
 **Fix:** pass `mails.catalogues` with `mails.templates`, from the same
 `presets()` call:
@@ -312,10 +312,10 @@ It follows `[Vue warn]: Failed to resolve component: NxLayout` (and
 `[Vue warn]: Property "brand" was accessed during render but is not defined on instance.`
 
 **When:** `maizzle build`, on the first preset, when `ui()` is not in the
-plugins. That includes a project that registers `@nxgt/mail-ui`'s components
+plugins. That includes a project that registers `@softistx/mail-ui`'s components
 itself, with `COMPONENTS_DIR` in `components.source`, instead of calling
 `ui()`.
-**Why:** the presets are built with `@nxgt/mail-ui`'s components and read
+**Why:** the presets are built with `@softistx/mail-ui`'s components and read
 the brand that `ui()` gives every template (`brand.name`). Maizzle resolves
 no component in a template under `node_modules`, where the presets are
 installed; `ui()` does it for them. Without `ui()`, the components do not
@@ -372,12 +372,12 @@ declare`.
 
 ## Sending
 
-These come from `@nxgt/mail`'s renderer, `createMailRenderer` from
-`@nxgt/mail/renderer`, when your code renders a preset the build wrote.
+These come from `@softistx/mail`'s renderer, `createMailRenderer` from
+`@softistx/mail/renderer`, when your code renders a preset the build wrote.
 
 ### `render: reset-password needs the variable expiresIn`
 
-An `Error`, from `@nxgt/mail`'s renderer: its
+An `Error`, from `@softistx/mail`'s renderer: its
 [`render: <email> needs the variable <key>`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/troubleshooting.md#render-email-needs-the-variable-key).
 The e-mail named may be `verify-email`, `reset-password`, `magic-link`,
 `sign-in-code` or `invitation`. Typed with `MailEmails`, the same call does not compile:
@@ -408,11 +408,11 @@ template with your own in `emails/`; see
 
 ### `i18n: en: verify-email calls t('presets.linkExpires'), which is not a key of the catalogues`
 
-**When:** after upgrading `@nxgt/mail-presets` to a version whose messages
+**When:** after upgrading `@softistx/mail-presets` to a version whose messages
 moved to `kebab-case` keys (0.3), on your own override in
 `locales/<locale>.json` for a preset or a shared `presets.*` message, or a
 template of your own that still calls the old `camelCase` key.
-**Why:** `@nxgt/mail-i18n` accepts a `camelCase` or a `kebab-case` key, so
+**Why:** `@softistx/mail-i18n` accepts a `camelCase` or a `kebab-case` key, so
 this is not a format refusal — but the specific key moved: every preset's
 namespace (`verifyEmail` becoming `verify-email`, `resetPassword` becoming
 `reset-password`, `passwordChanged` becoming `password-changed`,
@@ -448,7 +448,7 @@ preset with — see the package's changeset for the full old → new list:
 
 ## Traps: a build that succeeds and is wrong
 
-### A bug in `@nxgt/mail-presets` itself
+### A bug in `@softistx/mail-presets` itself
 
 A preset that fails to build with the config at the top of this page, or a
 text that differs between `en` and `fr` in meaning, is a bug in this package.
@@ -466,7 +466,7 @@ message, the package version, the Maizzle version, and your
 
 **When:** `bun test` in `packages/mail-presets`, after a change to a template
 in `emails/`, a message in `src/locales/`, or anything that changes the
-built HTML, including a change to `@nxgt/mail-ui`'s components or theme. The
+built HTML, including a change to `@softistx/mail-ui`'s components or theme. The
 diff shows the old text as expected and the new text as received.
 **Why:** `samples/` holds each preset as the test fixture builds it, and
 the spec compares a fresh build with it, file by file. The samples must stay

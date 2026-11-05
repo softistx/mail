@@ -4,7 +4,7 @@ import {
 	type Catalogues,
 	emailKey,
 	type TemplateSource,
-} from '@nxgt/mail-i18n';
+} from '@softistx/mail-i18n';
 import en from './locales/en.json';
 import fr from './locales/fr.json';
 
@@ -55,7 +55,7 @@ export interface PresetsOptions {
 	readonly only?: readonly [PresetName, ...PresetName[]];
 }
 
-/** What {@link presets} answers, for `@nxgt/mail-i18n`. */
+/** What {@link presets} answers, for `@softistx/mail-i18n`. */
 export interface Presets {
 	/** For `i18n({ templates })`. */
 	readonly templates: TemplateSource;
@@ -91,7 +91,7 @@ function pick(catalogue: Catalogue, keys: ReadonlySet<string>): Catalogue {
 }
 
 /**
- * The preset e-mails of `@nxgt/mail-presets`, for `@nxgt/mail-i18n`:
+ * The preset e-mails of `@softistx/mail-presets`, for `@softistx/mail-i18n`:
  *
  * ```ts
  * const mails = presets({ only: ['verify-email', 'reset-password'] });

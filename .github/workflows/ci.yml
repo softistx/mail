@@ -43,8 +43,9 @@ permissions:
 jobs:
   ci:
     name: CI
-    # GitHub-hosted. The repository is public, so these minutes are free.
-    runs-on: ubuntu-latest
+    # The runner comes from the org variable CI_RUNNER_LIBS, JSON: a string or a
+    # label array; ubuntu-latest when unset.
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -53,6 +54,8 @@ jobs:
           fetch-depth: 0
       - name: Setup
         uses: ./.github/actions/setup
+        with:
+          token: ${{ secrets.PACKAGES_TOKEN }}
       - name: Lint code
         run: bunx biome ci
       # A changeset naming a private package is consumed by `changeset
@@ -79,13 +82,15 @@ jobs:
       # The build exits 0 on packages that throw the instant they are imported —
       # it happened three times in nxgt-core. This packs them, installs them as a consumer
       # does and imports every declared subpath — under Bun, then under Node 20,
-      # the floor @nxgt/mail, -smtp and -resend name in their READMEs.
+      # the floor @softistx/mail, -smtp and -resend name in their READMEs.
       - name: Setup Node at the run-time packages' floor
         uses: actions/setup-node@v4
         with:
           node-version: 20
       - name: Verify the built artifacts load
         run: bun run verify:artifacts
+        env:
+          GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
       # examples/starter is the READMEs followed in an empty Maizzle project:
       # it must build, render and serve an e-mail in two languages. It reaches
       # the packages of this commit through workspace links to their dist/,

@@ -1,10 +1,10 @@
 /**
- * `@nxgt/mail-resend/webhooks` — verifies a Resend webhook and answers a
- * neutral `@nxgt/mail` {@link MailEvent}: what happened to a message after
+ * `@softistx/mail-resend/webhooks` — verifies a Resend webhook and answers a
+ * neutral `@softistx/mail` {@link MailEvent}: what happened to a message after
  * `send` handed it over.
  *
  * ```ts
- * import { createResendWebhook } from '@nxgt/mail-resend/webhooks';
+ * import { createResendWebhook } from '@softistx/mail-resend/webhooks';
  *
  * const webhook = createResendWebhook({ secret: process.env.RESEND_WEBHOOK_SECRET ?? '' });
  *
@@ -41,7 +41,7 @@ import {
 	type MailBounceType,
 	type MailEvent,
 	MailWebhookRefused,
-} from '@nxgt/mail';
+} from '@softistx/mail';
 
 /** What `createResendWebhook` takes. */
 export interface ResendWebhookOptions {
@@ -134,7 +134,7 @@ function base64Decode(value: string): Uint8Array<ArrayBuffer> {
 	return bytes;
 }
 
-/** `bytes` as base64 — the same slice-by-slice approach as `@nxgt/mail-resend`'s attachments, so a large body never spreads more arguments than a call takes. */
+/** `bytes` as base64 — the same slice-by-slice approach as `@softistx/mail-resend`'s attachments, so a large body never spreads more arguments than a call takes. */
 function base64Encode(bytes: Uint8Array): string {
 	let binary = '';
 	for (let start = 0; start < bytes.length; start += 0x8000) {

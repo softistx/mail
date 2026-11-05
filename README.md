@@ -17,9 +17,9 @@ Keep a normal Maizzle project — `emails/`, `public/`, `maizzle serve`,
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
-import { i18n } from '@nxgt/mail-i18n';
-import { ui, uiCatalogues } from '@nxgt/mail-ui';
+import { defineMailConfig } from '@softistx/mail-config';
+import { i18n } from '@softistx/mail-i18n';
+import { ui, uiCatalogues } from '@softistx/mail-ui';
 
 export default defineMailConfig({
   plugins: [
@@ -33,7 +33,7 @@ At send time, fill the values only known then, escaped, and hand the e-mail to
 a transport:
 
 ```ts
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import { createMailRenderer } from '@softistx/mail/renderer';
 import type { MailEmails } from './generated/mail'; // written by the build
 
 const mails = createMailRenderer<MailEmails>({ dir: 'dist', getLanguage: () => user.locale });
@@ -47,27 +47,35 @@ mailer. CI builds, renders and serves it on every change.
 
 ## Status
 
-**Released, 1.0.0** — every package below is on npm at `1.x`, and follows
+**Released, 1.0.0** — every package below is at `1.x` (private, on GitHub Packages since 2026-11-05; they were `@nxgt/mail*` on npm), and follows
 semantic versioning: a breaking change waits for the next major. What `1.0`
 froze, and the rules since, are in [docs/plan-1.0.md](./docs/plan-1.0.md);
 the 0.x work is in [docs/plan.md](./docs/plan.md).
 
-```sh
-bun add @nxgt/mail @nxgt/mail-config @nxgt/mail-i18n @nxgt/mail-ui @nxgt/mail-presets @maizzle/framework @maizzle/tailwindcss vue
+The packages are private, on GitHub Packages. Map the scope in `bunfig.toml`
+and export a token with `read:packages`:
+
+```toml
+[install.scopes]
+"@softistx" = { url = "https://npm.pkg.github.com/", token = "$GITHUB_TOKEN" }
 ```
 
-Then a transport, `@nxgt/mail-smtp` or `@nxgt/mail-resend`; each package's
+```sh
+bun add @softistx/mail @softistx/mail-config @softistx/mail-i18n @softistx/mail-ui @softistx/mail-presets @maizzle/framework @maizzle/tailwindcss vue
+```
+
+Then a transport, `@softistx/mail-smtp` or `@softistx/mail-resend`; each package's
 README lists its peers.
 
 | Package | Role |
 | --- | --- |
-| [`@nxgt/mail`](./packages/mail) | The `Mailer` port, errors, locale selection, a memory mailer, the transport conformance suite, and the renderer |
-| [`@nxgt/mail-config`](./packages/mail-config) | `defineMailConfig`: the base config, plugins with their build hooks chained, and the production config |
-| [`@nxgt/mail-i18n`](./packages/mail-i18n) | The i18n plugin: ICU catalogues checked at build time, `t()` in templates, one output per locale, the manifest; and `createTranslator` |
-| [`@nxgt/mail-presets`](./packages/mail-presets) | Seventeen ready e-mails — verify-email, reset-password, sign-in-code, magic-link, welcome, invitation… — in `en` and `fr`, built by your project with your brand; [built samples](./packages/mail-presets/samples) |
-| [`@nxgt/mail-ui`](./packages/mail-ui) | E-mail components in the style of `@nxgt/material-vue`, its theme, and the shared messages |
-| [`@nxgt/mail-resend`](./packages/mail-resend) | A Resend transport over `fetch`, with no SDK and no dependency |
-| [`@nxgt/mail-smtp`](./packages/mail-smtp) | An SMTP transport on the `nodemailer` you install |
+| [`@softistx/mail`](./packages/mail) | The `Mailer` port, errors, locale selection, a memory mailer, the transport conformance suite, and the renderer |
+| [`@softistx/mail-config`](./packages/mail-config) | `defineMailConfig`: the base config, plugins with their build hooks chained, and the production config |
+| [`@softistx/mail-i18n`](./packages/mail-i18n) | The i18n plugin: ICU catalogues checked at build time, `t()` in templates, one output per locale, the manifest; and `createTranslator` |
+| [`@softistx/mail-presets`](./packages/mail-presets) | Seventeen ready e-mails — verify-email, reset-password, sign-in-code, magic-link, welcome, invitation… — in `en` and `fr`, built by your project with your brand; [built samples](./packages/mail-presets/samples) |
+| [`@softistx/mail-ui`](./packages/mail-ui) | E-mail components in the style of `@nxgt/material-vue`, its theme, and the shared messages |
+| [`@softistx/mail-resend`](./packages/mail-resend) | A Resend transport over `fetch`, with no SDK and no dependency |
+| [`@softistx/mail-smtp`](./packages/mail-smtp) | An SMTP transport on the `nodemailer` you install |
 
 ## Contributing
 
@@ -76,7 +84,7 @@ Read [AGENTS.md](./AGENTS.md) — it applies to people as much as to agents.
 ### Checking the real rendering
 
 `bun run send-samples --to you@example.com --transport smtp` sends every
-`@nxgt/mail-presets` e-mail and the `@nxgt/mail-ui` showcase fixtures, in a
+`@softistx/mail-presets` e-mail and the `@softistx/mail-ui` showcase fixtures, in a
 fresh build, to one address, so a real Gmail, Outlook or Apple Mail can be
 checked — nothing an automated test can do. It is a private script: no
 package here is published by it. `--only` and `--locale` narrow which

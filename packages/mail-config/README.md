@@ -1,4 +1,4 @@
-# @nxgt/mail-config
+# @softistx/mail-config
 
 Less boilerplate in a normal [Maizzle](https://maizzle.com) 6 project of
 transactional e-mails: `defineMailConfig` layers **plugins** — partial Maizzle
@@ -8,7 +8,7 @@ silently replace the others.
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
+import { defineMailConfig } from '@softistx/mail-config';
 import { brand } from './plugins/brand';
 
 export default defineMailConfig({
@@ -27,7 +27,7 @@ Your project stays a Maizzle project: `emails/`, `components/`, `public/`,
 ## Install
 
 ```sh
-bun add @nxgt/mail-config @maizzle/framework @maizzle/tailwindcss
+bun add @softistx/mail-config @maizzle/framework @maizzle/tailwindcss
 ```
 
 Peers, all required:
@@ -76,7 +76,7 @@ resolve.
 
 ```ts
 // maizzle.config.ts
-import { defineMailConfig } from '@nxgt/mail-config';
+import { defineMailConfig } from '@softistx/mail-config';
 import { alpha, beta } from './plugins';
 
 export default defineMailConfig({
@@ -114,7 +114,7 @@ Every layer's handler for an event runs, in layer order, each awaited before
 the next:
 
 ```ts
-import { defineMailConfig, defineMailPlugin } from '@nxgt/mail-config';
+import { defineMailConfig, defineMailPlugin } from '@softistx/mail-config';
 
 const alpha = defineMailPlugin({
 	name: 'alpha',
@@ -168,7 +168,7 @@ behind it are exported, for a text part built elsewhere:
 
 ```ts
 import { createPlaintext } from '@maizzle/framework';
-import { breakBlocks, tidyPlaintext } from '@nxgt/mail-config';
+import { breakBlocks, tidyPlaintext } from '@softistx/mail-config';
 
 const html = '<p>Hello,</p><p>Your code is <b>123456</b>.</p>';
 tidyPlaintext(createPlaintext(html, { cb: breakBlocks }));
@@ -186,7 +186,7 @@ when the package loads, not in each project that lists it:
 ```ts
 // plugins/brand.ts
 import { fileURLToPath } from 'node:url';
-import { defineMailPlugin } from '@nxgt/mail-config';
+import { defineMailPlugin } from '@softistx/mail-config';
 
 export const brand = defineMailPlugin({
 	name: 'brand',
@@ -208,7 +208,7 @@ other, so the production config imports the project's.
 
 ```ts
 // maizzle.config.production.ts
-import { productionConfig } from '@nxgt/mail-config';
+import { productionConfig } from '@softistx/mail-config';
 import config from './maizzle.config';
 
 export default productionConfig(config, { output: { path: 'dist-production' } });

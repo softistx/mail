@@ -1,13 +1,13 @@
-# @nxgt/mail
+# @softistx/mail
 
 The run-time side of transactional e-mail: the renderer that fills a Maizzle
-build made with `@nxgt/mail-i18n`, the `Mailer` port a transport implements,
+build made with `@softistx/mail-i18n`, the `Mailer` port a transport implements,
 the shape it sends, the two errors it throws, a memory transport for tests, and
 locale selection. **No dependency.**
 
 ```ts
-import { createMemoryMailer } from '@nxgt/mail';
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import { createMemoryMailer } from '@softistx/mail';
+import { createMailRenderer } from '@softistx/mail/renderer';
 
 const mails = createMailRenderer({ dir: 'dist' }); // the folder `maizzle build` wrote
 const mailer = createMemoryMailer(); // in production, a transport's mailer — see below
@@ -20,9 +20,9 @@ const { messageId } = await mailer.send({
 ```
 
 In production, `mailer` comes from a transport:
-[`@nxgt/mail-smtp`](https://github.com/softistx/nxgt-mail/tree/develop/packages/mail-smtp)
+[`@softistx/mail-smtp`](https://github.com/softistx/nxgt-mail/tree/develop/packages/mail-smtp)
 on your nodemailer, or
-[`@nxgt/mail-resend`](https://github.com/softistx/nxgt-mail/tree/develop/packages/mail-resend)
+[`@softistx/mail-resend`](https://github.com/softistx/nxgt-mail/tree/develop/packages/mail-resend)
 over `fetch`.
 
 > **1.x.** Semantic versioning: a breaking change waits for the next major,
@@ -31,7 +31,7 @@ over `fetch`.
 ## Install
 
 ```sh
-bun add @nxgt/mail
+bun add @softistx/mail
 ```
 
 No runtime dependency. `typescript` (6 or 7) is a required peer. Your tsconfig
@@ -45,24 +45,24 @@ imports the packed package under Node 20.
 
 | Import | What it holds |
 | --- | --- |
-| `@nxgt/mail` | The port (`Mailer`, `MailMessage`, `Rendered`, `SentMail`, `MailBatchResult`, `Address`, `MailAttachment`), the errors (`MailError`, `MailFailure`, `MailRefused`, `MailScheduleRefused`), the neutral delivery events (`MailEvent` and its members, `MailWebhookRefused`), `createMemoryMailer`, `withRetry` with `MailRetryOptions` and `RetryExhausted`, `sendBatch`, `pickLocale` and `parseAcceptLanguage`, `listUnsubscribe` with `ListUnsubscribeOptions` and `ListUnsubscribeHeaders`, and what a transport calls first: `checkMessage`, `checkScheduledAt`, `recipientsOf`, `addressOf`. No Node built-in: it runs anywhere |
-| `@nxgt/mail/renderer` | The renderer: `createMailRenderer`, `MailRenderer`, `MailRendererOptions`, `RenderOptions`, `MailVariables`, the types that type it with a build's `MailEmails` (`MailEmailsOf`, `AnyMailEmails`, `RenderArguments`), and `MANIFEST_FORMAT`, the newest manifest format it reads. Reads the build with `node:fs` |
-| `@nxgt/mail/conformance` | **For transport authors**: `describeMailer`, its cases as data, `runMailerCase`, the messages they send (`sampleMessage`, `sampleAttachment`, `sampleInlineImage`), and the memory mailer's harness as a worked example |
-| `@nxgt/mail/unsubscribe-token` | `signUnsubscribeToken` and `verifyUnsubscribeToken`, the signed token an unsubscribe link carries (HMAC-SHA256, `node:crypto`), with `UnsubscribeClaims`. Imports `node:crypto`, so not for an edge runtime |
-| `@nxgt/mail/telemetry` | **Optional**: `withMailTelemetry` and `withMailRendererTelemetry`, a span per send and per render on `@opentelemetry/api` — an optional peer, installed only if this subpath is imported |
+| `@softistx/mail` | The port (`Mailer`, `MailMessage`, `Rendered`, `SentMail`, `MailBatchResult`, `Address`, `MailAttachment`), the errors (`MailError`, `MailFailure`, `MailRefused`, `MailScheduleRefused`), the neutral delivery events (`MailEvent` and its members, `MailWebhookRefused`), `createMemoryMailer`, `withRetry` with `MailRetryOptions` and `RetryExhausted`, `sendBatch`, `pickLocale` and `parseAcceptLanguage`, `listUnsubscribe` with `ListUnsubscribeOptions` and `ListUnsubscribeHeaders`, and what a transport calls first: `checkMessage`, `checkScheduledAt`, `recipientsOf`, `addressOf`. No Node built-in: it runs anywhere |
+| `@softistx/mail/renderer` | The renderer: `createMailRenderer`, `MailRenderer`, `MailRendererOptions`, `RenderOptions`, `MailVariables`, the types that type it with a build's `MailEmails` (`MailEmailsOf`, `AnyMailEmails`, `RenderArguments`), and `MANIFEST_FORMAT`, the newest manifest format it reads. Reads the build with `node:fs` |
+| `@softistx/mail/conformance` | **For transport authors**: `describeMailer`, its cases as data, `runMailerCase`, the messages they send (`sampleMessage`, `sampleAttachment`, `sampleInlineImage`), and the memory mailer's harness as a worked example |
+| `@softistx/mail/unsubscribe-token` | `signUnsubscribeToken` and `verifyUnsubscribeToken`, the signed token an unsubscribe link carries (HMAC-SHA256, `node:crypto`), with `UnsubscribeClaims`. Imports `node:crypto`, so not for an edge runtime |
+| `@softistx/mail/telemetry` | **Optional**: `withMailTelemetry` and `withMailRendererTelemetry`, a span per send and per render on `@opentelemetry/api` — an optional peer, installed only if this subpath is imported |
 
 ## Usage
 
 ### Rendering — `createMailRenderer`
 
 Build the project with `maizzle build` and the `i18n()` plugin of
-`@nxgt/mail-i18n`, deploy its output folder with your server, and create one
+`@softistx/mail-i18n`, deploy its output folder with your server, and create one
 renderer at start-up. It reads `mail-manifest.json` and every built file once,
 so a missing build fails there, not at the first send:
 
 ```ts
-import { type Mailer, pickLocale } from '@nxgt/mail';
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import { type Mailer, pickLocale } from '@softistx/mail';
+import { createMailRenderer } from '@softistx/mail/renderer';
 import type { MailEmails } from './generated/mail'; // written by each build, git-ignored
 
 export const mails = createMailRenderer<MailEmails>({ dir: 'dist' }); // throws now if dist/ is missing
@@ -83,7 +83,7 @@ subject; line breaks in the subject become a space. A variable that starts an
 throws `MailRefused`. A missing or unknown variable, e-mail or locale throws an
 `Error`.
 
-`<MailEmails>` is optional. `@nxgt/mail-i18n` writes it after each build, in
+`<MailEmails>` is optional. `@softistx/mail-i18n` writes it after each build, in
 `generated/mail.ts`, from the manifest; git-ignore it, and build before
 type-checking. With it, the compiler
 refuses what `render` would throw: an e-mail the build does not have, a
@@ -95,12 +95,12 @@ variable missing or unknown, and a number for a URL variable, as
 the locale chosen through `getLanguage`, and every error.
 
 A renderer reads every manifest format up to its `MANIFEST_FORMAT`: a build
-from any earlier `@nxgt/mail-i18n` keeps working with a newer `@nxgt/mail`, so
-a package that ships a prebuilt format-1 build can peer `@nxgt/mail`
-`>=0.1.0 <2` — the lower bound is the first `@nxgt/mail` that
+from any earlier `@softistx/mail-i18n` keeps working with a newer `@softistx/mail`, so
+a package that ships a prebuilt format-1 build can peer `@softistx/mail`
+`>=0.1.0 <2` — the lower bound is the first `@softistx/mail` that
 reads the build's format. A build in a newer format fails at start-up with
-`… is manifest format 2, newer than this @nxgt/mail reads (1) — upgrade
-@nxgt/mail`. See
+`… is manifest format 2, newer than this @softistx/mail reads (1) — upgrade
+@softistx/mail`. See
 [Rendering — which builds it reads](docs/guide/rendering.md#which-builds-it-reads--manifest_format).
 
 ### Sending — the port and `MailMessage`
@@ -110,7 +110,7 @@ addresses. `Rendered` is what `mails.render(…)` answers, and any function
 answering the same shape fits, so an e-mail can also be written by hand:
 
 ```ts
-import type { Mailer, Rendered, SentMail } from '@nxgt/mail';
+import type { Mailer, Rendered, SentMail } from '@softistx/mail';
 
 function passwordChanged(): Rendered {
 	return {
@@ -140,7 +140,7 @@ A file goes with the e-mail as `attachments`: its name, its bytes as a
 
 ```ts
 import { readFile } from 'node:fs/promises';
-import type { Mailer, Rendered } from '@nxgt/mail';
+import type { Mailer, Rendered } from '@softistx/mail';
 
 export async function sendInvoice(mailer: Mailer, to: string, rendered: Rendered, pdfPath: string): Promise<void> {
 	await mailer.send({
@@ -182,7 +182,7 @@ from a server.
 
 ```ts
 import { readFile } from 'node:fs/promises';
-import type { Mailer, Rendered } from '@nxgt/mail';
+import type { Mailer, Rendered } from '@softistx/mail';
 
 const logo = await readFile('assets/logo.png'); // once, at start-up
 
@@ -203,7 +203,7 @@ refuses the message with `MailRefused`, before a broken image goes out. A `cid:`
 is written in the template, never filled at send time: a URL variable holding
 `cid:…` is refused, like any URL that is not `http:`, `https:` or `mailto:`.
 Some webmails show inline images as plain attachments, or not at all: an
-`https:` image, as `@nxgt/mail-ui`'s logo, stays the most portable. See
+`https:` image, as `@softistx/mail-ui`'s logo, stays the most portable. See
 [Sending — inline images](docs/guide/sending.md#inline-images--cid).
 
 ### Idempotency — a retry that delivers once
@@ -215,7 +215,7 @@ value. The memory mailer honours it, so a test can prove a retry is safe:
 
 ```ts
 import { expect, it } from 'bun:test';
-import { createMemoryMailer } from '@nxgt/mail';
+import { createMemoryMailer } from '@softistx/mail';
 
 it('sends one receipt, however often the job runs', async () => {
 	const mailer = createMemoryMailer();
@@ -238,9 +238,9 @@ it('sends one receipt, however often the job runs', async () => {
 
 A different message under a key already delivered is refused with
 `MailRefused` — a key names one e-mail — and a failed send leaves its key
-free, so its retry delivers. `@nxgt/mail-resend`
+free, so its retry delivers. `@softistx/mail-resend`
 sends the key as Resend's `Idempotency-Key`, which Resend keeps for 24 hours;
-`@nxgt/mail-smtp` ignores it — SMTP has no such mechanism, and a message sent
+`@softistx/mail-smtp` ignores it — SMTP has no such mechanism, and a message sent
 twice is delivered twice. A key that is not 1 to 256 visible ASCII characters
 is refused with `MailRefused`. See
 [Sending — idempotency](docs/guide/sending.md#idempotency--sending-once).
@@ -253,8 +253,8 @@ instead of reaching the caller on the first one. A `MailRefused` never is:
 sending it again fails again.
 
 ```ts
-import { type MailMessage, withRetry } from '@nxgt/mail';
-import { createResendMailer } from '@nxgt/mail-resend';
+import { type MailMessage, withRetry } from '@softistx/mail';
+import { createResendMailer } from '@softistx/mail-resend';
 
 declare const receipt: MailMessage;
 
@@ -264,12 +264,12 @@ await mailer.send(receipt); // up to 5 tries, by default, before a MailFailure r
 ```
 
 A message with no `idempotencyKey` gets one, generated once for this logical
-send and reused on every retry, so `@nxgt/mail-resend` delivers it once; a
+send and reused on every retry, so `@softistx/mail-resend` delivers it once; a
 message that already carries a key keeps it. Once every attempt has failed,
 the error is the last `MailFailure`, with `attempts` on it:
 
 ```ts
-import { MailFailure, type Mailer, type MailMessage, type RetryExhausted } from '@nxgt/mail';
+import { MailFailure, type Mailer, type MailMessage, type RetryExhausted } from '@softistx/mail';
 
 declare const mailer: Mailer; // wrapped in withRetry
 declare const receipt: MailMessage;
@@ -284,7 +284,7 @@ try {
 
 **SMTP ignores the key outright.** A retry after an *ambiguous* SMTP failure
 — a timeout waiting for the response to `DATA`, where the server may already
-have accepted the message — can still duplicate the e-mail: `@nxgt/mail-smtp`
+have accepted the message — can still duplicate the e-mail: `@softistx/mail-smtp`
 throws `MailFailure` for it, as for every other outage, since nothing tells
 the two apart. `withRetry` therefore retries it like any other `MailFailure`;
 pass `attempts: 1` to a mailer built on SMTP if that risk is not acceptable.
@@ -296,8 +296,8 @@ See [Sending — retrying](docs/guide/sending.md#retrying--withretry).
 message, in the same order — never a throw for one message's own outcome:
 
 ```ts
-import { sendBatch } from '@nxgt/mail';
-import type { Mailer, MailMessage } from '@nxgt/mail';
+import { sendBatch } from '@softistx/mail';
+import type { Mailer, MailMessage } from '@softistx/mail';
 
 declare const mailer: Mailer;
 declare const messages: readonly MailMessage[];
@@ -310,9 +310,9 @@ results.forEach((result, index) => {
 
 Every message is checked with `checkMessage` before any of them is sent, so a
 malformed one is reported `refused` on its own and never reaches the
-transport — the others are unaffected. `@nxgt/mail-resend` implements
+transport — the others are unaffected. `@softistx/mail-resend` implements
 `sendBatch` with Resend's own `POST /emails/batch`, up to 100 messages per
-request; `@nxgt/mail-smtp`, and any `Mailer` with no `sendBatch` of its own,
+request; `@softistx/mail-smtp`, and any `Mailer` with no `sendBatch` of its own,
 falls back to sending each message in turn over `send`. `withRetry` passes a
 `sendBatch` through untouched (retry the ones that come back `failed`, one by
 one, with `send`); `withMailTelemetry` gives it its own span. See
@@ -325,15 +325,15 @@ what the e-mail is, which plan the account is on. A record of names to values,
 each 1 to 256 ASCII letters, digits, `_` or `-`:
 
 ```ts
-import type { Mailer, Rendered } from '@nxgt/mail';
+import type { Mailer, Rendered } from '@softistx/mail';
 
 export async function sendReceipt(mailer: Mailer, to: string, rendered: Rendered, plan: 'free' | 'enterprise'): Promise<void> {
 	await mailer.send({ ...rendered, to, tags: { category: 'receipt', plan } });
 }
 ```
 
-A tag is never part of the e-mail: `@nxgt/mail-resend` sends them as Resend's
-`tags`, `@nxgt/mail-smtp` ignores them, as it ignores `idempotencyKey`. They
+A tag is never part of the e-mail: `@softistx/mail-resend` sends them as Resend's
+`tags`, `@softistx/mail-smtp` ignores them, as it ignores `idempotencyKey`. They
 land in the provider's logs: an id or a category, never an address or a
 secret. A name or value outside the rule is refused with `MailRefused`,
 naming the tag and never the value. See
@@ -345,7 +345,7 @@ naming the tag and never the value. See
 30 days ahead:
 
 ```ts
-import type { Mailer, Rendered } from '@nxgt/mail';
+import type { Mailer, Rendered } from '@softistx/mail';
 
 export async function sendReminder(mailer: Mailer, to: string, rendered: Rendered, remindAt: Date): Promise<void> {
 	await mailer.send({ ...rendered, to, scheduledAt: remindAt });
@@ -353,9 +353,9 @@ export async function sendReminder(mailer: Mailer, to: string, rendered: Rendere
 ```
 
 **A transport either honours it or refuses it — never sends it now instead.**
-`@nxgt/mail-resend` sends it as Resend's `scheduled_at`, ISO 8601: Resend
+`@softistx/mail-resend` sends it as Resend's `scheduled_at`, ISO 8601: Resend
 answers an id right away, and sends the e-mail itself later.
-`@nxgt/mail-smtp` has no way to schedule a send, and refuses one with
+`@softistx/mail-smtp` has no way to schedule a send, and refuses one with
 `MailRefused` rather than sending it early. The memory mailer records it, and
 includes it in the idempotency fingerprint — the same key rescheduled to a
 different moment is a different message. See
@@ -372,7 +372,7 @@ different moment is a different message. See
 
 Cancel a send Resend already accepted with the mailer's own `cancel(messageId)`,
 or move it to a new time with `reschedule(messageId, scheduledAt)` — see
-[`@nxgt/mail-resend`](https://github.com/softistx/nxgt-mail/tree/develop/packages/mail-resend#cancel-and-reschedule).
+[`@softistx/mail-resend`](https://github.com/softistx/nxgt-mail/tree/develop/packages/mail-resend#cancel-and-reschedule).
 
 ### One-click unsubscribe — `listUnsubscribe`
 
@@ -381,7 +381,7 @@ marketing mail. `listUnsubscribe` answers its two headers, to spread into
 `headers`, with a URL per recipient:
 
 ```ts
-import { listUnsubscribe, type Mailer, type Rendered } from '@nxgt/mail';
+import { listUnsubscribe, type Mailer, type Rendered } from '@softistx/mail';
 
 export async function sendNewsletter(
 	mailer: Mailer,
@@ -418,15 +418,15 @@ for the endpoint and DKIM.
 
 #### The token in the URL — `signUnsubscribeToken` and `verifyUnsubscribeToken`
 
-`@nxgt/mail/unsubscribe-token` signs what the link must say and checks it on
+`@softistx/mail/unsubscribe-token` signs what the link must say and checks it on
 the `POST`, with `node:crypto` and no dependency:
 
 ```ts
-import { listUnsubscribe } from '@nxgt/mail';
+import { listUnsubscribe } from '@softistx/mail';
 import {
 	signUnsubscribeToken,
 	verifyUnsubscribeToken,
-} from '@nxgt/mail/unsubscribe-token';
+} from '@softistx/mail/unsubscribe-token';
 
 const secret = process.env.UNSUBSCRIBE_SECRET as string; // at least 32 characters
 
@@ -459,11 +459,11 @@ checked for shape, so narrow them. A secret shorter than 32 characters is a
 What a provider reports **after** `send` hands a message over: delivered,
 bounced, complained, delayed — and, if the provider tracks it, opened or
 clicked. Neutral, provider-free: a webhook subpath like
-`@nxgt/mail-resend/webhooks` verifies the provider's signature and maps its
+`@softistx/mail-resend/webhooks` verifies the provider's signature and maps its
 own payload to this shape.
 
 ```ts
-import type { MailEvent } from '@nxgt/mail';
+import type { MailEvent } from '@softistx/mail';
 
 function handle(event: MailEvent): void {
 	if (event.type === 'bounced' && event.bounceType === 'hard') {
@@ -481,7 +481,7 @@ accept that. An event type a package does not map is `null`, never a throw;
 a webhook request that cannot be trusted throws `MailWebhookRefused`
 (`INVALID_SIGNATURE`, `EXPIRED_TIMESTAMP`), so a handler answers `401`. See
 [Delivery events](docs/guide/events.md) for the shape, and
-[`@nxgt/mail-resend/webhooks`](https://github.com/softistx/nxgt-mail/tree/develop/packages/mail-resend#webhooks--delivery-events)
+[`@softistx/mail-resend/webhooks`](https://github.com/softistx/nxgt-mail/tree/develop/packages/mail-resend#webhooks--delivery-events)
 for verifying Resend's.
 
 ### Errors — switch on `code`
@@ -490,7 +490,7 @@ Both errors extend `MailError`, whose `code` is a union a `switch` exhausts.
 `MailError` is abstract: catch it, but throw `MailFailure` or `MailRefused`.
 
 ```ts
-import { MailError, type MailErrorCode, type Mailer, type MailMessage } from '@nxgt/mail';
+import { MailError, type MailErrorCode, type Mailer, type MailMessage } from '@softistx/mail';
 
 function statusOf(code: MailErrorCode): number {
 	switch (code) {
@@ -523,7 +523,7 @@ and can be told to fail:
 
 ```ts
 import { expect, it } from 'bun:test';
-import { createMemoryMailer, MailFailure } from '@nxgt/mail';
+import { createMemoryMailer, MailFailure } from '@softistx/mail';
 
 it('says so when the e-mail could not be sent', async () => {
 	const mailer = createMemoryMailer();
@@ -547,7 +547,7 @@ The locale of an e-mail is the **recipient's**: their stored preference first,
 then, if the recipient is the visitor, their `Accept-Language`:
 
 ```ts
-import { parseAcceptLanguage, pickLocale } from '@nxgt/mail';
+import { parseAcceptLanguage, pickLocale } from '@softistx/mail';
 
 const locale = pickLocale(
 	['fr-CA', ...parseAcceptLanguage('de;q=0.9,en;q=0.8')],
@@ -562,11 +562,11 @@ const locale = pickLocale(
 ### Writing a transport — `checkMessage` and `describeMailer`
 
 A transport calls `checkMessage` first, quotes or encodes a recipient's name
-itself (a name is free text), throws the classes imported from its `@nxgt/mail`
+itself (a name is free text), throws the classes imported from its `@softistx/mail`
 peer, and passes the conformance suite:
 
 ```ts
-import { checkMessage, MailFailure, MailRefused, type Mailer, recipientsOf } from '@nxgt/mail';
+import { checkMessage, MailFailure, MailRefused, type Mailer, recipientsOf } from '@softistx/mail';
 
 // JSON has no bytes: an attachment travels as base64, read in slices.
 function base64Of(bytes: Uint8Array): string {
@@ -610,7 +610,7 @@ export function createHttpMailer(endpoint: string, apiKey: string): Mailer {
 
 ```ts
 import { describe, it } from 'bun:test';
-import { describeMailer, referenceMailerHarness } from '@nxgt/mail/conformance';
+import { describeMailer, referenceMailerHarness } from '@softistx/mail/conformance';
 
 describeMailer({
 	name: 'the memory mailer',
@@ -624,13 +624,13 @@ skips.
 
 ### Observability — `withMailTelemetry` and `withMailRendererTelemetry`
 
-`@nxgt/mail/telemetry` wraps a `Mailer` or a `MailRenderer` with a span, on
+`@softistx/mail/telemetry` wraps a `Mailer` or a `MailRenderer` with a span, on
 `@opentelemetry/api` — an **optional peer**: with none installed, every call
 still runs, and produces nothing.
 
 ```ts
-import { withMailTelemetry, withMailRendererTelemetry } from '@nxgt/mail/telemetry';
-import { createMailRenderer } from '@nxgt/mail/renderer';
+import { withMailTelemetry, withMailRendererTelemetry } from '@softistx/mail/telemetry';
+import { createMailRenderer } from '@softistx/mail/renderer';
 
 const mails = withMailRendererTelemetry(createMailRenderer({ dir: 'dist' })); // span mail.render, per call
 const mailer = withMailTelemetry(resendMailer, { transport: 'resend' }); // span mail.send, per call
@@ -691,9 +691,9 @@ const mails = createMailRenderer({
 });
 ```
 
-**The renderer needs a file system.** `@nxgt/mail/renderer` imports
+**The renderer needs a file system.** `@softistx/mail/renderer` imports
 `node:fs`: it runs on Node, Bun and Deno, not on an edge runtime without `fs`.
-`@nxgt/mail` itself imports no Node built-in.
+`@softistx/mail` itself imports no Node built-in.
 
 **Create the renderer once.** It reads the whole build when created; one per
 request reads it every time, and a rebuild is only seen by a new renderer.
@@ -747,7 +747,7 @@ invites a user sends the invitation in the *user's* locale:
 `pickLocale(invitee.locale, supported, fallback)`.
 
 **A transport defines no error class.** It throws `MailFailure` and
-`MailRefused` from its `@nxgt/mail` peer; its own copy fails `instanceof`, and
+`MailRefused` from its `@softistx/mail` peer; its own copy fails `instanceof`, and
 the conformance suite with it.
 
 **Under `bun test`, pass `runner: { describe, it }` to `describeMailer`.** Bun

@@ -2,12 +2,12 @@
 
 This page is for implementing the `Mailer` port on a provider of your choice —
 an HTTP API, an SMTP relay, a queue — and proving it keeps the contract with
-`@nxgt/mail/conformance`. If you only use an existing transport, you do not need
+`@softistx/mail/conformance`. If you only use an existing transport, you do not need
 it.
 
 ```ts
 import { describe, it } from 'bun:test';
-import { describeMailer } from '@nxgt/mail/conformance';
+import { describeMailer } from '@softistx/mail/conformance';
 import { createHttpMailer } from './http-mailer'; // yours, below
 import { fakeProvider } from './fake-provider'; // yours, below
 
@@ -60,21 +60,21 @@ A transport:
 8. **never retries in secret**, never resolves `false`, never logs and
    resolves;
 9. **defines no error class of its own**. It throws the classes imported from
-   `@nxgt/mail`, declared as a required peer, so `error instanceof MailFailure`
+   `@softistx/mail`, declared as a required peer, so `error instanceof MailFailure`
    holds in the application whichever transport threw it. `MailError` is
    abstract, so a bare one cannot be thrown:
 
 ```json
 {
 	"peerDependencies": {
-		"@nxgt/mail": "^1.0.0"
+		"@softistx/mail": "^1.0.0"
 	}
 }
 ```
 
 A caret covers a major: `^1.0.0` is `>=1.0.0 <2.0.0`. A new `MailMessage`
 field arrives in a minor: set the lower bound to the minor whose fields your
-transport reads, and release your transport when `@nxgt/mail` adds one it
+transport reads, and release your transport when `@softistx/mail` adds one it
 should handle, or moves to the next major.
 
 An error's `message` reports a shape, never a value: never an address, a
@@ -135,7 +135,7 @@ function recipientsOf(message: MailMessage): string[]; // every recipient's, in 
 
 ```ts
 // http-mailer.ts
-import { type Address, checkMessage, MailFailure, type Mailer, MailRefused } from '@nxgt/mail';
+import { type Address, checkMessage, MailFailure, type Mailer, MailRefused } from '@softistx/mail';
 
 export interface HttpMailerOptions {
 	readonly endpoint: string;
@@ -229,8 +229,8 @@ does with it depends on its provider:
 Either way, **never put the key in the e-mail** — not in the body, not as a
 header the recipient receives. It names the send, not the message, and it is
 derived from what the e-mail is about (`order-42/receipt`): a caller did not
-choose to show it. `@nxgt/mail-resend` sends it as Resend's `Idempotency-Key`;
-`@nxgt/mail-smtp` ignores it.
+choose to show it. `@softistx/mail-resend` sends it as Resend's `Idempotency-Key`;
+`@softistx/mail-smtp` ignores it.
 
 Document which one yours does, and for how long the provider remembers a key:
 past that window, a retry delivers again.
@@ -243,7 +243,7 @@ deduplicated: the key reaches the provider where it should, and nowhere else.
 
 ```ts
 import { expect, test } from 'bun:test';
-import { sampleMessage } from '@nxgt/mail/conformance';
+import { sampleMessage } from '@softistx/mail/conformance';
 import { createHttpMailer } from './http-mailer';
 
 test('sends the idempotency key as a header, never in the body', async () => {
@@ -333,7 +333,7 @@ function describeMailer(options: {
 
 | Option | Type | Default | Effect |
 | --- | --- | --- | --- |
-| `name` | `string` | — | Heads the `describe` block: `<name> — @nxgt/mail conformance` |
+| `name` | `string` | — | Heads the `describe` block: `<name> — @softistx/mail conformance` |
 | `harness` | `MailerHarness` | — | Opens a fresh transport and receiving end for each case |
 | `runner` | `{ describe, it }` | the global `describe` and `it` | The test framework's functions. **Pass it under `bun test`**, which does not put them on `globalThis` |
 | `skip` | `Record<caseId, reason>` | `{}` | Cases to skip, each with its reason, which appears in the test's name |
@@ -379,7 +379,7 @@ and when `skip` names a case that does not exist
 | `send.refusesWithoutTheValue` | a refusal's `message` does not hold the refused value | no |
 | `batch.deliversEach` | `sendBatch(mailer, messages)` — the exported helper, not your transport's own `sendBatch` directly — delivers three messages and reports each `sent`, in order | no |
 | `batch.refusalPerMessage` | one message with no recipient is reported `refused`, on its own; the message before it and the one after are still `sent` and delivered | no |
-| `failure.outage` | an outage throws `MailFailure` — **the class from `@nxgt/mail`** — with code `MAIL_FAILED` and a `cause`; one attempt; nothing delivered | yes |
+| `failure.outage` | an outage throws `MailFailure` — **the class from `@softistx/mail`** — with code `MAIL_FAILED` and a `cause`; one attempt; nothing delivered | yes |
 | `failure.refusal` | a provider's refusal throws `MailRefused` with code `MAIL_REFUSED` and a `cause`; one attempt | yes |
 | `failure.recovers` | after a failure, the next send goes through | yes |
 
@@ -392,8 +392,8 @@ through your transport, or run only the cases that need no faults:
 
 ```ts
 import { expect, it } from 'bun:test';
-import { recipientsOf } from '@nxgt/mail';
-import { failureCases, type MailerHarness, runMailerCase, sampleMessage, sendCases } from '@nxgt/mail/conformance';
+import { recipientsOf } from '@softistx/mail';
+import { failureCases, type MailerHarness, runMailerCase, sampleMessage, sendCases } from '@softistx/mail/conformance';
 
 declare const harness: MailerHarness; // yours
 
@@ -476,8 +476,8 @@ translation of its provider's errors.
 
 ```ts
 // fake-provider.ts
-import { addressOf, type MailMessage } from '@nxgt/mail';
-import type { DeliveredMail, MailerFaults } from '@nxgt/mail/conformance';
+import { addressOf, type MailMessage } from '@softistx/mail';
+import type { DeliveredMail, MailerFaults } from '@softistx/mail/conformance';
 
 /** What the HTTP mailer above posts: a message, its attachments' bytes as base64. */
 type Posted = Omit<MailMessage, 'attachments'> & {
@@ -537,7 +537,7 @@ A harness that cannot inject faults leaves `faults` out. The failure cases then
 
 ```ts
 import { describe, it } from 'bun:test';
-import { describeMailer, type MailerHarness } from '@nxgt/mail/conformance';
+import { describeMailer, type MailerHarness } from '@softistx/mail/conformance';
 
 declare const harness: MailerHarness; // yours, with no faults
 
@@ -550,7 +550,7 @@ for `skip`:
 
 ```ts
 import { describe, it } from 'bun:test';
-import { describeMailer, type MailerHarness } from '@nxgt/mail/conformance';
+import { describeMailer, type MailerHarness } from '@softistx/mail/conformance';
 
 declare const harness: MailerHarness;
 
@@ -592,7 +592,7 @@ harness does not have; it throws when the case fails. The cases depend on no
 assertion library, so they run under any framework, or none:
 
 ```ts
-import { allMailerCases, referenceMailerHarness, runMailerCase } from '@nxgt/mail/conformance';
+import { allMailerCases, referenceMailerHarness, runMailerCase } from '@softistx/mail/conformance';
 
 for (const mailerCase of allMailerCases) {
 	const result = await runMailerCase(mailerCase, referenceMailerHarness());
@@ -608,7 +608,7 @@ proven for this transport)`. Compare against the constant, not a copy of the
 text:
 
 ```ts
-import { allMailerCases, MAILER_SKIP_REASONS, type MailerHarness, runMailerCase } from '@nxgt/mail/conformance';
+import { allMailerCases, MAILER_SKIP_REASONS, type MailerHarness, runMailerCase } from '@softistx/mail/conformance';
 
 declare const harnessWithoutFaults: MailerHarness; // yours
 
@@ -625,7 +625,7 @@ Calling a case directly — to run it under your own reporting, say — takes
 a context you build from an opened harness:
 
 ```ts
-import type { MailerCase, MailerCaseContext, MailerHarness } from '@nxgt/mail/conformance';
+import type { MailerCase, MailerCaseContext, MailerHarness } from '@softistx/mail/conformance';
 
 export async function runDirectly(mailerCase: MailerCase, harness: MailerHarness): Promise<void> {
 	const opened = await harness.open();

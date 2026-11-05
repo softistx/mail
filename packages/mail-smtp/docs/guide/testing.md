@@ -3,13 +3,13 @@
 Two different things to test, with two different tools:
 
 - **An application that sends e-mail.** Do not start an SMTP server: wire
-  `createMemoryMailer()` from `@nxgt/mail` in the tests, read its outbox, and
+  `createMemoryMailer()` from `@softistx/mail` in the tests, read its outbox, and
   make a send fail with `failNext()`. See
-  [`@nxgt/mail` — testing](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/testing.md).
+  [`@softistx/mail` — testing](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/testing.md).
 - **This transport, against a real SMTP server.** A local
   [`smtp-server`](https://nodemailer.com/extras/smtp-server/) receives, and
   [`mailparser`](https://nodemailer.com/extras/mailparser/) reads back what
-  arrived. That is how this package passes `@nxgt/mail/conformance`, and the
+  arrived. That is how this package passes `@softistx/mail/conformance`, and the
   rest of this page shows it.
 
 ```sh
@@ -25,7 +25,7 @@ the transport's reading of nodemailer's errors, not a wrapper's:
 ```ts
 // smtp-server.ts
 import type { AddressInfo } from 'node:net';
-import type { DeliveredMail } from '@nxgt/mail/conformance';
+import type { DeliveredMail } from '@softistx/mail/conformance';
 import { simpleParser } from 'mailparser';
 import { SMTPServer } from 'smtp-server';
 
@@ -102,8 +102,8 @@ One fresh server and transporter per case, closed after it:
 
 ```ts
 import { describe, it } from 'bun:test';
-import { describeMailer } from '@nxgt/mail/conformance';
-import { createSmtpMailer } from '@nxgt/mail-smtp';
+import { describeMailer } from '@softistx/mail/conformance';
+import { createSmtpMailer } from '@softistx/mail-smtp';
 import nodemailer from 'nodemailer';
 import { startSmtpServer } from './smtp-server';
 
@@ -182,8 +182,8 @@ was handed over:
 
 ```ts
 import { expect, test } from 'bun:test';
-import { sampleMessage } from '@nxgt/mail/conformance';
-import { createSmtpMailer } from '@nxgt/mail-smtp';
+import { sampleMessage } from '@softistx/mail/conformance';
+import { createSmtpMailer } from '@softistx/mail-smtp';
 
 test('hands the parts over as strings', async () => {
 	const handed: unknown[] = [];
@@ -202,6 +202,6 @@ test('hands the parts over as strings', async () => {
 
 ## See also
 
-- [`@nxgt/mail` — writing a transport](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/transports.md)
+- [`@softistx/mail` — writing a transport](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/transports.md)
   — the contract, the harness and every case.
 - [Errors](errors.md) — the mapping these tests pin down.

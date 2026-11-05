@@ -1,7 +1,7 @@
 /**
  * Where `createMailRenderer` reads the build from: a folder or a map in
  * memory, the same by path. Imports Node built-ins, so it is reached from the
- * `@nxgt/mail/renderer` entry only.
+ * `@softistx/mail/renderer` entry only.
  */
 import { readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';

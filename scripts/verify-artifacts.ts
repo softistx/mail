@@ -89,6 +89,11 @@ async function readPackages(): Promise<Pkg[]> {
  *     grew a second copy of the package reporting the consumer's own version,
  *     plus a `bun.lock` entry no manifest declared and `bun install` kept
  *     re-creating. A package self-references through its `name` and `exports`.
+ *   - a **package not published privately to GitHub Packages**: its
+ *     `publishConfig` must be exactly `https://npm.pkg.github.com` and
+ *     `access: "restricted"`. `bun publish` reads the manifest, not the
+ *     changeset config's `access`, and a package left on npmjs's defaults
+ *     would be published where these packages must never go.
  *   - a **license other than MIT, or no `LICENSE` in the tarball**. npm only
  *     ships the `LICENSE` in the package's own directory, never the root's.
  */
@@ -108,6 +113,7 @@ export async function manifestProblems(
 	}
 
 	problems.push(...manifestShapeProblems(manifests, versions));
+	for (const manifest of manifests) problems.push(...accessProblems(manifest));
 
 	for (const manifest of manifests) {
 		const name = manifest.name as string;
@@ -149,6 +155,18 @@ export function licenseProblems(
 		problems.push(`${manifest.name}: the tarball has no LICENSE`);
 	}
 	return problems;
+}
+
+/** A package whose `publishConfig` does not send it, restricted, to GitHub Packages. */
+export function accessProblems(manifest: Record<string, unknown>): string[] {
+	const config = manifest.publishConfig as Record<string, unknown> | undefined;
+	return config?.registry === 'https://npm.pkg.github.com' &&
+		config.access === 'restricted'
+		? []
+		: [
+				`${manifest.name}: publishConfig must be { registry: "https://npm.pkg.github.com", access: "restricted" }; ` +
+					'these packages are private',
+			];
 }
 
 /**
@@ -551,7 +569,7 @@ async function main(): Promise<void> {
 			console.log('\nNo `node` on PATH: skipping the probe under Node.');
 		} else {
 			const version = node.stdout.toString().trim();
-			// A stylesheet subpath (`@nxgt/mail-ui/theme.css`) is read by Tailwind,
+			// A stylesheet subpath (`@softistx/mail-ui/theme.css`) is read by Tailwind,
 			// never imported by JavaScript: Bun loads it, Node refuses the extension.
 			const scripts = subpaths.filter((s) => !s.endsWith('.css'));
 			await Bun.write(join(workdir, 'probe-node.mjs'), probeOf(scripts));
@@ -628,7 +646,7 @@ async function main(): Promise<void> {
 
 		// ── no Node built-in where a package says it runs anywhere ────────────────
 		//
-		// `@nxgt/mail` says its root runs on an edge runtime, and only
+		// `@softistx/mail` says its root runs on an edge runtime, and only
 		// `./renderer` reads files. Nothing but a consumer's edge build would
 		// notice an import of `node:fs` creeping into the root, or into a chunk
 		// the root shares with the renderer: Node and Bun load it, so every check
@@ -649,7 +667,7 @@ async function main(): Promise<void> {
 				`\n${builtin} problem(s) with \`nxgt.noNodeBuiltins\`: a subpath listed there ` +
 					'reaches a built-in module, is no export, or the field is not a list.\nNode and Bun load them, so nothing else ' +
 					'reports it; an edge runtime refuses them.\nMove the import behind ' +
-					'the subpath that may use it (for @nxgt/mail, `./renderer`).',
+					'the subpath that may use it (for @softistx/mail, `./renderer`).',
 			);
 			process.exit(1);
 		}

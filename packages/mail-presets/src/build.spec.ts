@@ -1,12 +1,12 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 import { cpSync, mkdirSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { MailRefused } from '@nxgt/mail';
+import { MailRefused } from '@softistx/mail';
 import {
 	createMailRenderer,
 	MANIFEST_FORMAT as READS,
-} from '@nxgt/mail/renderer';
-import { MANIFEST_FORMAT as WRITES } from '@nxgt/mail-i18n';
+} from '@softistx/mail/renderer';
+import { MANIFEST_FORMAT as WRITES } from '@softistx/mail-i18n';
 import { serveMaizzle } from '../test/maizzle-serve';
 import { PRESETS } from './presets';
 
@@ -163,7 +163,7 @@ describe('the presets, built by a project', () => {
 		expect(READS).toBe(WRITES);
 	});
 
-	test('@nxgt/mail renders the build in both locales, filling and escaping each value', () => {
+	test('@softistx/mail renders the build in both locales, filling and escaping each value', () => {
 		const mails = createMailRenderer({ dir: `${fixture}/dist` });
 		expect(mails.emails).toEqual([...PRESETS].sort());
 		const variables = {

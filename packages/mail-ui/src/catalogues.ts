@@ -1,6 +1,6 @@
 /**
  * The messages the layouts and templates share, in `en` and `fr`, for
- * `@nxgt/mail-i18n`:
+ * `@softistx/mail-i18n`:
  *
  * ```ts
  * i18n({ locales: ['en', 'fr'], catalogues: [uiCatalogues] })

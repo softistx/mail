@@ -1,7 +1,7 @@
 # Errors
 
 `send` resolves only once Resend has answered `2xx`. Otherwise it rejects with
-one of the two classes of its `@nxgt/mail` peer — this package defines no
+one of the two classes of its `@softistx/mail` peer — this package defines no
 error class, so `error instanceof MailFailure` holds whichever transport the
 application wires:
 
@@ -16,7 +16,7 @@ Nothing is retried. Whether and when to retry is yours to decide, where you
 can see it.
 
 ```ts
-import { MailError, type MailErrorCode, type Mailer, type MailMessage } from '@nxgt/mail';
+import { MailError, type MailErrorCode, type Mailer, type MailMessage } from '@softistx/mail';
 
 function statusOf(code: MailErrorCode): number {
 	switch (code) {
@@ -67,7 +67,7 @@ the first send with that key has not finished, and a retry later answers
 its id. See [Setting up — the idempotency key](setup.md#the-idempotency-key).
 
 ```ts
-import { MailError, MailRefused } from '@nxgt/mail';
+import { MailError, MailRefused } from '@softistx/mail';
 
 try {
 	await mailer.send(message);
@@ -96,7 +96,7 @@ For no answer, `cause` is the `fetch` error — a `TypeError` from the runtime,
 or the `TimeoutError` of the timeout.
 
 ```ts
-import { MailError } from '@nxgt/mail';
+import { MailError } from '@softistx/mail';
 
 try {
 	await mailer.send(message);
@@ -124,7 +124,7 @@ hold one.
 | `send: Resend did not answer within <timeoutMs> ms` | `MailFailure` | The timeout aborted the request |
 | `send: from is missing — give the message a from, or createResendMailer a default one` | `MailRefused` | A message without `from`, on a mailer without a default. No request is made |
 | `send: Resend takes at most 75 tags on one e-mail` | `MailRefused` | A message with more than 75 `tags`, Resend's limit. No request is made |
-| `send: …` from `checkMessage` | `MailRefused` | A message no transport hands over — see [`@nxgt/mail`'s troubleshooting](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/troubleshooting.md#sending) |
+| `send: …` from `checkMessage` | `MailRefused` | A message no transport hands over — see [`@softistx/mail`'s troubleshooting](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/troubleshooting.md#sending) |
 
 ## sendBatch
 
@@ -143,7 +143,7 @@ reaching Resend:
 
 | `message` | Class | When |
 | --- | --- | --- |
-| `sendBatch: …` from `checkMessage` | `MailRefused` | The same refusals `send` makes — see [`@nxgt/mail`'s troubleshooting](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/troubleshooting.md#sending) |
+| `sendBatch: …` from `checkMessage` | `MailRefused` | The same refusals `send` makes — see [`@softistx/mail`'s troubleshooting](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/troubleshooting.md#sending) |
 | `sendBatch: from is missing — give the message a from, or createResendMailer a default one` | `MailRefused` | No `from`, on the message or as a default |
 | `sendBatch: attachments are not supported in a batch send — Resend's /emails/batch refuses them; send this message on its own with send` | `MailRefused` | The message has an `attachment` — Resend's batch endpoint does not take them |
 | `sendBatch: idempotencyKey is not supported in a batch send — Resend takes one Idempotency-Key per batch request, never one per message; send this message on its own with send` | `MailRefused` | The message has its own `idempotencyKey` — Resend takes one `Idempotency-Key` per batch *request*, never one per message |
@@ -169,8 +169,8 @@ Resend itself:
 | `sendBatch: Resend's batch answer did not include this message` | `MailFailure` | The request answered `2xx`, but `data` held fewer entries than the chunk sent |
 
 ```ts
-import type { MailMessage } from '@nxgt/mail';
-import type { ResendMailer } from '@nxgt/mail-resend';
+import type { MailMessage } from '@softistx/mail';
+import type { ResendMailer } from '@softistx/mail-resend';
 
 declare const mailer: ResendMailer;
 declare const messages: readonly MailMessage[];
@@ -185,7 +185,7 @@ results.forEach((result, index) => {
 
 ## Cancel and reschedule
 
-`cancel` and `reschedule` refuse with `@nxgt/mail`'s `MailScheduleRefused` —
+`cancel` and `reschedule` refuse with `@softistx/mail`'s `MailScheduleRefused` —
 not a `MailRefused` or a `MailFailure` — when Resend's answer names a problem
 with the *id* rather than the request itself. Resend does not document
 precisely what it answers for an id it already sent, or one it never held
@@ -193,8 +193,8 @@ pending: this reads a `404` as `UNKNOWN_ID`, and a `400` as `ALREADY_SENT`,
 the only two answers observed for either endpoint:
 
 ```ts
-import { MailScheduleRefused } from '@nxgt/mail';
-import type { ResendMailer } from '@nxgt/mail-resend';
+import { MailScheduleRefused } from '@softistx/mail';
+import type { ResendMailer } from '@softistx/mail-resend';
 
 declare const mailer: ResendMailer;
 declare const messageId: string; // send answered { messageId }, checked not null
@@ -252,5 +252,5 @@ prints the value:
 
 - [Troubleshooting](../troubleshooting.md) — each message, its cause and its
   fix.
-- [`@nxgt/mail` — sending](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md)
+- [`@softistx/mail` — sending](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md)
   — the errors, from the caller's side.
