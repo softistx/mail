@@ -157,11 +157,6 @@ export function licenseProblems(
 	return problems;
 }
 
-/**
- * Every check on the manifests' dependency fields that needs no network: a
- * `link:` or `file:`, a package listing itself, an exact pin on a sibling, and
- * a sibling range that leaves out the sibling beside it. Pure, so it has specs.
- */
 /** A package whose `publishConfig` does not send it, restricted, to GitHub Packages. */
 export function accessProblems(manifest: Record<string, unknown>): string[] {
 	const config = manifest.publishConfig as Record<string, unknown> | undefined;
@@ -174,6 +169,11 @@ export function accessProblems(manifest: Record<string, unknown>): string[] {
 			];
 }
 
+/**
+ * Every check on the manifests' dependency fields that needs no network: a
+ * `link:` or `file:`, a package listing itself, an exact pin on a sibling, and
+ * a sibling range that leaves out the sibling beside it. Pure, so it has specs.
+ */
 export function manifestShapeProblems(
 	manifests: readonly Record<string, unknown>[],
 	versions: Record<string, string>,

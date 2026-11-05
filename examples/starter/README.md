@@ -1,6 +1,6 @@
 # Starter
 
-The official [Maizzle](https://maizzle.com) 6 starter with the `@nxgt/mail-*`
+The official [Maizzle](https://maizzle.com) 6 starter with the `@softistx/mail-*`
 packages wired in, as their READMEs say: one template per e-mail, its text as
 keys into `en` and `fr` catalogues, built once per locale by one
 `maizzle build`, then rendered and sent from TypeScript with the types the
