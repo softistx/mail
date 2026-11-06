@@ -35,7 +35,8 @@ jobs:
     # label array; ubuntu-latest when unset.
     runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
     # Measured in nxgt-core on 2026-09-27: under two minutes, and the publish
-    # script runs `verify:artifacts` (about 15 s here, 40 on the vps runner).
+    # steps run `verify:artifacts` before the changesets step (about 15 s here,
+    # 40 on the vps runner).
     # Generous on purpose: a publish killed half-way is worse than one waited
     # on, and the concurrency group above never cancels one under way — this
     # only stops a run that has hung. 20, as alxia's release was cut at 10.
@@ -81,6 +82,9 @@ jobs:
           # changelog-github reads GITHUB_TOKEN while versioning, and `bun publish`
           # reads it through bunfig.toml to publish to GitHub Packages.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Read by `changeset:version` for its `bun install --lockfile-only`,
+          # which resolves the private @softistx peers the job token cannot read.
+          PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
 
   # The Version pull request is pushed with GITHUB_TOKEN, which starts no
   # `pull_request` run: ci.yml would never run on it (someone had to close and

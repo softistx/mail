@@ -392,7 +392,8 @@ install cache** where pull requests read it: it replaces the `push` run on
 `develop`, which existed only to write caches. This repository has no newest-
 peers or floors matrix; one added later is a job of its own that sets
 `save-cache: 'false'` on `.github/actions/setup` and never saves. `release.yml`
-still runs `verify:artifacts` before a publish (timeout 20 minutes).
+still runs `verify:artifacts` as a step before the changesets step (timeout 20
+minutes).
 
 **`tsc --noEmit` stays in the packages' `typecheck`; `bun check` was tried and
 rejected** (Bun 1.4.3, measured 2026-10-14; `bun check` is Bun's built-in checker,
