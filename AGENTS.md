@@ -274,8 +274,12 @@ through untouched, and never branches or computes on it
   package's `publishConfig` is `{ registry: "https://npm.pkg.github.com",
   access: "restricted" }`, held by `verify:artifacts`; `scripts/publish.ts`
   treats a 404 as "not published" and a 401 or 403 as an error. The packages
-  were `@nxgt/mail*` on npm until 2026-11-05; `@nxgt/i18n-vue` (not moved yet)
-  still comes from npm.
+  were `@nxgt/mail*` on npm until 2026-11-05; `@nxgt/i18n-vue` moved too (`@softistx/i18n-vue` 0.5.0, from nxgt-core).
+- **GitHub Packages drops `peerDependenciesMeta`**, so bun reads the optional
+  peers of `@softistx/i18n-vue` (`nuxt`, `@nuxt/kit`, `vite`) as required and
+  installs nuxt with its own vue. The root `overrides.vue` pin keeps one vue (the
+  declaration build fails on two). Remove it once nxgt-core publishes with the
+  metadata intact.
 - **A new package starts `"private": true`.** Removing the flag is a
   deliberate commit of its own, with the changeset that versions it.
 - **A private package never gets a changeset before that commit.**
@@ -328,7 +332,7 @@ skipped locally and fails in CI.
 
 `scripts/check-nxgt-versions.ts` (and its `nxgt-versions` workflow, weekly)
 differs by reading `dependencies` as well as `devDependencies`: here the one
-`@nxgt/*` package from outside, `@nxgt/i18n-vue`, is a runtime dependency of
+package from outside, `@softistx/i18n-vue`, is a runtime dependency of
 `@softistx/mail-i18n`, which every consumer installs by range. Bumping it is a
 patch of `@softistx/mail-i18n`, with `bun.lock`.
 

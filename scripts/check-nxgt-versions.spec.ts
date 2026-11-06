@@ -76,16 +76,16 @@ describe('tracked, on runtime dependencies', () => {
 			{
 				dir: 'mail-i18n',
 				name: '@softistx/mail-i18n',
-				dependencies: { '@nxgt/i18n-vue': '^0.2.0' },
+				dependencies: { '@nxgt/example': '^0.2.0' },
 				devDependencies: { '@softistx/mail-config': 'workspace:*' },
 			},
 		];
 		expect(
 			tracked(withRuntime, {
-				'@nxgt/i18n-vue': ['@nxgt/i18n-vue@0.2.0', '', {}, 'sha512-d'],
+				'@nxgt/example': ['@nxgt/example@0.2.0', '', {}, 'sha512-d'],
 			}),
 		).toEqual([
-			{ name: '@nxgt/i18n-vue', dirs: ['mail-i18n'], locked: ['0.2.0'] },
+			{ name: '@nxgt/example', dirs: ['mail-i18n'], locked: ['0.2.0'] },
 		]);
 	});
 });
@@ -235,7 +235,8 @@ describe('read', () => {
 	test("reads this repository's manifests and bun.lock, trailing commas included", async () => {
 		const { manifests: found, lockPackages } = await read(ROOT);
 		const packages = tracked(found, lockPackages);
-		expect(packages.map((one) => one.name)).toContain('@nxgt/i18n-vue');
+		// No @nxgt/* dependency is left: the check is idle until one returns.
+		expect(packages).toEqual([]);
 		for (const one of packages) expect(one.locked.length).toBeGreaterThan(0);
 	});
 });

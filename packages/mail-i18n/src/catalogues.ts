@@ -9,17 +9,17 @@ import type {
 	Catalogues,
 	Message,
 	Messages,
-} from '@nxgt/i18n-vue/core';
-import { layerCatalogues } from '@nxgt/i18n-vue/core';
+} from '@softistx/i18n-vue/core';
+import { layerCatalogues } from '@softistx/i18n-vue/core';
 
 // The catalogue and message shapes, and `layerCatalogues`, are `@nxgt/i18n`'s
-// conventions verbatim: `@nxgt/i18n-vue/core` publishes them, so this
+// conventions verbatim: `@softistx/i18n-vue/core` publishes them, so this
 // package uses those instead of its own copies. `checkCatalogues` stays
-// below, unchanged: `@nxgt/i18n-vue`'s own version has grown a check this
+// below, unchanged: `@softistx/i18n-vue`'s own version has grown a check this
 // package does not want yet (two conventions of the same key collide) and a
 // reworded message, which would change what `docs/troubleshooting.md`
 // documents as silently accepted in the fallback locale: an old-camelCase
-// override would fail the build instead (still so in `@nxgt/i18n-vue` 0.4).
+// override would fail the build instead (still so in 0.4, published as `@nxgt/i18n-vue`, and in 0.5).
 export type { ArgumentKind, Catalogue, Catalogues, Message, Messages };
 export { layerCatalogues };
 

@@ -1,21 +1,21 @@
-import type { LanguageProvider, MessageArgs } from '@nxgt/i18n-vue/core';
-import { createFormatter } from '@nxgt/i18n-vue/core';
+import type { LanguageProvider, MessageArgs } from '@softistx/i18n-vue/core';
+import { createFormatter } from '@softistx/i18n-vue/core';
 import type { Catalogue, Catalogues } from './catalogues';
 
 // `createFormatter` and the two types below are `@nxgt/i18n`'s conventions
-// verbatim — `@nxgt/i18n-vue/core` publishes the same function, so this
+// verbatim — `@softistx/i18n-vue/core` publishes the same function, so this
 // package uses it instead of its own copy.
 //
 // `createTranslator` stays this package's own function, and `Translate`
-// stays a plain, non-generic type, for two reasons `@nxgt/i18n-vue/core`'s
+// stays a plain, non-generic type, for two reasons `@softistx/i18n-vue/core`'s
 // own versions do not hold:
 //
 // - Its `Translate<K = MessageKey>` defaults its key type from
-//   `@nxgt/i18n-vue`'s own augmentable `I18nMessages` — a *different*,
+//   `@softistx/i18n-vue`'s own augmentable `I18nMessages` — a *different*,
 //   global interface than this package's `TemplateMessages` (see `vue.ts`).
 //   Re-exporting that generic type unparametrised would have this package's
 //   `t()` silently pick up whatever keys an unrelated app registered with
-//   `@nxgt/i18n-vue` in the same TypeScript program.
+//   `@softistx/i18n-vue` in the same TypeScript program.
 // - Its `lookup` matches a key across both conventions at the call site
 //   (`t('linkExpires')` would now find a catalogue's `link-expires`) — the
 //   same leniency this package deliberately does not want in

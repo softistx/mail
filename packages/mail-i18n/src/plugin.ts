@@ -5,7 +5,7 @@ import {
 	loadMessages,
 	type ReadCatalogues,
 	readCatalogues,
-} from '@nxgt/i18n-vue/node';
+} from '@softistx/i18n-vue/node';
 import { defineMailPlugin, type MailPlugin } from '@softistx/mail-config';
 import {
 	type Catalogues,
