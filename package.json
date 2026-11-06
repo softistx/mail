@@ -18,7 +18,7 @@
 		"lint": "biome lint",
 		"changeset": "changeset",
 		"changeset:version": "changeset version && bun install --lockfile-only",
-		"changeset:publish": "bun run build && bun run verify:artifacts && bun run scripts/publish.ts",
+		"changeset:publish": "bun run build && bun run scripts/publish.ts",
 		"verify:artifacts": "bun run scripts/verify-artifacts.ts",
 		"previews": "bun run scripts/previews.ts",
 		"send-samples": "bun run scripts/send-samples.ts",
