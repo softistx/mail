@@ -6,6 +6,7 @@
 # committed: a classic PAT with `read:packages` locally
 # (`export GITHUB_TOKEN=$(gh auth token)`), the org secret PACKAGES_TOKEN to
 # install in CI and the job's own GITHUB_TOKEN to publish.
-# Any @nxgt/* package still comes from npmjs and needs# nothing.
+# Any @nxgt/* package still comes from npmjs and needs
+# nothing.
 [install.scopes]
 "@softistx" = { url = "https://npm.pkg.github.com/", token = "$GITHUB_TOKEN" }
