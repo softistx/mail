@@ -1,5 +1,11 @@
 # @nxgt/mail-i18n
 
+## 1.1.1
+
+### Patch Changes
+
+- [#124](https://github.com/softistx/nxgt-mail/pull/124) [`c338567`](https://github.com/softistx/nxgt-mail/commit/c3385679a1efc0fbb6679da42d6bdc0eac801b9a) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Depend on `@softistx/i18n-vue` ^0.5.0 (the renamed `@nxgt/i18n-vue`, same code) instead of `@nxgt/i18n-vue` ^0.4.0. Consumers install it from the `@softistx` scope on GitHub Packages. Installing it needs a token with `read:packages` on the softistx organisation (see the package's Install section).
+
 ## 1.1.0
 
 ### Minor Changes
