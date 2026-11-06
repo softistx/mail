@@ -1,6 +1,6 @@
 name: nxgt versions
 
-# @softistx/mail-i18n depends on @nxgt/i18n-vue by range, and the specs run only
+# @softistx/mail-i18n depended on an @nxgt/* package by range (none is left, so this check is idle until one returns), and the specs run only
 # the version bun.lock holds: a new @nxgt/* release reaches every consumer the
 # day it is published and is tested by nobody here until the lock is bumped. This asks npm every week instead of relying on someone remembering.
 #

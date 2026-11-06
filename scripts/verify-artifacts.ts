@@ -522,6 +522,13 @@ async function main(): Promise<void> {
 			)}\n`,
 		);
 
+		// The registry of the @softistx scope (GitHub Packages), which a runtime
+		// dependency such as @softistx/i18n-vue comes from; token from the environment.
+		await Bun.write(
+			join(workdir, 'bunfig.toml'),
+			await Bun.file(join(ROOT, 'bunfig.toml')).text(),
+		);
+
 		console.log('Installing them as a consumer would…');
 		const install = await $`bun install`.cwd(workdir).quiet().nothrow();
 		if (install.exitCode !== 0) {

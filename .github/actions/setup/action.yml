@@ -13,6 +13,12 @@ inputs:
 runs:
   using: 'composite'
   steps:
+    # The template scripts call `node:util.styleText` (Node 20.12+). The
+    # self-hosted runners' system Node is older (18), so pin it here.
+    - name: Setup Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: '24'
     # GitHub-hosted runners carry no Bun, and the version must match the one
     # the lockfile was written with.
     - name: Setup Bun

@@ -48,7 +48,7 @@ before is in the [CHANGELOG](../CHANGELOG.md).
   path a key prefix (`en/mails.json` is `mails.*`); `messages` names a module
   whose default export is the resources object, instead of `dir` — `i18n()`
   then answers a `Promise<MailPlugin>`, `await`ed in `maizzle.config.ts`. Read
-  with `@nxgt/i18n-vue`'s own shared loader.
+  with `@softistx/i18n-vue`'s own shared loader.
 - **`dir` beside `locale`, v0.5.0** — every template gets `dir`, `'ltr'` or
   `'rtl'`, derived from its locale with the runtime's own `Intl.Locale`
   (Bun's `getTextInfo()`, Node's `textInfo`) and a fallback list of

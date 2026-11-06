@@ -1,4 +1,4 @@
-import type { ArgsOf, KeyOf } from '@nxgt/i18n-vue/core';
+import type { ArgsOf, KeyOf } from '@softistx/i18n-vue/core';
 
 /**
  * Every key a template may pass to `t`, with its arguments. Empty here; the
@@ -20,8 +20,8 @@ export type TemplateKey = KeyOf<TemplateMessages>;
  * be any message takes any arguments: TypeScript reads an unknown key as
  * every key, and the key is then what it reports.
  *
- * `@nxgt/i18n-vue/core`'s `ArgsOf`, generic over the same shape of
- * declaration `@nxgt/i18n-vue`'s own `I18nMessages` uses, parametrised over
+ * `@softistx/i18n-vue/core`'s `ArgsOf`, generic over the same shape of
+ * declaration `@softistx/i18n-vue`'s own `I18nMessages` uses, parametrised over
  * `TemplateMessages` instead.
  */
 export type TemplateArgs<K> = ArgsOf<TemplateMessages, K>;
