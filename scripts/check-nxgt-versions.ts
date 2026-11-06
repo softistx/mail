@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
-* Lists every `@nxgt/*` dependency or devDependency from outside this
+ * Lists every `@nxgt/*` dependency or devDependency from outside this
  * repository whose locked version is behind npm's `latest`.
  *
  * `@softistx/mail-i18n` depended on an `@nxgt/*` package by range, and the
