@@ -69,8 +69,9 @@ function sentByDefault(): string | null {
 			? sentByFallback
 			: null;
 	}
-	const has = globals.has as (key: string) => boolean;
-	return has('common.footer.sent-by')
+	// An older `@softistx/mail-i18n` has no `has`: the key counts as absent.
+	const has = globals.has;
+	return typeof has === 'function' && has('common.footer.sent-by')
 		? (globals.t as (key: string, args: object) => string)(
 				'common.footer.sent-by',
 				sentByArgs,

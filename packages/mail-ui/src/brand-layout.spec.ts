@@ -214,3 +214,32 @@ describe('an en project whose own catalogues lack common.footer.sent-by', () => 
 		);
 	}, 60_000);
 });
+
+describe('a project whose i18n globals have t but no has', () => {
+	const root = `${cases}/brand-no-has`;
+	afterAll(
+		() => process.env.KEEP || rmSync(root, { recursive: true, force: true }),
+	);
+
+	test('builds with no "Sent by" line, as an older mail-i18n would', async () => {
+		rmSync(root, { recursive: true, force: true });
+		const files: Record<string, string> = {
+			'maizzle.config.ts': [
+				"import { defineMailConfig } from '@softistx/mail-config';",
+				"import { ui } from '../../../src/index';",
+				"export default defineMailConfig({ plugins: [ui({ brand: { name: 'Acme' } })], vue: { globalProperties: { locale: 'en', t: (key: string) => key } } });",
+			].join('\n'),
+			'emails/welcome.vue':
+				'<template><NxLayout><NxTypography>Hi</NxTypography></NxLayout></template>',
+		};
+		for (const [path, content] of Object.entries(files)) {
+			mkdirSync(dirname(`${root}/${path}`), { recursive: true });
+			writeFileSync(`${root}/${path}`, content);
+		}
+		await build(root);
+		const html = await Bun.file(`${root}/dist/welcome.html`).text();
+		expect(html).toContain('common.footer.why');
+		expect(html).not.toContain('Sent by');
+		expect(html).not.toContain('common.footer.sent-by');
+	}, 60_000);
+});
