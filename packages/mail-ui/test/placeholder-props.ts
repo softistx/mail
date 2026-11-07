@@ -225,6 +225,15 @@ export const TABLE: Readonly<
 		lang: pass(),
 		preheader: pass(),
 		width: prop('', BUILT('NxLayout: width')),
+		kind: skip(token),
+	},
+	NxKindBadge: {
+		kind: skip(token, 'kind="success"'),
+		glyph: prop('kind="success"', {
+			kind: 'fails',
+			message:
+				'NxKindBadge: glyph must be known when the e-mail is built — a placeholder is filled only when it is sent',
+		}),
 	},
 	NxLinkButton: {
 		to: pass('to="https://acme.example"'),
@@ -235,6 +244,7 @@ export const TABLE: Readonly<
 	},
 	NxLink: {
 		href: pass('href="https://acme.example"'),
+		underline: skip(flag),
 	},
 	NxListTile: {
 		title: pass('title="Title"'),

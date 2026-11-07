@@ -5,7 +5,7 @@
   moment the directive goes unused. The uses that must keep compiling are
   here too, unmarked.
 
-  Two plausible mistakes, two refused.
+  Three plausible mistakes, three refused.
 -->
 <template>
   <!-- Must keep compiling. -->
@@ -18,4 +18,8 @@
   <!-- 2. The logo read as if it were always given: it is optional. -->
   <!-- @vue-expect-error -->
   {{ brand.logo.src }}
+
+  <!-- 3. A kind the badge does not have: security, success or action. -->
+  <!-- @vue-expect-error -->
+  <NxKindBadge kind="danger" />
 </template>

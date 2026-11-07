@@ -31,11 +31,33 @@
 	--color-error-foreground: oklch(0.984 0.003 247.858);
 	--color-success: oklch(0.6 0.118 184.704);
 	--color-success-foreground: oklch(0.984 0.003 247.858);
-	--color-info: oklch(0.707 0.165 254.624);
+	--color-info: oklch(0.48 0.165 254.624);
 	--color-info-foreground: oklch(0.984 0.003 247.858);
 	--color-warning: oklch(0.646 0.222 41.116);
 	--color-warning-foreground: oklch(0.984 0.003 247.858);
 	--color-border: oklch(0.929 0.013 255.508);
+
+	/*
+	 * Primary as text, as material's `text-primary-text`: primary mixed 90%
+	 * with black. Tonal, outlined and link buttons write their label in it.
+	 * `color-primary-hover` is the filled button's hover ground (primary
+	 * mixed 90% with black too, as material's `hover:bg-primary-hover`).
+	 */
+	--color-primary-text: color-mix(in oklab, var(--color-primary) 90%, black);
+	--color-primary-hover: color-mix(in oklab, var(--color-primary) 90%, black);
+
+	/*
+	 * The kind badge's ground and glyph (`NxKindBadge`): `warning` fails AA
+	 * at 15%, so each kind has colours of its own, 6.37:1 or better in light
+	 * and 10.39:1 or better in dark. `action` is neutral: muted and
+	 * foreground, which follow their own dark twins.
+	 */
+	--color-kind-security: #fef3c7;
+	--color-kind-security-foreground: #92400e;
+	--color-kind-success: #dcfce7;
+	--color-kind-success-foreground: #166534;
+	--color-kind-action: var(--color-muted);
+	--color-kind-action-foreground: var(--color-foreground);
 
 	/* The page around the card: material-vue's background-paper. */
 	--color-paper: color-mix(
@@ -310,12 +332,12 @@
 	 * `color-muted-dark` that still reads as a step above it, the way
 	 * `#1e293b` does against a `#0f172b` card (1.22:1 — a visible step, not a
 	 * contrast pair) with `color-muted-foreground-dark: #e2e8f0` at 11.87:1
-	 * over it. `info` is the third: `NxLink`'s default `text-info` measures
-	 * 2.63:1 on the light card (`#54a2ff` on white) but 6.78:1 on the default
-	 * dark one — no single value clears WCAG AA's 4.5:1 on both, so a project
-	 * that needs one to fully pass sets `color-info-dark` (and, for text on
-	 * an info-coloured ground, `color-info-foreground-dark`) instead of
-	 * reusing `color-info`: see docs/guide/dark-mode.md.
+	 * over it. `info` is the third: `NxLink`'s `text-info` is `#005bb7` in
+	 * light (6.60:1 on the card, 6.13:1 on the page) and `color-info-dark`
+	 * `#51a2ff` in dark (6.76:1 on the dark card), both over WCAG AA's 4.5:1.
+	 * A project that sets `color-info` sets `color-info-dark` with it, and
+	 * `color-info-foreground-dark` for text on an info-coloured ground:
+	 * see docs/guide/dark-mode.md.
 	 */
 	--color-background-dark: oklch(0.14 0.036 258.53);
 	--color-foreground-dark: oklch(0.984 0.003 247.858);
@@ -327,7 +349,7 @@
 	--color-primary-foreground-dark: var(--color-primary-foreground);
 	--color-muted-dark: var(--color-muted);
 	--color-muted-foreground-dark: var(--color-muted-foreground);
-	--color-info-dark: var(--color-info);
+	--color-info-dark: oklch(0.707 0.165 254.62);
 	--color-info-foreground-dark: var(--color-info-foreground);
 	/* material-vue's dark border is white at 10% alpha: mixed solid, as light's tints are. */
 	--color-border-dark: color-mix(
@@ -376,6 +398,18 @@
 	 * above for the outlined border, over a near-white `color-primary-dark`:
 	 * docs/guide/dark-mode.md.
 	 */
+	--color-primary-text-dark: var(--color-primary-dark);
+	--color-info-10-dark: color-mix(
+		in srgb,
+		var(--color-info-dark) 10%,
+		var(--color-background-dark)
+	);
+	--color-kind-security-dark: #451a03;
+	--color-kind-security-foreground-dark: #fcd34d;
+	--color-kind-success-dark: #052e16;
+	--color-kind-success-foreground-dark: #86efac;
+	--color-kind-action-dark: var(--color-muted-dark);
+	--color-kind-action-foreground-dark: var(--color-muted-foreground-dark);
 	--color-primary-15-dark: var(--color-primary-15);
 	--color-primary-20-dark: var(--color-primary-20);
 	--color-primary-40-dark: var(--color-primary-40);
@@ -491,6 +525,38 @@ html {
 		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
 		border-color: var(--color-primary-50-dark) !important;
 	}
+	.nx-dark-text-primary-text {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		color: var(--color-primary-text-dark) !important;
+	}
+	.nx-dark-hover-bg-info-10:hover {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the light hover rule */
+		background-color: var(--color-info-10-dark) !important;
+	}
+	.nx-dark-bg-kind-security {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		background-color: var(--color-kind-security-dark) !important;
+	}
+	.nx-dark-text-kind-security {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		color: var(--color-kind-security-foreground-dark) !important;
+	}
+	.nx-dark-bg-kind-success {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		background-color: var(--color-kind-success-dark) !important;
+	}
+	.nx-dark-text-kind-success {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		color: var(--color-kind-success-foreground-dark) !important;
+	}
+	.nx-dark-bg-kind-action {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		background-color: var(--color-kind-action-dark) !important;
+	}
+	.nx-dark-text-kind-action {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		color: var(--color-kind-action-foreground-dark) !important;
+	}
 	/* The logo/figure dark-image toggle: docs/guide/dark-mode.md. */
 	.nx-light-only {
 		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
@@ -601,6 +667,41 @@ html {
 [data-ogsb] .nx-dark-border-primary-50 {
 	/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
 	border-color: var(--color-primary-50-dark) !important;
+}
+[data-ogsc] .nx-dark-text-primary-text,
+[data-ogsb] .nx-dark-text-primary-text {
+	/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+	color: var(--color-primary-text-dark) !important;
+}
+[data-ogsc] .nx-dark-bg-kind-security,
+[data-ogsb] .nx-dark-bg-kind-security {
+	/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+	background-color: var(--color-kind-security-dark) !important;
+}
+[data-ogsc] .nx-dark-text-kind-security,
+[data-ogsb] .nx-dark-text-kind-security {
+	/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+	color: var(--color-kind-security-foreground-dark) !important;
+}
+[data-ogsc] .nx-dark-bg-kind-success,
+[data-ogsb] .nx-dark-bg-kind-success {
+	/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+	background-color: var(--color-kind-success-dark) !important;
+}
+[data-ogsc] .nx-dark-text-kind-success,
+[data-ogsb] .nx-dark-text-kind-success {
+	/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+	color: var(--color-kind-success-foreground-dark) !important;
+}
+[data-ogsc] .nx-dark-bg-kind-action,
+[data-ogsb] .nx-dark-bg-kind-action {
+	/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+	background-color: var(--color-kind-action-dark) !important;
+}
+[data-ogsc] .nx-dark-text-kind-action,
+[data-ogsb] .nx-dark-text-kind-action {
+	/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+	color: var(--color-kind-action-foreground-dark) !important;
 }
 [data-ogsc] .nx-light-only,
 [data-ogsb] .nx-light-only {

@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { twMerge } from '@maizzle/framework';
-import { computed, useAttrs } from 'vue';
-import { type Color, type ColourVariant, hasPlaceholder } from './ui';
+import { computed, inject, useAttrs } from 'vue';
+import {
+	BUTTON_GROUP,
+	type Color,
+	type ColourVariant,
+	hasPlaceholder,
+} from './ui';
 
 /**
  * material-vue's IconButton, as a link: a round `NxButton` holding one icon,
@@ -33,8 +38,14 @@ const attrs = useAttrs();
 const label = computed(
 	() => (attrs['aria-label'] as string | undefined) ?? props.tooltip,
 );
+const inGroup = inject(BUTTON_GROUP, false);
+// Round, unless a group makes it `rounded` like the buttons beside it.
 const classes = computed(() =>
-	twMerge('p-2.5 leading-4', attrs.class as string),
+	twMerge(
+		inGroup ? '' : 'rounded-full',
+		'p-2.5 leading-4',
+		attrs.class as string,
+	),
 );
 const isImage = computed(
 	() => props.icon !== undefined && /^https?:\/\//.test(props.icon),

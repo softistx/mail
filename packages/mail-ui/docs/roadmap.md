@@ -5,7 +5,12 @@ no dates here, and the version something shipped in is the only number.
 
 ## Now
 
-Nothing between releases.
+- **Modern look** ([#127](https://github.com/softistx/nxgt-mail/issues/127)) —
+  buttons, links and the OTP code drawn as `@softistx/material` draws them
+  (its sizes, weights, pill radius, hover and link underline), a card with
+  material's radius, border and shadow, and a round `NxKindBadge` (`security`,
+  `success`, `action`) at the top of the card through `NxLayout`'s `kind`.
+  First slice, [#128](https://github.com/softistx/nxgt-mail/issues/128).
 
 ## Next
 

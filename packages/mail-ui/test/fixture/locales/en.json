@@ -8,6 +8,9 @@
 		"body": "You can sign in with the code below.",
 		"action": "Open my account"
 	},
+	"modern": {
+		"subject": "Your sign-in"
+	},
 	"gallery": {
 		"subject": "Your invoice"
 	},

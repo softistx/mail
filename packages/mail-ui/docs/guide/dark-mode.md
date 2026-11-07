@@ -67,12 +67,11 @@ foreground, card, card-foreground, accent, accent-foreground and border** —
 both modes there**. `@softistx/mail-ui` mirrors exactly that split: that first
 group has a `-dark` token (`color-background-dark`, …), the second has none.
 
-**`primary`, `muted` and `info` keep their value too, unless you set one for
-dark mode.** `color-primary-dark`/`color-primary-foreground-dark`,
-`color-muted-dark`/`color-muted-foreground-dark` and
-`color-info-dark`/`color-info-foreground-dark` default to their light
+**`primary` and `muted` keep their value too, unless you set one for dark
+mode.** `color-primary-dark`/`color-primary-foreground-dark` and
+`color-muted-dark`/`color-muted-foreground-dark` default to their light
 value — a project that never sets them reaches dark mode with `color-primary`,
-`color-muted` and `color-info` unchanged, for free, exactly as before these
+`color-muted` unchanged, for free, exactly as before these
 pairs of tokens existed. Set them when the default does not work: a brand
 whose primary is near-black, `#27272a`, is a crisp button on a white card, but
 melts into `color-card-dark` (`oklch(0.208 0.042 265.755)`, close to it in
@@ -82,18 +81,24 @@ own `color-card-dark` may similarly want `color-muted-dark` to still read as a
 step above it — `color-muted-dark: '#1e293b'` against a `#0f172b` card, with
 `color-muted-foreground-dark: '#e2e8f0'` at 11.87:1 over it.
 
-`info` is the third: it has no single value that clears WCAG AA's 4.5:1 in
-both modes at once. `NxLink`'s default `text-info` (`#54a2ff`, material-vue's
-link colour) measures 2.63:1 against the light card (white) — already short of
-AA — but 6.78:1 against the default dark card (`#0f172b`), so the *unset*
-default happens to read fine once dark mode is reached, even though it never
-passed in light mode. A project that raises `color-info` to fix the light
-side would in turn fail the dark one (a darker blue reads worse, not better,
-against a dark card), so there is no single value for both: set
-`color-info-dark` (and, for text painted on an info-coloured ground,
-`color-info-foreground-dark`) to give dark mode its own value instead —
+`info` is the third, and the only one with a dark default of its own.
+`NxLink`'s `text-info` is `#005bb4` in light mode (6.66:1 on the white card,
+6.17:1 on the page) and `color-info-dark`, `#54a2ff`, in dark mode (6.78:1
+against the default dark card, `#0f172b`): both clear WCAG AA's 4.5:1. The
+unset default used to be `#54a2ff` in both modes, 2.63:1 on the light card. A
+project that sets its own `color-info` sets `color-info-dark` with it (and, for
+text painted on an info-coloured ground, `color-info-foreground-dark`) —
 `color-info-dark: '#93c5fd'` measures 9.89:1 against the default
 `color-card-dark` and 11.04:1 against the default `color-background-dark`.
+
+The new look adds its own pairs, all checked by the build spec:
+
+| Pair | Light | Dark |
+| --- | --- | --- |
+| `NxKindBadge` `security` | `#92400e` on `#fef3c7`, 6.37:1 | `#fcd34d` on `#451a03`, 10.39:1 |
+| `NxKindBadge` `success` | `#166534` on `#dcfce7`, 6.49:1 | `#86efac` on `#052e16`, 10.62:1 |
+| `NxKindBadge` `action` | the `muted` pair | the `muted-dark` pair: 4.35:1 by default, over the 3:1 a 22px glyph needs |
+| a tonal, outlined or link `NxButton` | `color-primary-text` on the card | `color-primary-dark`, the project's to set |
 
 Every place primary paints carries the matching `nx-dark-*` class, at
 whatever strength it is used: `NxButton`, `NxLinkButton`, `NxIconButton` and
