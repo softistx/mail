@@ -983,7 +983,7 @@ measured 1.36:1.
 **Fix:** upgrade `@softistx/mail-ui` to the version that flips the text with the
 ground (11.87:1 for the documented pair, `#e2e8f0` over `#1e293b`). Since this
 version the theme's own defaults are the pair `#1e293b` and `#cbd5e1`, so a
-project that sets neither gets light digits on a dark box.
+project that sets neither gets light digits on a dark box. A project that set only `color-muted` used to get it in dark mode too: it now gets `#1e293b` and must also set `color-muted-dark` to keep the old look.
 
 **Set `color-muted-dark` and `color-muted-foreground-dark` together.** Setting
 only `color-muted-dark`, and leaving `color-muted-foreground-dark` at its
