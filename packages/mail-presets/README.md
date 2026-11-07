@@ -111,25 +111,30 @@ verify-email, reset-password, …`. See [Wiring the presets](docs/guide/presets.
 Each one takes its values at send time as placeholders, listed in the
 manifest:
 
-| E-mail | Placeholders | Subject (`en`) |
-| --- | --- | --- |
-| `verify-email` | `expiresIn`, `link`, `name` | Confirm your e-mail address |
-| `reset-password` | `expiresIn`, `link`, `name` | Reset your password |
-| `password-changed` | `link`, `name` | Your password was changed |
-| `email-changed` | `link`, `name`, `newEmail` | Your e-mail address was changed |
-| `confirm-new-email` | `expiresIn`, `link`, `name` | Confirm your new e-mail address |
-| `account-deleted` | `expiresIn`, `link`, `name` | Your account was deleted |
-| `sign-in-code` | `code`, `expiresIn` | Your sign-in code: `{{ code }}` |
-| `magic-link` | `expiresIn`, `link` | Your sign-in link |
-| `new-sign-in` | `device`, `link`, `location`, `name`, `time` | New sign-in to your account |
-| `sign-up-attempted` | `device`, `link`, `name`, `time` | Someone tried to sign up with your e-mail address |
-| `two-factor-enabled` | `link`, `name` | Two-factor authentication was turned on |
-| `two-factor-disabled` | `link`, `name` | Two-factor authentication was turned off |
-| `recovery-code-used` | `link`, `name`, `recoveryCodesLeft`, `when` | A recovery code was used on your account |
-| `confirm-action` | `code`, `expiresIn`, `link`, `name` | Your confirmation code |
-| `welcome` | `link`, `name` | Welcome, `{{ name }}` |
-| `invitation` | `expiresIn`, `inviter`, `link`, `organization` | `{{ inviter }}` invited you to join `{{ organization }}` |
-| `invitation-accepted` | `invitee`, `link`, `organization` | `{{ invitee }}` accepted your invitation to `{{ organization }}` |
+| E-mail | Kind | Placeholders | Subject (`en`) |
+| --- | --- | --- | --- |
+| `verify-email` | action | `expiresIn`, `link`, `name` | Confirm your e-mail address |
+| `reset-password` | action | `expiresIn`, `link`, `name` | Reset your password |
+| `password-changed` | security | `link`, `name` | Your password was changed |
+| `email-changed` | security | `link`, `name`, `newEmail` | Your e-mail address was changed |
+| `confirm-new-email` | action | `expiresIn`, `link`, `name` | Confirm your new e-mail address |
+| `account-deleted` | security | `expiresIn`, `link`, `name` | Your account was deleted |
+| `sign-in-code` | action | `code`, `expiresIn` | Your sign-in code: `{{ code }}` |
+| `magic-link` | action | `expiresIn`, `link` | Your sign-in link |
+| `new-sign-in` | security | `device`, `link`, `location`, `name`, `time` | New sign-in to your account |
+| `sign-up-attempted` | security | `device`, `link`, `name`, `time` | Someone tried to sign up with your e-mail address |
+| `two-factor-enabled` | success | `link`, `name` | Two-factor authentication was turned on |
+| `two-factor-disabled` | security | `link`, `name` | Two-factor authentication was turned off |
+| `recovery-code-used` | security | `link`, `name`, `recoveryCodesLeft`, `when` | A recovery code was used on your account |
+| `confirm-action` | action | `code`, `expiresIn`, `link`, `name` | Your confirmation code |
+| `welcome` | success | `link`, `name` | Welcome, `{{ name }}` |
+| `invitation` | action | `expiresIn`, `inviter`, `link`, `organization` | `{{ inviter }}` invited you to join `{{ organization }}` |
+| `invitation-accepted` | success | `invitee`, `link`, `organization` | `{{ invitee }}` accepted your invitation to `{{ organization }}` |
+
+The kind is the badge at the top of the card (`NxLayout kind`): amber for a
+security notice, green for a success, neutral for an action. Each e-mail also
+says why it came in its footer, with its own `<name>.reason` message
+(`new-sign-in.reason`, …), which you override like any other message.
 
 `link` is a URL in each of them: the sender fills it with an `http:` or `https:` URL.
 `expiresIn` is how long the link or the code stays valid, already written in

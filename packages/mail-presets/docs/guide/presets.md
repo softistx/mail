@@ -170,6 +170,9 @@ the same `dist/` and the same manifest:
 
 The presets' messages are under their own keys (`verify-email.*`,
 `presets.*`), so yours do not collide with them unless you mean them to.
+Each preset's group has a `reason` message, the sentence in the footer that
+says why the e-mail came; every preset also sets the `kind` of its badge
+(security, success or action, as the README's table lists).
 
 ## Replacing a template
 
