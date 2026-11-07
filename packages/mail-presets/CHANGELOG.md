@@ -1,5 +1,13 @@
 # @nxgt/mail-presets
 
+## 1.5.1
+
+### Patch Changes
+
+- [#140](https://github.com/softistx/nxgt-mail/pull/140) [`18fc9c8`](https://github.com/softistx/nxgt-mail/commit/18fc9c8331ef1f66d48246587ba028407bc80cbf) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Keep the label of a detail row whole at 360px. `NxSummaryData` set no `white-space` or `word-break` on its label cell, so `word-break: break-word` from `<body>` let a long value squeeze "Appareil" into "Apparei" / "l"; the label cell is now `nowrap` with `word-break: normal` (honoured by classic Outlook), and the value wraps instead. The `new-sign-in` and `sign-up-attempted` samples are rebuilt.
+- Updated dependencies [[`31a83a8`](https://github.com/softistx/nxgt-mail/commit/31a83a8e91752de166d8d7ffca7c5bd4cecc63fa), [`18fc9c8`](https://github.com/softistx/nxgt-mail/commit/18fc9c8331ef1f66d48246587ba028407bc80cbf)]:
+  - @softistx/mail-ui@1.2.1
+
 ## 1.5.0
 
 ### Minor Changes

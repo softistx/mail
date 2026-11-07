@@ -1,6 +1,6 @@
 {
 	"name": "@softistx/mail-presets",
-	"version": "1.5.0",
+	"version": "1.5.1",
 	"description": "Ready transactional e-mails for a Maizzle project built with @softistx/mail-ui and @softistx/mail-i18n — verify-email, reset-password, sign-in-code, magic-link, new-sign-in, welcome, invitation… in en and fr — with their built HTML as samples.",
 	"license": "MIT",
 	"type": "module",

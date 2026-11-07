@@ -1,6 +1,6 @@
 {
 	"name": "@softistx/mail-ui",
-	"version": "1.2.0",
+	"version": "1.2.1",
 	"description": "E-mail components for a Maizzle project in the style of @nxgt/material-vue: NxLayout, NxButton, NxCard, NxBadge, NxAlert… with its variants, colours and tokens, rendered with tables and inlined styles.",
 	"license": "MIT",
 	"type": "module",

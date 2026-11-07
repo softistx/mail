@@ -1,5 +1,13 @@
 # @nxgt/mail-ui
 
+## 1.2.1
+
+### Patch Changes
+
+- [#141](https://github.com/softistx/nxgt-mail/pull/141) [`31a83a8`](https://github.com/softistx/nxgt-mail/commit/31a83a8e91752de166d8d7ffca7c5bd4cecc63fa) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Keep the `<NxOptional>` markers on one line. The build's minify and prettify steps wrapped a long line at the space inside a marker (`<!--nx:end\nlogoUrl-->`), outside the documented grammar. `ui()` now writes each `nx:if`, `nx:unless` and `nx:end` marker back as `<!--nx:KIND NAME-->` after the transformers, whatever the project's formatting options.
+
+- [#140](https://github.com/softistx/nxgt-mail/pull/140) [`18fc9c8`](https://github.com/softistx/nxgt-mail/commit/18fc9c8331ef1f66d48246587ba028407bc80cbf) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Keep the label of a detail row whole at 360px. `NxSummaryData` set no `white-space` or `word-break` on its label cell, so `word-break: break-word` from `<body>` let a long value squeeze "Appareil" into "Apparei" / "l"; the label cell is now `nowrap` with `word-break: normal` (honoured by classic Outlook), and the value wraps instead. The `new-sign-in` and `sign-up-attempted` samples are rebuilt.
+
 ## 1.2.0
 
 ### Minor Changes
