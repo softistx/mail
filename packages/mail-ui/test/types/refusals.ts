@@ -18,7 +18,16 @@ import type {
 	Brand as ComponentsBrand,
 	UiContext as ComponentsContext,
 } from '../../components/ui';
-import { type Brand, type UiContext, ui, uiCatalogues } from '../../src/index';
+import {
+	BRAND_COLOR_AT_SEND,
+	type Brand,
+	type UiContext,
+	ui,
+	uiCatalogues,
+} from '../../src/index';
+
+// Must keep compiling: a colour chosen at send time.
+ui({ brand: { name: 'Acme', color: BRAND_COLOR_AT_SEND } });
 
 // Must keep compiling.
 const plugin: MailPlugin = ui({
@@ -78,6 +87,9 @@ ui({ brand: { name: 'Acme', logo: { src, darkSrc: 1 } } });
 
 // @ts-expect-error — a logo's height is a number of pixels.
 ui({ brand: { name: 'Acme', logo: { src, height: '32' } } });
+
+// @ts-expect-error — a brand colour is a string: #rrggbb or BRAND_COLOR_AT_SEND.
+ui({ brand: { name: 'Acme', color: 6366 } });
 
 // @ts-expect-error — a supportUrl is a string, an absolute URL or a placeholder.
 ui({ brand: { name: 'Acme', supportUrl: 1 } });

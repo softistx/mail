@@ -134,6 +134,11 @@ How the messages are shaped:
 - [`render: <email>: <key> must be an http:, https: or mailto: URL`](#render-email-key-must-be-an-http-https-or-mailto-url)
 - [A link breaks when its value holds `&`, `+`, `#` or `/`: `?token={{ token }}` is not percent-encoded](#a-link-breaks-when-its-value-holds----or--token-token--is-not-percent-encoded)
 
+**Recolouring**
+- [`recolor: the HTML holds no brand colour marker — build it with brand.color: BRAND_COLOR_AT_SEND`](#recolor-the-html-holds-no-brand-colour-marker--build-it-with-brandcolor-brand_color_at_send)
+- [`recolor: the HTML was built with brand colour format N, this version reads up to M`](#recolor-the-html-was-built-with-brand-colour-format-n-this-version-reads-up-to-m)
+- [`recolor: color must be a colour as #rrggbb`](#recolor-color-must-be-a-colour-as-rrggbb)
+
 **Observability**
 - [`Cannot find package '@opentelemetry/api'`, or `Cannot find module '@opentelemetry/api'`](#cannot-find-package-opentelemetryapi-or-cannot-find-module-opentelemetryapi)
 - [A `mail.send` or `mail.render` span never appears, with `@opentelemetry/api` installed](#a-mailsend-or-mailrender-span-never-appears-with-opentelemetryapi-installed)
@@ -494,6 +499,29 @@ The conformance suite catches both mistakes: see
 [`conformance: an outage must throw MailFailure from @softistx/mail`](#conformance-an-outage-must-throw-mailfailure-from-nxgtmail).
 
 ---
+
+## Recolouring
+
+### `recolor: the HTML holds no brand colour marker — build it with brand.color: BRAND_COLOR_AT_SEND`
+
+**When:** `recolor(html, color)`.
+**Why:** the file was not built for send time (a literal `brand.color`, or none),
+or it was recoloured already — `recolor` removes its marker.
+**Fix:** build with `ui({ brand: { name: 'Acme', color: BRAND_COLOR_AT_SEND } })`
+and recolour the file once, before filling its `{{ }}` values.
+
+### `recolor: the HTML was built with brand colour format N, this version reads up to M`
+
+**When:** `recolor(html, color)` on a file built by a newer `@softistx/mail-ui`.
+**Why:** a newer build may add slots; an older reader would leave them unfilled.
+**Fix:** update `@softistx/mail` to the version the build's `@softistx/mail-ui`
+asks for.
+
+### `recolor: color must be a colour as #rrggbb`
+
+**When:** `recolor(html, color)` or `brandColors(color)`, with `#fff`, a name,
+or `rgb(…)`.
+**Fix:** pass six hex digits, either case: `recolor(html, '#0f766e')`.
 
 ## Sending
 

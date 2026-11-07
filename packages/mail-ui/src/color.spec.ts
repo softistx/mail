@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { checkBrand } from './brand';
+import { BRAND_COLOR_TOKENS, colorSlots } from '@softistx/mail/brand-color';
+import { BRAND_COLOR_AT_SEND, checkBrand } from './brand';
 import { brandColorTokens, contrast, textOn } from './color';
-import { themeWithBrand } from './plugin';
+import { themeWithBrand, ui } from './plugin';
 
 describe('brandColorTokens', () => {
 	test.each(['#6366f1', '#0f766e', '#facc15', '#18181b', '#ffffff'])(
@@ -79,5 +80,83 @@ describe('themeWithBrand', () => {
 
 	test('sets nothing without a brand colour', () => {
 		expect(themeWithBrand({ name: 'A' }, undefined)).toEqual({});
+	});
+});
+
+describe('brand.color at send time', () => {
+	const atSend = { name: 'A', color: BRAND_COLOR_AT_SEND };
+
+	test('is a constant, and the only word besides #rrggbb', () => {
+		expect(BRAND_COLOR_AT_SEND).toBe('at-send');
+		expect(() => checkBrand(atSend)).not.toThrow();
+		expect(() => checkBrand({ name: 'A', color: 'later' })).toThrow(
+			'ui: brand.color must be a colour as #rrggbb, or BRAND_COLOR_AT_SEND',
+		);
+	});
+
+	test('sets the 26 slots, and a theme token still wins its own', () => {
+		const tokens = themeWithBrand(atSend, {
+			'color-card-dark': '#334155',
+			'color-link': '#112233',
+		});
+		for (const token of BRAND_COLOR_TOKENS) {
+			expect(tokens[token]).toBe(
+				token === 'color-link' ? '#112233' : colorSlots()[token],
+			);
+		}
+		expect(tokens['color-card-dark']).toBe('#334155');
+	});
+
+	test('refuses theme.color-primary: the colour sets it', () => {
+		expect(() =>
+			ui({ brand: atSend, theme: { 'color-primary': '#0f766e' } }),
+		).toThrow(
+			'ui: theme.color-primary cannot be set with brand.color at send time — the colour sets it',
+		);
+	});
+
+	test.each([
+		'color-background',
+		'color-card',
+		'color-background-dark',
+		'color-card-dark',
+	])('refuses a %s that is not #rrggbb', (token) => {
+		expect(() =>
+			ui({ brand: atSend, theme: { [token]: 'oklch(0.2 0.04 265)' } }),
+		).toThrow(
+			`ui: theme.${token} must be #rrggbb with brand.color at send time`,
+		);
+	});
+
+	test('reserves the #f10d family against a theme value', () => {
+		expect(() =>
+			ui({ brand: atSend, theme: { 'color-warning': '#F10D55' } }),
+		).toThrow('uses a #f10d.. colour');
+		expect(() =>
+			ui({ brand: { name: 'A' }, theme: { 'color-warning': '#f10d55' } }),
+		).not.toThrow();
+	});
+});
+
+describe('a literal brand.color through the slots', () => {
+	test('sets the slots, not the colour, when nothing overrides a slot', () => {
+		const tokens = themeWithBrand(
+			{ name: 'A', color: '#6366f1' },
+			{ 'color-card-dark': '#334155', 'color-warning': '#ff8800' },
+		);
+		expect(tokens['color-primary']).toBe(colorSlots()['color-primary']);
+		expect(tokens['color-warning']).toBe('#ff8800');
+	});
+
+	test('keeps the six tokens of 1.4.0 when the theme overrides a slot or sets an oklch ground', () => {
+		for (const theme of [
+			{ 'color-primary-5': '#eeeeff' },
+			{ 'color-card': 'oklch(0.99 0 0)' },
+		]) {
+			const tokens = themeWithBrand({ name: 'A', color: '#6366f1' }, theme);
+			expect(Object.keys(tokens)).toContain('color-link-dark');
+			expect(tokens['color-primary']).toMatch(/^#[0-9a-f]{6}$/);
+			expect(tokens['color-primary']).not.toBe(colorSlots()['color-primary']);
+		}
 	});
 });

@@ -151,6 +151,38 @@ has. So, in every version:
 - A new format is a **minor** of both `@softistx/mail` and `@softistx/mail-i18n`:
   nothing existing breaks.
 
+## The colour slots are a contract across versions
+
+A mail built with `brand.color: BRAND_COLOR_AT_SEND` (mail-ui) is coloured
+later by `recolor` (`@softistx/mail/brand-color`), often by another version
+than the one that built it. So:
+
+- **26 slots**, in `BRAND_COLOR_TOKENS`, each a reserved colour `#f10d10` to
+  `#f10d29` (`colorSlots()`): 7 characters, so no CSS step shortens, renames
+  or mixes it, and a fill keeps the line length. The marker
+  `<!--nx:brand-colors 1 <background> <card> <backgroundDark> <cardDark>-->`
+  sits once before `</head>` and records the grounds the colours are reached on.
+- **A slot is a leaf.** No token of `theme.css` may be derived (`color-mix`,
+  `var()`) from a slot token; the leak spec in mail-ui builds with a second
+  family of sentinels (`#e20c`) and fails if a page differs. A comment in
+  `theme.css` says so.
+- **A literal `brand.color` goes through the same slots**, filled by the
+  build, so `recolor(atSend, A)` equals the literal build with `A` byte for
+  byte. Change the maths in `brand-color/derive.ts` and both change together.
+- **The format changes when the slots do** (a new, dropped or reordered
+  slot, or a new marker field): a new format is a minor of `@softistx/mail`
+  and `@softistx/mail-ui`; `recolor` reads **every** older format — never drop
+  one — and refuses a newer one, naming both numbers. `COLOR_MARKER_FORMAT`
+  is the newest it reads. `#f10d` is reserved: `ui()` refuses a theme value in
+  it.
+- **The one exception to "factoring across packages is forbidden"**
+  (owner, 2026-11-07): `@softistx/mail-ui` depends on `@softistx/mail` for
+  `./brand-color`, because the build and the send must run the same colour
+  maths, and a copy in each would drift. `./brand-color` has no dependency and
+  no Node built-in (`nxgt.noNodeBuiltins`), so mail-ui's build-time package
+  adds nothing heavy. The only dependency from a package on another is this
+  one.
+
 ## Versioning, since 1.0
 
 Every package is `1.x`, and follows the policies of
@@ -216,7 +248,7 @@ they are built.
 
 | Package | Runs | Holds |
 | --- | --- | --- |
-| `@softistx/mail` | at run time | The `Mailer` port, the errors, locale selection, a memory mailer, `./conformance` for transports, and `./renderer`, which fills built files. **No dependency**; only `./renderer` (`node:fs`) and `./unsubscribe-token` (`node:crypto`) import a Node built-in; `.`, `./conformance` and `./telemetry` are held by `nxgt.noNodeBuiltins` |
+| `@softistx/mail` | at run time | The `Mailer` port, the errors, locale selection, a memory mailer, `./conformance` for transports, `./renderer`, which fills built files, and `./brand-color`, which colours a mail built for a colour chosen at send time (`recolor`) and holds the colour maths mail-ui's build shares. **No dependency**; only `./renderer` (`node:fs`) and `./unsubscribe-token` (`node:crypto`) import a Node built-in; `.`, `./conformance`, `./telemetry` and `./brand-color` are held by `nxgt.noNodeBuiltins` |
 | `@softistx/mail-config` | in the Maizzle project | `defineMailConfig`: the base config, and the plugins merged with their hooks chained |
 | `@softistx/mail-i18n` | in the Maizzle project | The i18n plugin: ICU catalogues, `t()` in templates, one output per locale, the manifest; `createTranslator` |
 | `@softistx/mail-ui` | in the Maizzle project | The `Nx*` components in the style of `@nxgt/material-vue`, its theme, the shared messages |
@@ -249,7 +281,7 @@ through untouched, and never branches or computes on it
 
 ### Rules carried over from nxgt-janus, without discussion
 
-- **Factoring across packages is forbidden**; a transport depends on
+- **Factoring across packages is forbidden** (one exception: the colour slots, above); a transport depends on
   `@softistx/mail` as a **required peer** and **defines no error class** — it
   throws the peer's, so `instanceof` holds. The one-class-per-entry-point scan
   in `scripts/verify-artifacts.ts` guards it, from the first commit.

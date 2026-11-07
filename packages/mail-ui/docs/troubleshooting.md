@@ -37,7 +37,9 @@ The samples below use the locales `en` and `fr`, the template
 - [`ui: brand.logo.width must be a width in pixels`](#ui-brandlogowidth-must-be-a-width-in-pixels)
 - [`ui: brand.logo.height must be a height in pixels from 1 to 32`](#ui-brandlogoheight-must-be-a-height-in-pixels-from-1-to-32)
 - [`ui: brand.logo.darkSrc cannot go with a {{ placeholder }} brand.logo.src — an optional logo has one image`](#ui-brandlogodarksrc-cannot-go-with-a--placeholder--brandlogosrc--an-optional-logo-has-one-image)
-- [`ui: brand.color must be a colour as #rrggbb`](#ui-brandcolor-must-be-a-colour-as-rrggbb)
+- [`ui: brand.color must be a colour as #rrggbb, or BRAND_COLOR_AT_SEND`](#ui-brandcolor-must-be-a-colour-as-rrggbb-or-brand_color_at_send)
+- [`ui: theme.color-primary cannot be set with brand.color at send time — the colour sets it`](#ui-themecolor-primary-cannot-be-set-with-brandcolor-at-send-time--the-colour-sets-it)
+- [`ui: theme.color-card-dark must be #rrggbb with brand.color at send time`](#ui-themecolor-card-dark-must-be-rrggbb-with-brandcolor-at-send-time)
 - [`ui: brand.supportUrl must be an absolute http(s) URL, a mailto: address or one {{ placeholder }}`](#ui-brandsupporturl-must-be-an-absolute-https-url-a-mailto-address-or-one--placeholder-)
 - [`ui: brand.logo.alt must be a string`](#ui-brandlogoalt-must-be-a-string)
 - [`ui: brand.logo.darkSrc must be an absolute http(s) URL — a mail client loads nothing relative`](#ui-brandlogodarksrc-must-be-an-absolute-https-url--a-mail-client-loads-nothing-relative)
@@ -216,17 +218,40 @@ not a string.
 ui({ brand: { name: 'Acme', supportUrl: 'mailto:help@acme.example' } });
 ```
 
-### `ui: brand.color must be a colour as #rrggbb`
+### `ui: brand.color must be a colour as #rrggbb, or BRAND_COLOR_AT_SEND`
 
 **When:** loading `maizzle.config.ts`, when `brand.color` is a short hex
 (`#fff`), a name (`violet`), another colour syntax (`rgb(…)`, `oklch(…)`) or
 not a string.
 **Why:** the button's text and the links' shades are computed from the colour's
-contrast, which needs its six hex digits.
+contrast, which needs its six hex digits; the only other value is
+`BRAND_COLOR_AT_SEND`.
 **Fix:**
 
 ```ts
 ui({ brand: { name: 'Acme', color: '#6366f1' } });
+```
+
+### `ui: theme.color-primary cannot be set with brand.color at send time — the colour sets it`
+
+**When:** loading `maizzle.config.ts`, with `color: BRAND_COLOR_AT_SEND` and a
+`theme` that sets `color-primary`.
+**Why:** `recolor` fills the primary at send time; a fixed one would not move.
+**Fix:** drop the token, or give `brand.color` a literal `#rrggbb`.
+
+### `ui: theme.color-card-dark must be #rrggbb with brand.color at send time`
+
+**When:** `color: BRAND_COLOR_AT_SEND` with `color-background`, `color-card`,
+`color-background-dark` or `color-card-dark` set to `oklch(…)` or `var(…)`.
+**Why:** the links and the dark button are reached at AA on those grounds,
+which `recolor` reads from the marker as `#rrggbb`.
+**Fix:**
+
+```ts
+ui({
+	brand: { name: 'Acme', color: BRAND_COLOR_AT_SEND },
+	theme: { 'color-card-dark': '#0f172b' },
+});
 ```
 
 ### `ui: brand.logo.alt must be a string`

@@ -81,7 +81,7 @@ for how plugins merge.
 | `brand.name` | `string` | — (required) | The header's text when there is no logo; the footer's, always |
 | `brand.url` | `string` | none | Where the header and the footer's name link to. Without it, neither is a link |
 | `brand.supportUrl` | `string` | none | The footer's help link, "Need help? Contact us": an absolute `http(s)` URL, a `mailto:` address, or one whole `{{ placeholder }}` — see [Optional sections](#optional-sections) |
-| `brand.color` | `#rrggbb` | none (neutral button, blue links) | The brand colour: the button's ground, its text white or near-black at AA, and the inline links, nudged to AA on the card in light and dark. A `theme` token overrides it |
+| `brand.color` | `#rrggbb` or `BRAND_COLOR_AT_SEND` | none (neutral button, blue links) | The brand colour: the button's ground, its text white or near-black at AA, the page's tints, and the inline links, nudged to AA on the card and the paper in light and dark. A `theme` token overrides it. `BRAND_COLOR_AT_SEND` builds for a colour chosen at send time — see [A colour chosen at send time](#a-colour-chosen-at-send-time) |
 | `brand.logo.src` | `string` | — (required in `logo`) | The header's image, instead of the name: an absolute URL, or one whole `{{ placeholder }}` known at send time — see [Optional sections](#optional-sections) |
 | `brand.logo.width` | `number` | the image's own | The image's `width` attribute, in pixels |
 | `brand.logo.height` | `number` | `32` | The image's height, a whole number from 1 to 32: the header is 32px tall at most |
@@ -102,6 +102,45 @@ too, nudged to AA on the card, the page and the dark card, through
 `color-link` and `color-link-dark`. Without it the neutral button and the blue
 links stay. A `theme` token overrides what the colour sets. `#rrggbb` only:
 `#fff` is refused, an uppercase `#6366F1` is accepted.
+
+### A colour chosen at send time
+
+A package that ships prebuilt e-mails cannot know its consumer's colour. Build
+once with `BRAND_COLOR_AT_SEND`, and let the run time choose:
+
+```ts
+import { BRAND_COLOR_AT_SEND, ui } from '@softistx/mail-ui';
+
+ui({ brand: { name: 'Acme', color: BRAND_COLOR_AT_SEND } });
+```
+
+```ts
+import { recolor } from '@softistx/mail/brand-color'; // no dependency, no Node built-in
+
+const html = recolor(builtHtml, '#0f766e'); // before the {{ }} values are filled
+```
+
+- **26 colour slots.** Every colour the brand colour sets (the button's
+  ground and text, the tints, the paper, the link and its hover tint, and
+  their dark twins: see [the theme](theme.md#the-colour-slots)) is built as a
+  reserved `#f10d10` to `#f10d29`, which no CSS step shortens, mixes or
+  renames, and a marker `<!--nx:brand-colors 1 …-->` before `</head>` records
+  the grounds they are reached on.
+- **`recolor` is the build, later.** `recolor(atSendBuild, '#0f766e')` equals,
+  byte for byte, the build made with `color: '#0f766e'`: a literal colour goes
+  through the same slots, and the build fills them itself. The marker is
+  removed, so the result is not recoloured twice.
+- **What it refuses.** `theme.color-primary` (the colour sets it), and a
+  `color-background`, `color-card`, `color-background-dark` or
+  `color-card-dark` that is not `#rrggbb`: the link and the dark button are
+  reached at AA on those, so `recolor` must know them. They are recorded in
+  the marker. Any other token of `theme` still wins its own; a `theme` value
+  in the `#f10d..` family is refused.
+- **The neutral build is unchanged.** Without `brand.color`, the output is
+  byte for byte what it was.
+- **A literal colour with a slot token overridden** (`theme: { 'color-link': … }`)
+  or a ground that is not `#rrggbb` keeps the tokens of mail-ui 1.4: the
+  theme wins token by token, nothing is slotted.
 
 ### `brand.url` and `brand.logo.src` are absolute
 
@@ -463,6 +502,10 @@ result.
 | `ui: brand.supportUrl must be an absolute http(s) URL, a mailto: address or one {{ placeholder }}` | `'/help'`, `'help@acme.example'`, `'tel:123'` |
 | `ui: brand.logo.alt must be a string` | `alt: 1` |
 | `ui: brand.logo.darkSrc must be an absolute http(s) URL — a mail client loads nothing relative` | `darkSrc: 'logo-dark.png'` |
+| `ui: brand.color must be a colour as #rrggbb, or BRAND_COLOR_AT_SEND` | `color: '#fff'`, `'violet'`, `'later'`, a number |
+| `ui: theme.color-primary cannot be set with brand.color at send time — the colour sets it` | `color: BRAND_COLOR_AT_SEND` beside `theme: { 'color-primary': … }` |
+| `ui: theme.color-card-dark must be #rrggbb with brand.color at send time — the colours are reached on it` | The same for `color-background`, `color-card` and `color-background-dark`, set to an `oklch()` value or a `var()` |
+| `ui: theme.<token> uses a #f10d.. colour, which a brand colour reserves for its slots` | A `theme` value in the reserved family, with any `brand.color` |
 | `ui: theme must be an object of tokens, as { 'color-primary': '#0f766e' }` | `theme: ['#0f766e']` |
 | `ui: theme.color-primay is not a token of the theme — name one of theme.css without its --, as color-primary` | A misspelled token, or one written with its `--` |
 | `ui: theme.color-primary must be a CSS value, as #0f766e or 8px` | An empty value, a number, or one holding `;`, `{`, `}`, `<`, `>`, a quote, a backslash, a CSS comment (`/*`, `*/`) or a line break |

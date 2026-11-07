@@ -229,7 +229,7 @@ ui({
 | `brand.name` | `string` | — (required) | Shown in the header without a logo, and in the footer always |
 | `brand.url` | `string` | none | An absolute `http(s)` URL the header and the footer link to |
 | `brand.supportUrl` | `string` | none | The footer's "Need help? Contact us" link: an absolute `http(s)` URL, a `mailto:` address, or one `{{ placeholder }}` |
-| `brand.color` | `#rrggbb` | none (neutral button, blue links) | The brand colour: the button's ground, its text white or near-black at AA, and the inline links, nudged to AA on the card in light and dark. A `theme` token overrides it |
+| `brand.color` | `#rrggbb` or `BRAND_COLOR_AT_SEND` | none (neutral button, blue links) | The brand colour: the button's ground, its text white or near-black at AA, the page's tints, and the inline links, nudged to AA on the card and the paper in light and dark. A `theme` token overrides it. `BRAND_COLOR_AT_SEND` leaves the colour to `recolor` of `@softistx/mail/brand-color` at send time |
 | `brand.logo` | `{ src, width?, height?, alt?, darkSrc? }` | none | The header's image: `src` an absolute `http(s)` URL or one `{{ placeholder }}`, `width` in pixels (the image's own, or 120 when no `height` is given either), `height` from 1 to 32 (32; with neither `width` nor `height`, the logo is 120px wide), `alt` (the brand's name), `darkSrc` shown instead of `src` under dark mode |
 | `theme` | `Record<string, string>` | `{}` | Tokens of `theme.css` to override, named without their `--` |
 
@@ -238,6 +238,10 @@ ui({
 ```ts
 ui({ brand: { name: 'Acme', color: '#6366f1' } });
 ```
+
+For a colour chosen at send time, build with `color: BRAND_COLOR_AT_SEND` and fill it with
+`recolor(html, '#0f766e')` from `@softistx/mail/brand-color`
+([guide](docs/guide/plugin.md#a-colour-chosen-at-send-time)).
 
 The button's ground is the colour, its text white or near-black, whichever
 reads at 4.5:1 or more; a colour that fits neither (`#6366f1` is 4.47:1 with
@@ -512,7 +516,7 @@ the theme or a hex one): write a rating known only at send time as text.
 
 ## Type safety, counted
 
-**11 plausible mistakes, 11 refused** at compile time, each measured by a
+**12 plausible mistakes, 12 refused** at compile time, each measured by a
 `@ts-expect-error` in
 [`test/types/refusals.ts`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-ui/test/types/refusals.ts)
 that fails the typecheck the moment it stops holding:
@@ -528,6 +532,7 @@ that fails the typecheck the moment it stops holding:
 9. A logo `darkSrc` that is not a string.
 10. A logo `height` that is not a number of pixels (`'32'`).
 11. A `brand.supportUrl` that is not a string (`1`).
+12. A `brand.color` that is not a string (`6366`).
 
 The same file holds the calls that must keep compiling: a refusal that refuses
 the correct call is a bug.

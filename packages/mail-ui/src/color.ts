@@ -1,17 +1,10 @@
-/** WCAG relative luminance of a `#rrggbb` colour. */
-function luminance(hex: string): number {
-	const channel = (at: number) => {
-		const v = Number.parseInt(hex.slice(at, at + 2), 16) / 255;
-		return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-	};
-	return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
-}
+import {
+	type BrandGrounds,
+	contrast,
+	isBrandColor,
+} from '@softistx/mail/brand-color';
 
-/** The WCAG contrast ratio between two `#rrggbb` colours. */
-export function contrast(a: string, b: string): number {
-	const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-	return ((hi as number) + 0.05) / ((lo as number) + 0.05);
-}
+export { contrast };
 
 /** `from` mixed with `to` by `amount` (0 to 1), as `#rrggbb`. */
 function mix(from: string, to: string, amount: number): string {
@@ -89,4 +82,36 @@ export function brandColorTokens(
 		'color-link-10': mix(WHITE, link, 0.1),
 		'color-link-10-dark': mix(darkCard, linkDark, 0.1),
 	};
+}
+
+/** The theme tokens that are the page's and the card's grounds, in light and in dark. */
+const GROUND_TOKENS = [
+	'color-background',
+	'color-card',
+	'color-background-dark',
+	'color-card-dark',
+] as const;
+
+/**
+ * The grounds a brand colour is reached on, read from the project's `theme`:
+ * a `#rrggbb` token is taken as it is, an absent one is the theme's own
+ * (`DEFAULT_GROUNDS`). A token set to anything else (an `oklch()` value, a
+ * `var()`) has no known colour: the first one found is `unknown`.
+ */
+export function groundsOf(
+	theme: Readonly<Record<string, string>> | undefined,
+): {
+	readonly grounds: Partial<BrandGrounds>;
+	readonly unknown: (typeof GROUND_TOKENS)[number] | undefined;
+} {
+	const grounds: Record<string, string> = {};
+	let unknown: (typeof GROUND_TOKENS)[number] | undefined;
+	const keys = ['background', 'card', 'backgroundDark', 'cardDark'] as const;
+	GROUND_TOKENS.forEach((token, i) => {
+		const value = theme?.[token]?.trim();
+		if (value === undefined) return;
+		if (isBrandColor(value)) grounds[keys[i] as string] = value.toLowerCase();
+		else unknown ??= token;
+	});
+	return { grounds, unknown };
 }

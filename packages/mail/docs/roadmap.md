@@ -6,6 +6,9 @@ the only number.
 
 ## Now
 
+- **Recolour a prebuilt e-mail** — `@softistx/mail/brand-color` fills the
+  colour slots of a mail built with `brand.color: BRAND_COLOR_AT_SEND`, so a
+  package ships one build for any brand colour.
 - **Render from in-memory templates** — `createMailRenderer({ files })` takes
   the build's files as a map of path to content instead of `dir`, so a bundled
   package inlines its templates and writes no temporary folder.

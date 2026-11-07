@@ -5,7 +5,10 @@ no dates here, and the version something shipped in is the only number.
 
 ## Now
 
-Nothing yet.
+- **A colour chosen at send time** — `brand.color: BRAND_COLOR_AT_SEND`
+  builds a mail once, and `recolor` of `@softistx/mail/brand-color` colours it
+  per sender. The brand colour also lifts the dark button to 3:1 on the dark
+  card and reaches the link at AA on the paper.
 
 ## Next
 

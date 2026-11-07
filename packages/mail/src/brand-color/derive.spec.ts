@@ -1,0 +1,136 @@
+import { describe, expect, test } from 'bun:test';
+import {
+	BRAND_COLOR_TOKENS,
+	type BrandGrounds,
+	brandColors,
+	contrast,
+	DEFAULT_GROUNDS,
+	isBrandColor,
+} from './index';
+
+describe('isBrandColor', () => {
+	test.each(['#6366f1', '#6366F1', '#000000'])('accepts %s', (v) => {
+		expect(isBrandColor(v)).toBe(true);
+	});
+	test.each(['#fff', 'violet', 6366, '#6366f1ff', '6366f1', null, undefined])(
+		'refuses %p',
+		(v) => {
+			expect(isBrandColor(v)).toBe(false);
+		},
+	);
+});
+
+const CUSTOM: readonly Partial<BrandGrounds>[] = [
+	{},
+	{ background: '#f8fafc', card: '#f1f5f9', cardDark: '#334155' },
+	{ backgroundDark: '#000000', cardDark: '#111111', card: '#fafafa' },
+];
+
+const STEPS = Array.from({ length: 17 }, (_, i) => Math.min(255, i * 16));
+
+describe('brandColors: AA over a 17x17x17 grid of colours', () => {
+	for (const grounds of CUSTOM) {
+		test(`grounds ${JSON.stringify(grounds)}`, () => {
+			const g = { ...DEFAULT_GROUNDS, ...grounds };
+			const bad: string[] = [];
+			for (const r of STEPS) {
+				for (const gr of STEPS) {
+					for (const b of STEPS) {
+						const color = `#${[r, gr, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+						const t = brandColors(color, grounds);
+						const check = (name: string, ratio: number, min: number) => {
+							if (ratio < min) bad.push(`${color} ${name} ${ratio.toFixed(2)}`);
+						};
+						check(
+							'foreground on primary',
+							contrast(t['color-primary-foreground'], t['color-primary']),
+							4.5,
+						);
+						check('link on card', contrast(t['color-link'], g.card), 4.5);
+						check(
+							'link on paper',
+							contrast(t['color-link'], t['color-paper']),
+							4.5,
+						);
+						check(
+							'dark link on card-dark',
+							contrast(t['color-link-dark'], g.cardDark),
+							4.5,
+						);
+						check(
+							'dark link on paper-dark',
+							contrast(t['color-link-dark'], t['color-paper-dark']),
+							4.5,
+						);
+						check(
+							'primary-dark on card-dark',
+							contrast(t['color-primary-dark'], g.cardDark),
+							3,
+						);
+						check(
+							'foreground-dark on primary-dark',
+							contrast(
+								t['color-primary-foreground-dark'],
+								t['color-primary-dark'],
+							),
+							4.5,
+						);
+					}
+				}
+			}
+			expect(bad).toEqual([]);
+		});
+	}
+});
+
+describe('brandColors', () => {
+	test('gives every token as lowercase #rrggbb, in the order of BRAND_COLOR_TOKENS', () => {
+		const t = brandColors('#6366F1');
+		expect(Object.keys(t)).toEqual([...BRAND_COLOR_TOKENS]);
+		for (const v of Object.values(t)) expect(v).toMatch(/^#[0-9a-f]{6}$/);
+		expect(BRAND_COLOR_TOKENS).toHaveLength(26);
+	});
+
+	test('ignores the case of its colour, and is deterministic', () => {
+		expect(brandColors('#6366F1')).toEqual(brandColors('#6366f1'));
+		expect(brandColors('#6366f1')).toEqual(brandColors('#6366f1'));
+	});
+
+	test('keeps a brand colour that reads, darkens one that does not', () => {
+		expect(brandColors('#0f766e')['color-primary']).toBe('#0f766e');
+		expect(brandColors('#6366f1')['color-primary']).not.toBe('#6366f1');
+	});
+
+	test('mixes the tints in sRGB over the grounds', () => {
+		const t = brandColors('#0f766e');
+		expect(t['color-primary-15']).toBe('#dbeae9');
+		expect(t['color-primary-5']).toBe(t['color-paper']);
+	});
+
+	test('lifts the dark ground of a dark brand colour to 3:1 on the dark card', () => {
+		const t = brandColors('#18181b');
+		expect(t['color-primary']).toBe('#18181b');
+		expect(contrast(t['color-primary-dark'], '#0f172b')).toBeGreaterThanOrEqual(
+			3,
+		);
+		expect(t['color-primary-dark']).not.toBe('#18181b');
+	});
+
+	test('refuses a colour that is not #rrggbb', () => {
+		expect(() => brandColors('violet')).toThrow(
+			'brandColors: color must be a colour as #rrggbb',
+		);
+	});
+
+	test('refuses a ground that is not #rrggbb', () => {
+		expect(() => brandColors('#6366f1', { cardDark: 'navy' })).toThrow(
+			'brandColors: grounds.cardDark must be a colour as #rrggbb',
+		);
+	});
+
+	test('refuses grounds on which AA cannot be reached', () => {
+		expect(() =>
+			brandColors('#6366f1', { card: '#555555', background: '#555555' }),
+		).toThrow('brandColors: the grounds leave no colour that reads at AA');
+	});
+});

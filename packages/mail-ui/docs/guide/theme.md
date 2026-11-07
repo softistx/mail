@@ -153,6 +153,30 @@ ui({ brand: { name: 'Acme' }, theme: { 'color-primay': '#0f766e' } });
 
 The full list of errors is in [The plugin](plugin.md#errors).
 
+## The colour slots
+
+`brand.color` sets 26 tokens, always the same ones, in a fixed order:
+
+| Light | Dark |
+| --- | --- |
+| `color-primary`, `-foreground`, `-text`, `-hover`, `color-paper` | `color-primary-dark`, `-foreground-dark`, `-text-dark`, `color-paper-dark` |
+| `color-primary-5`, `-10`, `-15`, `-20`, `-25`, `-40`, `-50`, `-90` | `color-primary-15-dark`, `-20-dark`, `-40-dark`, `-50-dark`, `-90-dark` |
+| `color-link`, `color-link-10` | `color-link-dark`, `color-link-10-dark` |
+
+`BRAND_COLOR_TOKENS` of `@softistx/mail/brand-color` lists them, and
+`brandColors('#6366f1')` answers their values. With a literal colour the build
+fills them; with `BRAND_COLOR_AT_SEND`, `recolor` does
+([the plugin](plugin.md#a-colour-chosen-at-send-time)).
+
+Every slot is a leaf: no CSS in the theme mixes one, so a new token derived
+from a slot would break `recolor` (a spec builds with a second set of
+reserved colours to catch it).
+
+What an override does: in a literal build, a `theme` token that is a slot
+makes the build keep mail-ui 1.4's six tokens with no slots, the theme winning
+token by token; at send time, `color-primary` is refused and any other slot
+token stays as set, fixed.
+
 ## Light and dark
 
 The layout declares `<meta name="color-scheme" content="light dark">` and

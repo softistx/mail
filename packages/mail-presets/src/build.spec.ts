@@ -187,7 +187,7 @@ describe('the presets, built by a project', () => {
 		const button =
 			/<a style="([^"]*)" href="\{\{ link \}\}"/.exec(html)?.[1] ?? '';
 		expect(button).toContain('background-color: #6163eb');
-		expect(button).toContain('color: #fff;');
+		expect(button).toContain('color: #ffffff;');
 		const link =
 			/<a href="\{\{ link \}\}" class="nx-dark-text-link[^"]*" style="([^"]*)"/.exec(
 				html,
