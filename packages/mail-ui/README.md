@@ -157,6 +157,17 @@ the `Nx` — except `NxSpacer`, `NxCode` and `NxKindBadge`, the e-mail's own:
   `NxFileList` (attachments or downloads), `NxRating` (read only, or a row of
   review links).
 
+A badge above the title, and a link that keeps its underline:
+
+```vue
+<template>
+  <NxLayout kind="security">
+    <NxTypography variant="headline-small">New sign-in</NxTypography>
+    <NxLink href="https://acme.example/help" underline>Need help?</NxLink>
+  </NxLayout>
+</template>
+```
+
 ```vue
 <template>
   <NxExtendedLabel>

@@ -75,8 +75,9 @@ before is in the [CHANGELOG](../CHANGELOG.md).
   both on a ground that always flips — carry it; `NxAlert`'s `info` variant
   and `NxTimeline`'s `info` marker keep the light colour, since their own
   ground has no dark twin. Reported by a consumer measuring `NxLink`'s
-  default contrast: 2.63:1 on the light card, 6.78:1 on the dark one — no
-  single `color-info` clears WCAG AA's 4.5:1 on both. See
+  default contrast: at v1.0.0, 2.63:1 on the light card and 6.78:1 on the dark
+  one — no single `color-info` cleared WCAG AA's 4.5:1 on both (the default is
+  now `#005bb4` in light and `#54a2ff` in dark, both over it). See
   [Dark mode](guide/dark-mode.md#which-tokens-have-a-dark-value).
 - **The optional dark tokens reach every remaining component, v0.7.0** —
   `color-primary-dark`/`color-primary-foreground-dark` now also carries

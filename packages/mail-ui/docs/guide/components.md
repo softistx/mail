@@ -93,8 +93,8 @@ reads. They need no JavaScript and no web font.
 | --- | --- | --- | --- |
 | [`NxLayout`](#nxlayout) | the app shell | `lang`, `preheader`, `width` (`600`), `kind` | default, `footer` |
 | [`NxTypography`](#nxtypography) | `Typography` | `variant` (`'normal'`), `as` | default |
-| [`NxButton`](#nxbutton) | `Button` | `href` (required), `variant` (`'filled'`), `color` (`'primary'`), `size` (`'default'`), `align` | default |
-| [`NxLink`](#nxlink) | a text link | `href` (required) | default |
+| [`NxButton`](#nxbutton) | `Button` | `href` (required), `variant` (`'filled'`), `color` (`'primary'`), `size` (`'default'`: `xs` 24, `sm` 32, `default` 36 or `lg` 40px high), `align` | default |
+| [`NxLink`](#nxlink) | a text link | `href` (required), `underline` (`false`) | default |
 | [`NxSeparator`](#nxseparator) | `Separator` | — | — |
 | [`NxCard`](#nxcard-and-its-parts) | `Card` | — | default: its parts |
 | `NxCardHeader` | `CardHeader` | `title`, `description` | default, `action` |
@@ -106,6 +106,7 @@ reads. They need no JavaScript and no web font.
 | [`NxStatusIndicator`](#nxstatusindicator) | `StatusIndicator` | `tone` (`'neutral'`) | default |
 | [`NxSummaryData`](#nxsummarydata) | `SummaryData` | `data` (`[]`), `inline` (`false`), `showEmpty` (`false`) | — |
 | [`NxCode`](#nxcode) | — (e-mail's own) | — | default |
+| [`NxKindBadge`](#nxkindbadge) | — (e-mail's own) | `kind` (required), `glyph` | — |
 | [`NxTable`](#nxtable-and-its-parts) | `Table` | — | default: its parts |
 | `NxTableHeader`, `NxTableBody`, `NxTableFooter` | `TableHeader`, `TableBody`, `TableFooter` | — | default: `NxTableRow`s |
 | `NxTableRow`, `NxTableHead`, `NxTableCell`, `NxTableCaption` | `TableRow`, `TableHead`, `TableCell`, `TableCaption` | — | default |

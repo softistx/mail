@@ -53,6 +53,8 @@ The samples below use the locales `en` and `fr`, the template
 - [`NxLayout: width must be a number known when the e-mail is built — a placeholder is filled only when it is sent`](#nxlayout-width-must-be-a-number-known-when-the-e-mail-is-built--a-placeholder-is-filled-only-when-it-is-sent)
 - [`NxCountBadge: count must be a number known when the e-mail is built — a placeholder is filled only when it is sent`](#nxcountbadge-count-must-be-a-number-known-when-the-e-mail-is-built--a-placeholder-is-filled-only-when-it-is-sent)
 - [`NxIconButton: icon must be known when the e-mail is built — a placeholder is filled only when it is sent`](#nxiconbutton-icon-must-be-known-when-the-e-mail-is-built--a-placeholder-is-filled-only-when-it-is-sent)
+- [`NxKindBadge: glyph must be known when the e-mail is built — a placeholder is filled only when it is sent`](#nxkindbadge-glyph-must-be-known-when-the-e-mail-is-built--a-placeholder-is-filled-only-when-it-is-sent)
+- [`NxKindBadge: kind must be security, success or action, not danger`](#nxkindbadge-kind-must-be-security-success-or-action-not-danger)
 - [`NxHighlightText: query must be text known when the e-mail is built — a placeholder is filled only when it is sent`](#nxhighlighttext-query-must-be-text-known-when-the-e-mail-is-built--a-placeholder-is-filled-only-when-it-is-sent)
 - [`NxRating: modelValue must be a number known when the e-mail is built — a placeholder is filled only when it is sent`](#nxrating-modelvalue-must-be-a-number-known-when-the-e-mail-is-built--a-placeholder-is-filled-only-when-it-is-sent)
 - [`NxEventChip: color must be a colour of the theme, as success, or a hex colour, as #0f766e — the build mixes its tint`](#nxeventchip-color-must-be-a-colour-of-the-theme-as-success-or-a-hex-colour-as-0f766e--the-build-mixes-its-tint)
@@ -506,6 +508,41 @@ recipient, write it in an `<NxBadge>`, whose text a placeholder fills:
 <template>
   <NxCountBadge :count="3">Inbox</NxCountBadge>
   <NxTypography>Inbox <NxBadge variant="error">{{ placeholder('unread') }}</NxBadge></NxTypography>
+</template>
+```
+
+### `NxKindBadge: glyph must be known when the e-mail is built — a placeholder is filled only when it is sent`
+
+**When:** `maizzle build`, on a template whose `<NxKindBadge>` has a
+placeholder in its `glyph`: `<NxKindBadge kind="action" :glyph="placeholder('mark')" />`.
+**Why:** the glyph is written into the badge when the e-mail is built; a
+placeholder is only filled when it is sent, and a badge is decoration a
+recipient's value should not decide. The build stops rather than write
+`{{ mark }}` in a circle.
+**Fix:** give a glyph known at build time, or leave `glyph` out for the kind's
+own (`⚠︎`, `✓`, `→`):
+
+```vue
+<template>
+  <NxKindBadge kind="action" glyph="+" />
+</template>
+```
+
+### `NxKindBadge: kind must be security, success or action, not danger`
+
+**When:** `maizzle build`, on a template whose `<NxKindBadge>` or
+`<NxLayout kind>` names a kind the badge does not have (`danger`, or a typo).
+The message ends with the value it got.
+**Why:** each kind has its own ground, glyph and dark colours (the
+`color-kind-*` tokens); no other name has any. The editor refuses the same
+mistake at type-check time.
+**Fix:** use `security`, `success` or `action`:
+
+```vue
+<template>
+  <NxLayout kind="security">
+    <NxTypography>New sign-in</NxTypography>
+  </NxLayout>
 </template>
 ```
 
