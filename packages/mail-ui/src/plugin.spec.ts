@@ -245,7 +245,7 @@ describe('ui — the plugin', () => {
 		).toBe(true);
 	});
 
-	test('defaults info-dark to info, and its foreground to info-foreground', () => {
+	test('defaults info-dark to its own value (6.76:1 on the dark card), and its foreground to info-foreground', () => {
 		const provided = new Map<unknown, unknown>();
 		const plugins = ui({ brand }).vue?.plugins as {
 			install(app: unknown): void;
@@ -257,7 +257,7 @@ describe('ui — the plugin', () => {
 			});
 		}
 		const { css } = provided.get('nxgt:mail-ui') as { css: string };
-		expect(css).toContain('--color-info-dark: var(--color-info);');
+		expect(css).toContain('--color-info-dark: oklch(0.707 0.165 254.62);');
 		expect(css).toContain(
 			'--color-info-foreground-dark: var(--color-info-foreground);',
 		);

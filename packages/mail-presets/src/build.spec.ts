@@ -224,7 +224,8 @@ describe('the presets, built by a project', () => {
 				).then((response) => response.json());
 				expect({ name, slugs: issues.map((issue) => issue.slug) }).toEqual({
 					name,
-					slugs: ['html-align'],
+					// The layout's kind badge hides its glyph from a reader.
+					slugs: ['html-align', 'html-aria-hidden'],
 				});
 			}
 		} finally {
