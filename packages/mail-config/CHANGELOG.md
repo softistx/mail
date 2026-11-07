@@ -1,5 +1,11 @@
 # @nxgt/mail-config
 
+## 1.2.0
+
+### Minor Changes
+
+- [#132](https://github.com/softistx/nxgt-mail/pull/132) [`03a5c76`](https://github.com/softistx/nxgt-mail/commit/03a5c76c11c337cd7344600b3b0b0fd2bbca9037) Thanks [@SteveGT96](https://github.com/SteveGT96)! - `defineMailConfig` joins `css.purge.doNotRemoveHTMLCommentsWhoseOpeningTagContains` across the plugins and the project, as it joins `components.source`, so a plugin's kept comments (such as `@softistx/mail-ui`'s `nx:` markers) survive a project's own entries. A project's `css.purge: true` keeps them, and `css.purge: false` still turns the purge off.
+
 ## 1.1.0
 
 ### Minor Changes
