@@ -35,6 +35,12 @@ export function checkBrand(brand: unknown): asserts brand is Brand {
 			'ui: brand.supportUrl must be an absolute http(s) URL, a mailto: address or one {{ placeholder }}',
 		);
 	}
+	if (
+		brand.color !== undefined &&
+		(typeof brand.color !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(brand.color))
+	) {
+		throw new TypeError('ui: brand.color must be a colour as #rrggbb');
+	}
 	const { logo } = brand;
 	if (logo === undefined) return;
 	if (

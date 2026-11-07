@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { isMainThread } from 'node:worker_threads';
 import { defineMailPlugin, type MailPlugin } from '@softistx/mail-config';
 import { checkBrand, isObject } from './brand';
+import { brandColorTokens } from './color';
 import { restoreMarkers } from './markers';
 import { packagedComponents } from './packaged';
 import { themeCss } from './theme';
@@ -21,6 +22,13 @@ export interface Brand {
 	 * an optional section: docs/guide/plugin.md).
 	 */
 	readonly supportUrl?: string;
+	/**
+	 * The brand's colour, as `#rrggbb`: the button's ground (its text white or
+	 * near-black, whichever reads at AA) and the inline links', each nudged
+	 * to AA on the card in light and in dark. A `theme` token overrides it.
+	 * Absent, the theme's neutral button and blue links stay.
+	 */
+	readonly color?: string;
 	/** The header's image. Without one, the header shows the brand's name. */
 	readonly logo?: {
 		/**
@@ -98,6 +106,30 @@ export const COMPONENTS_DIR = fileURLToPath(
 const COMPONENTS = { path: COMPONENTS_DIR, prefix: 'Nx' } as const;
 
 /**
+ * The tokens `themeCss` gets: those the brand colour sets, then the
+ * project's own `theme`, which wins token by token.
+ */
+export function themeWithBrand(
+	brand: Brand,
+	theme: UiOptions['theme'],
+): Record<string, string> {
+	return {
+		...(brand.color === undefined
+			? {}
+			: brandColorTokens(brand.color, darkCardOf(theme))),
+		...theme,
+	};
+}
+
+/** A project's own `#rrggbb` `color-card-dark`, which the link's dark shade must reach AA on. */
+function darkCardOf(theme: UiOptions['theme']): string | undefined {
+	const card = theme?.['color-card-dark']?.trim();
+	return card !== undefined && /^#[0-9a-fA-F]{6}$/.test(card)
+		? card.toLowerCase()
+		: undefined;
+}
+
+/**
  * The components of `@softistx/mail-ui`, for `defineMailConfig`:
  *
  * ```ts
@@ -131,7 +163,7 @@ export function ui(options: UiOptions): MailPlugin {
 	});
 	const context: UiContext = Object.freeze({
 		brand,
-		css: themeCss(options.theme ?? {}),
+		css: themeCss(themeWithBrand(brand, options.theme)),
 	});
 	// A parallel build loads the config in each worker: only the main thread writes.
 	if (isMainThread) writeTypes();

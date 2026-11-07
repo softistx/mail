@@ -20,6 +20,11 @@ const props = withDefaults(
 	defineProps<{
 		variant?: Variant;
 		title?: string;
+		/**
+		 * A short bold opening for a one-line `description` ("Not you?"), set in
+		 * the same line rather than as a bold block of its own.
+		 */
+		lead?: string;
 		description?: string;
 	}>(),
 	{ variant: 'primary' },
@@ -76,6 +81,11 @@ const TITLE: Partial<Record<Variant, string>> = {
 	security: 'text-sm font-normal leading-5',
 };
 
+const descriptionClass = computed(
+	() =>
+		`m-0 text-sm ${props.variant === 'security' ? 'text-kind-security-foreground' : 'text-muted-foreground'} ${props.variant === 'foreground' ? 'nx-dark-text-muted-foreground' : (BODY_DARK[props.variant] ?? '')}`,
+);
+
 const globals: Record<string, unknown> =
 	getCurrentInstance()?.appContext.config.globalProperties ?? {};
 const dir = computed(() => dirOf(globals));
@@ -99,7 +109,8 @@ const classes = computed(() =>
             <td v-if="slots.icon" :class="`w-6 align-top ${dir === 'rtl' ? 'pl-2' : 'pr-2'} ${ICON[props.variant]}`"><slot name="icon" /></td>
             <td class="align-top">
               <p v-if="title || slots.title" :class="`m-0 mb-1 ${TITLE[variant] ?? 'text-base font-bold'} text-foreground ${BODY_DARK[variant] ?? ''}`"><slot name="title">{{ title }}</slot></p>
-              <p v-if="description || slots.description" :class="`m-0 text-sm ${variant === 'security' ? 'text-kind-security-foreground' : 'text-muted-foreground'} ${variant === 'foreground' ? 'nx-dark-text-muted-foreground' : (BODY_DARK[variant] ?? '')}`"><slot name="description">{{ description }}</slot></p>
+              <p v-if="lead" :class="descriptionClass"><strong class="font-bold">{{ lead }}</strong>{{ ' ' }}<slot name="description">{{ description }}</slot></p>
+              <p v-else-if="description || slots.description" :class="descriptionClass"><slot name="description">{{ description }}</slot></p>
               <slot />
             </td>
           </tr>

@@ -3,6 +3,7 @@ import { emailKey } from '@softistx/mail-i18n';
 import {
 	PRESETS,
 	presetCatalogues,
+	presetLeadIns,
 	presetReasons,
 	presets,
 	TEMPLATES_DIR,
@@ -129,6 +130,24 @@ describe('presets — what it answers', () => {
 			expect(Object.isFrozen(catalogue.welcome)).toBe(true);
 		}
 		expect(Object.keys(presetReasons)).toEqual(Object.keys(presetCatalogues));
+	});
+
+	test('the lead-in keys are opt-in: not in presetCatalogues, even under `only`', () => {
+		expect(Object.isFrozen(presetLeadIns)).toBe(true);
+		for (const catalogue of Object.values(presetLeadIns)) {
+			expect(Object.keys(catalogue.presets as object).sort()).toEqual([
+				'not-you-action',
+				'not-you-lead',
+			]);
+		}
+		for (const catalogue of Object.values(
+			presets({ only: ['welcome'] }).catalogues,
+		)) {
+			expect(catalogue.presets).not.toHaveProperty('not-you-lead');
+		}
+		for (const catalogue of Object.values(presetCatalogues)) {
+			expect(catalogue.presets).not.toHaveProperty('not-you-action');
+		}
 	});
 
 	test('a title takes at most six words, in every locale', () => {

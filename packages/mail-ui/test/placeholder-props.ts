@@ -85,6 +85,7 @@ export const TABLE: Readonly<
 	NxAlert: {
 		variant: skip(token),
 		title: pass(),
+		lead: pass(),
 		description: pass(),
 	},
 	NxAttributes: {

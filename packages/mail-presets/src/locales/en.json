@@ -81,8 +81,8 @@
 		"banner": "An account already exists for this address.",
 		"device": "Device",
 		"time": "Time",
-		"body": "If this was you, sign in or reset your password below.",
-		"action": "Sign in or reset password",
+		"body": "If this was you, reset your password below.",
+		"action": "Reset my password",
 		"ignore": "If this was not you, ignore this e-mail. Nothing changed."
 	},
 	"two-factor-enabled": {

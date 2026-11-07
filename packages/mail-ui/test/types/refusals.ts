@@ -25,6 +25,7 @@ const plugin: MailPlugin = ui({
 	brand: {
 		name: 'Acme',
 		url: 'https://acme.example',
+		color: '#6366f1',
 		logo: {
 			src: 'https://acme.example/logo.png',
 			width: 96,

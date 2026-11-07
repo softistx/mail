@@ -255,7 +255,7 @@ describe('ui — the plugin', () => {
 		expect(css).toContain('--color-primary-50-dark: var(--color-primary-50);');
 	});
 
-	test('defaults muted-dark to muted, and its foreground to muted-foreground', () => {
+	test('defaults muted-dark to a slate step above the dark card, with light text on it', () => {
 		const provided = new Map<unknown, unknown>();
 		const plugins = ui({ brand }).vue?.plugins as {
 			install(app: unknown): void;
@@ -267,10 +267,8 @@ describe('ui — the plugin', () => {
 			});
 		}
 		const { css } = provided.get('nxgt:mail-ui') as { css: string };
-		expect(css).toContain('--color-muted-dark: var(--color-muted);');
-		expect(css).toContain(
-			'--color-muted-foreground-dark: var(--color-muted-foreground);',
-		);
+		expect(css).toContain('--color-muted-dark: #1e293b;');
+		expect(css).toContain('--color-muted-foreground-dark: #cbd5e1;');
 	});
 
 	test('shows a project-set dark muted pair, the same as color-primary-dark', () => {

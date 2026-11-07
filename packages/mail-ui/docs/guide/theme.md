@@ -66,8 +66,9 @@ Name a token in `theme` without its `--`: `--color-primary` is
 | `color-<colour>-5`, `-10`, `-15`, `-20`, `-25`, `-40`, `-50` | the colour mixed over background | Tints — see below |
 | `color-background-dark`, `color-foreground-dark`, `color-card-dark`, `color-card-foreground-dark`, `color-accent-dark`, `color-accent-foreground-dark`, `color-border-dark`, `color-paper-dark` | `@nxgt/material-vue`'s dark values | Shown under dark mode — see [Dark mode](dark-mode.md) |
 | `color-primary-dark`, `color-primary-foreground-dark` | their light value | **Optional.** Shown under dark mode once set, its tints too — see [Dark mode](dark-mode.md#which-tokens-have-a-dark-value) |
-| `color-muted-dark`, `color-muted-foreground-dark` | their light value | **Optional.** Shown under dark mode once set — see [Dark mode](dark-mode.md#which-tokens-have-a-dark-value) |
-| `color-info-dark`, `color-info-foreground-dark` | `#54a2ff`, their light value | Shown under dark mode — `NxLink` and `NxStatusIndicator`'s `info` tone — see [Dark mode](dark-mode.md#which-tokens-have-a-dark-value) |
+| `color-muted-dark`, `color-muted-foreground-dark` | `#1e293b`, `#cbd5e1` | Shown under dark mode: the code box a step above the dark card, light digits on it — see [Dark mode](dark-mode.md#which-tokens-have-a-dark-value) |
+| `color-link`, `color-link-dark` | `color-info`, `color-info-dark` | `NxLink`'s text, and `color-link-10` / `color-link-10-dark` its hover tint. `ui({ brand: { color } })` sets them to the brand's colour at AA; set them yourself for another link colour |
+| `color-info-dark`, `color-info-foreground-dark` | `#54a2ff`, their light value | Shown under dark mode — `NxStatusIndicator`'s `info` tone, and `NxLink` through `color-link-dark` — see [Dark mode](dark-mode.md#which-tokens-have-a-dark-value) |
 
 The exact values are in the file itself:
 

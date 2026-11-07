@@ -229,8 +229,23 @@ ui({
 | `brand.name` | `string` | — (required) | Shown in the header without a logo, and in the footer always |
 | `brand.url` | `string` | none | An absolute `http(s)` URL the header and the footer link to |
 | `brand.supportUrl` | `string` | none | The footer's "Need help? Contact us" link: an absolute `http(s)` URL, a `mailto:` address, or one `{{ placeholder }}` |
+| `brand.color` | `#rrggbb` | none (neutral button, blue links) | The brand colour: the button's ground, its text white or near-black at AA, and the inline links, nudged to AA on the card in light and dark. A `theme` token overrides it |
 | `brand.logo` | `{ src, width?, height?, alt?, darkSrc? }` | none | The header's image: `src` an absolute `http(s)` URL or one `{{ placeholder }}`, `width` in pixels (the image's own, or 120 when no `height` is given either), `height` from 1 to 32 (32; with neither `width` nor `height`, the logo is 120px wide), `alt` (the brand's name), `darkSrc` shown instead of `src` under dark mode |
 | `theme` | `Record<string, string>` | `{}` | Tokens of `theme.css` to override, named without their `--` |
+
+`brand.color` makes the button and the links the brand's:
+
+```ts
+ui({ brand: { name: 'Acme', color: '#6366f1' } });
+```
+
+The button's ground is the colour, its text white or near-black, whichever
+reads at 4.5:1 or more; a colour that fits neither (`#6366f1` is 4.47:1 with
+white) is darkened to the first shade white reads on. Inline links take it
+too, nudged to AA on the card, the page and the dark card, through
+`color-link` and `color-link-dark`. Without it the neutral button and the blue
+links stay. A `theme` token overrides what the colour sets. `#rrggbb` only:
+`#fff` is refused, an uppercase `#6366F1` is accepted.
 
 A wrong option is a bare `TypeError` when the config loads:
 `ui: brand.logo.src must be an absolute http(s) URL — a mail client loads

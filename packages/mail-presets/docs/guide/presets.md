@@ -183,7 +183,23 @@ const mails = presets();
 ```
 
 A project that lists it and builds another locale writes the reason of each
-preset it builds in that locale too. Every preset also sets the `kind` of its badge
+preset it builds in that locale too.
+
+The callout of the security mails ("Not you?") has the same opt-in,
+`presetLeadIns`: with it, the alert opens with a bold lead-in on the same line
+(`presets.not-you-lead`: "Not you?" / "Pas vous ?", then
+`presets.not-you-action`); without it, the alert shows the one sentence
+`presets.not-you`, as before.
+
+```ts
+import { presetLeadIns, presets } from '@softistx/mail-presets';
+
+const mails = presets();
+// catalogues: [uiCatalogues, mails.catalogues, presetLeadIns]
+```
+
+A project that lists it and builds another locale writes both keys in that
+locale too, for example `"presets": { "not-you-lead": "Nicht Sie?", "not-you-action": "Sichern Sie jetzt Ihr Konto." }`. Every preset also sets the `kind` of its badge
 (security, success or action, as the README's table lists).
 
 ## Replacing a template
@@ -321,7 +337,7 @@ With `presets({ only: ['sign-in-code'] })` and `locales: ['en', 'fr', 'de']`:
 
 The manifest then has `"de": "Ihr Anmeldecode: {{ code }}"` for its subject.
 `presetCatalogues.en` is the list of keys to translate (and, if you list
-`presetReasons`, `presetReasons.en` the reasons: one `<name>.reason` for each preset you build).
+`presetReasons`, `presetReasons.en` the reasons: one `<name>.reason` for each preset you build; and `presetLeadIns.en` the two lead-in keys, if you list it).
 
 ## Checking what your build sends
 

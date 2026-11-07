@@ -203,7 +203,7 @@ fallback locale.
 // locales/de.json
 {
   "common": { "greeting": "Hallo {name},", "footer": { "why": "…", "ignore": "…" } },
-  "presets": { "code-expires": "…", "link-expires": "…", "link-fallback": "…", "not-you": "…" },
+  "presets": { "code-expires": "…", "link-expires": "…", "link-fallback": "…", "not-you": "…" }, // and, with presetLeadIns, "not-you-lead", "not-you-action"
   "verify-email": { "subject": "…", "preheader": "…", "title": "…", "body": "…", "action": "…" }
 }
 ```
@@ -420,7 +420,8 @@ namespace (`verifyEmail` becoming `verify-email`, `resetPassword` becoming
 `sign-in-code`, `magicLink` becoming `magic-link`, `newSignIn` becoming
 `new-sign-in`) and the shared `presets.*` group (`codeExpires`,
 `linkExpires`, `linkFallback`, `notYou` becoming `code-expires`,
-`link-expires`, `link-fallback`, `not-you`). An override under the old key
+`link-expires`, `link-fallback`, `not-you`; the opt-in `presetLeadIns` adds
+`not-you-lead` and `not-you-action`). An override under the old key
 is not an error by itself — it becomes a key of its own that no preset
 reads. **This is silent only in the fallback locale**: an override under
 the old key in the fallback locale's own file (`locales/en.json`) builds

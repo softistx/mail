@@ -67,22 +67,22 @@ foreground, card, card-foreground, accent, accent-foreground and border** —
 both modes there**. `@softistx/mail-ui` mirrors exactly that split: that first
 group has a `-dark` token (`color-background-dark`, …), the second has none.
 
-**`primary` and `muted` keep their value too, unless you set one for dark
-mode.** `color-primary-dark`/`color-primary-foreground-dark` and
-`color-muted-dark`/`color-muted-foreground-dark` default to their light
-value — a project that never sets them reaches dark mode with `color-primary`,
-`color-muted` unchanged, for free, exactly as before these
-pairs of tokens existed. Set them when the default does not work: a brand
+**`primary` keeps its value too, unless you set one for dark mode, and
+`muted` has a dark default of its own.** `color-primary-dark` and
+`color-primary-foreground-dark` default to their light value — a project that
+never sets them reaches dark mode with `color-primary` unchanged, for free.
+`color-muted-dark` defaults to `#1e293b` and `color-muted-foreground-dark` to
+`#cbd5e1` (9.85:1 on it, 12:1 on the dark card): the sign-in code's box is a
+step above the card with light digits, not a near-white slab. Set them when the default does not work: a brand
 whose primary is near-black, `#27272a`, is a crisp button on a white card, but
 melts into `color-card-dark` (`oklch(0.208 0.042 265.755)`, close to it in
 luminance) on a dark one — that project gives primary a lighter dark twin, and
 a dark foreground to keep its text readable on it. A project that darkens its
-own `color-card-dark` may similarly want `color-muted-dark` to still read as a
-step above it — `color-muted-dark: '#1e293b'` against a `#0f172b` card, with
-`color-muted-foreground-dark: '#e2e8f0'` at 11.87:1 over it.
+own `color-card-dark` may want `color-muted-dark` to still read as a step
+above it — the default `#1e293b` is that step against a `#0f172b` card.
 
 `info` is the third, and the only one with a dark default of its own.
-`NxLink`'s `text-info` is `#005bb4` in light mode (6.66:1 on the white card,
+`NxLink`'s `text-link` (the `info` blue unless `brand.color` or `color-link` sets it) is `#005bb4` in light mode (6.66:1 on the white card,
 6.17:1 on the page) and `color-info-dark`, `#54a2ff`, in dark mode (6.78:1
 against the default dark card, `#0f172b`): both clear WCAG AA's 4.5:1. The
 unset default used to be `#54a2ff` in both modes, 2.63:1 on the light card. A
@@ -139,8 +139,9 @@ the documented pair's (background and card are darker than a
 
 `info` text follows the same rule. `NxLink` and `NxStatusIndicator`'s `info`
 tone paint no ground of their own — they sit directly on whatever the card or
-the page background is — so both carry `nx-dark-text-info`, flipping to
-`color-info-dark` alongside it. `NxAlert`'s `info` variant (its icon) and
+the page background is — so they carry `nx-dark-text-link` (flipping to
+`color-link-dark`, the `info` twin by default) and `nx-dark-text-info`
+alongside it. `NxAlert`'s `info` variant (its icon) and
 `NxTimeline`'s `info` marker do the opposite: their ground is a fixed light
 tint (`bg-info-5`, `bg-info-15`) with no dark twin, so their `text-info`
 stays un-flipped, for the same reason as the six other `NxAlert` variants

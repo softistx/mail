@@ -81,8 +81,8 @@
 		"banner": "Un compte existe déjà pour cette adresse.",
 		"device": "Appareil",
 		"time": "Heure",
-		"body": "Si c'était vous, connectez-vous ou réinitialisez votre mot de passe ci-dessous.",
-		"action": "Me connecter ou réinitialiser",
+		"body": "Si c'était vous, réinitialisez votre mot de passe ci-dessous.",
+		"action": "Réinitialiser mon mot de passe",
 		"ignore": "Si ce n'était pas vous, ignorez cet e-mail. Rien n'a changé."
 	},
 	"two-factor-enabled": {
