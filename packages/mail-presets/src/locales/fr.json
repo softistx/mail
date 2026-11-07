@@ -82,7 +82,7 @@
 		"device": "Appareil",
 		"time": "Heure",
 		"body": "Si c'était vous, connectez-vous ou réinitialisez votre mot de passe ci-dessous.",
-		"action": "Me connecter ou réinitialiser mon mot de passe",
+		"action": "Me connecter ou réinitialiser",
 		"ignore": "Si ce n'était pas vous, ignorez cet e-mail. Rien n'a changé."
 	},
 	"two-factor-enabled": {

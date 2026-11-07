@@ -227,7 +227,7 @@ Text, on the tag an e-mail reads it as.
 | --- | --- | --- |
 | `normal`, `body-medium` | `text-sm` | `p` |
 | `body-small` | `text-xs` | `p` |
-| `caption` | `text-[10px]`, muted | `p` |
+| `caption` | `text-xs` over an 18px line, muted, no bottom margin (fine print) | `p` |
 | `headline-large` | `text-4xl`, semibold | `h1` |
 | `headline-medium` | `text-3xl`, semibold | `h1` |
 | `headline-small` | `text-2xl`, semibold | `h1` |
@@ -241,7 +241,9 @@ All are `text-foreground` with `m-0 mb-4`, but `caption`, which is
 ## NxButton
 
 material-vue's `Button`, as a link: its variants, colours and sizes, on
-Maizzle's `<Button>`, which pads it for Outlook.
+Maizzle's `<Button>`, which pads it for Outlook. Below 480px wide it fills the
+card's width and centres its label, so a long label wraps inside a bar, not
+inside a pill; a `link` variant and a button in an `NxButtonGroup` keep their size.
 
 ```vue
 <template>
@@ -332,7 +334,7 @@ what it means. Classic Outlook draws it as a tinted square.
 
 | Prop | Type | Default | Effect |
 | --- | --- | --- | --- |
-| `kind` | `'security' \| 'success' \| 'action'` | required | `security`: amber ground, `⚠︎`. `success`: green, `✓`. `action`: `muted`, `→` (`←` in a right-to-left e-mail) |
+| `kind` | `'security' \| 'success' \| 'action'` | required | `security`: amber ground, `⚠︎`. `success`: green, `✓`. `action`: blue (`#dbeafe`), `→` (`←` in a right-to-left e-mail) |
 | `glyph` | `string` | by kind | A glyph of your own. Known when the e-mail is built: a placeholder fails the build |
 
 The colours are the `color-kind-*` tokens (see [The theme](theme.md)), with
@@ -453,7 +455,7 @@ the colour on its left.
 
 | Prop | Type | Default | Effect |
 | --- | --- | --- | --- |
-| `variant` | `'primary' \| 'secondary' \| 'error' \| 'success' \| 'info' \| 'warning' \| 'security' \| 'foreground'` | `'primary'` | The colour. `security` is the amber of the security kind badge (`color-kind-security`), with a dark twin; `warning` is the theme's salmon. `foreground` is a foreground bar on the `muted` background |
+| `variant` | `'primary' \| 'secondary' \| 'error' \| 'success' \| 'info' \| 'warning' \| 'security' \| 'foreground'` | `'primary'` | The colour. `security` is the amber of the security kind badge, its title at body size and regular weight (the fact in a sentence, never louder than the e-mail's title) (`color-kind-security`), with a dark twin; `warning` is the theme's salmon. `foreground` is a foreground bar on the `muted` background |
 | `title` | `string` | none | Bold, first line |
 | `description` | `string` | none | Muted, under the title |
 

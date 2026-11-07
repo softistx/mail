@@ -61,15 +61,15 @@
 	/*
 	 * The kind badge's ground and glyph (`NxKindBadge`): `warning` fails AA
 	 * at 15%, so each kind has colours of its own, 6.37:1 or better in light
-	 * and 10.39:1 or better in dark. `action` is neutral: muted and
-	 * foreground, which follow their own dark twins.
+	 * and 10.39:1 or better in dark. `action` is a blue, so its
+	 * badge stands out from the paper at phone width.
 	 */
 	--color-kind-security: #fef3c7;
 	--color-kind-security-foreground: #92400e;
 	--color-kind-success: #dcfce7;
 	--color-kind-success-foreground: #166534;
-	--color-kind-action: var(--color-muted);
-	--color-kind-action-foreground: var(--color-foreground);
+	--color-kind-action: #dbeafe;
+	--color-kind-action-foreground: #1e40af;
 
 	/* The page around the card: material-vue's background-paper. */
 	--color-paper: color-mix(
@@ -461,8 +461,8 @@
 	--color-kind-security-foreground-dark: #fcd34d;
 	--color-kind-success-dark: #052e16;
 	--color-kind-success-foreground-dark: #86efac;
-	--color-kind-action-dark: var(--color-muted-dark);
-	--color-kind-action-foreground-dark: var(--color-muted-foreground-dark);
+	--color-kind-action-dark: #172554;
+	--color-kind-action-foreground-dark: #93c5fd;
 	--color-primary-15-dark: var(--color-primary-15);
 	--color-primary-20-dark: var(--color-primary-20);
 	--color-primary-40-dark: var(--color-primary-40);

@@ -138,8 +138,8 @@ const logoStyle = sized
             <Container :width="width">
             <table class="w-full" role="presentation" cellpadding="0" cellspacing="0" :dir="dir">
               <tr>
-                <td class="pb-6 text-center">
-                  <component :is="brand.url ? 'a' : 'span'" :href="brand.url" class="text-lg font-semibold text-foreground nx-dark-text-foreground no-underline">
+                <td class="pb-6 text-left max-[600px]:pb-4">
+                  <component :is="brand.url ? 'a' : 'span'" :href="brand.url" class="text-2xl font-semibold leading-8 text-foreground nx-dark-text-foreground no-underline">
                     <NxOptional v-if="brand.logo" :value="brand.logo.src">
                       <img v-if="brand.logo.darkSrc" :src="brand.logo.src" :width="logoWidth" :height="logoHeight" :style="logoStyle" :alt="brand.logo.alt ?? brand.name" class="max-w-full align-middle nx-light-only">
                       <img v-else :src="brand.logo.src" :width="logoWidth" :height="logoHeight" :style="logoStyle" :alt="brand.logo.alt ?? brand.name" class="max-w-full align-middle">

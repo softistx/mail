@@ -111,7 +111,7 @@ with `http://` or `https://`. The header then shows:
 ### The header and the footer
 
 The header shows the logo, 32px tall (`height="32"`, `max-height:32px`; 120px wide when neither `width` nor `height` is given), or
-the brand's name as a wordmark (18px, weight 600) when there is no logo. The
+the brand's name as a wordmark (24px, weight 600) when there is no logo; either is aligned with the card's left edge. The
 footer holds, in order:
 
 1. the reason (`reason` of `<NxLayout>`, default `common.footer.why`);

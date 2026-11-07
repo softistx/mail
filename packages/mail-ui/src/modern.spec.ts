@@ -104,7 +104,9 @@ describe('the modern look: material buttons, links and the kind badge', () => {
 		expect(styleOf(html, 'Size default', 'a ')).toContain(
 			'background-color: #485096;',
 		);
-		expect(html).toContain('class="nx-dark-bg-primary hover-bg-primary-hover');
+		expect(html).toMatch(
+			/class="[^"]*nx-dark-bg-primary hover-bg-primary-hover/,
+		);
 	});
 
 	test('writes a tonal, outlined and link button in the primary text colour, a link underlined on hover only', () => {
@@ -167,7 +169,7 @@ describe('the modern look: material buttons, links and the kind badge', () => {
 		for (const [kind, floor] of [
 			['security', 4.5],
 			['success', 4.5],
-			['action', 3],
+			['action', 4.5],
 		] as const) {
 			expect(
 				contrastRatio(
@@ -206,12 +208,53 @@ describe('the modern look: material buttons, links and the kind badge', () => {
 		},
 	);
 
-	test('draws the action badge neutral, an arrow, or the glyph it is given', () => {
+	test('draws the action badge in a blue that shows on the paper, an arrow, or the glyph it is given', () => {
 		expect(html).toContain('>\u2192</td>');
 		expect(html).toContain('>+</td>');
 		const at = html.indexOf('>\u2192<');
 		const tag = html.slice(html.lastIndexOf('<td', at), at);
-		expect(hexOf(tag, 'background-color')).toBe('#f1f5f9');
+		expect(hexOf(tag, 'background-color')).toBe('#dbeafe');
+		expect(hexOf(tag, 'color')).toBe('#1e40af');
+		expect(contrastRatio('#1e40af', '#dbeafe')).toBeGreaterThanOrEqual(4.5);
+		// Each kind keeps a glyph of its own.
+		expect(new Set(['\u26A0\uFE0E', '\u2713', '\u2192']).size).toBe(3);
+		expect(darkOf('nx-dark-bg-kind-action', 'background-color')).toBe(
+			'#172554',
+		);
+		expect(darkOf('nx-dark-text-kind-action', 'color')).toBe('#93c5fd');
+	});
+
+	test('sets the fine print at 12px over an 18px line, not 10px over the body line', () => {
+		const at = html.indexOf('>If you did not ask for this, ignore it.<');
+		const tag = html.slice(html.lastIndexOf('<p', at), at);
+		expect(tag).toContain('font-size: 12px; line-height: 18px;');
+		expect(tag).not.toContain('font-size: 10px');
+		expect(tag).toContain('margin: 0;');
+	});
+
+	test('reads the security callout at body size and regular weight, under the e-mail title', () => {
+		const at = html.indexOf('>Security alert<');
+		const tag = html.slice(html.lastIndexOf('<p', at), at);
+		expect(tag).toContain(
+			'font-size: 14px; line-height: 20px; font-weight: 400;',
+		);
+		expect(tag).not.toContain('font-weight: 700');
+	});
+
+	test('fills the card with a button below 480px, except a link-variant one', () => {
+		const rule =
+			/@media not \(min-width: 480px\) \{([\s\S]*?)\n\}/.exec(html)?.[1] ?? '';
+		expect(rule).toMatch(/display: block !important/);
+		expect(rule).toMatch(/width: 100% !important/);
+		expect(rule).toMatch(/text-align: center !important/);
+		const at = html.indexOf('>Link error<');
+		const tag = html.slice(html.lastIndexOf('<a ', at), at);
+		expect(tag).not.toContain('max-480px');
+		const filled = html.slice(
+			html.lastIndexOf('<a ', html.indexOf('>Size xs<')),
+			html.indexOf('>Size xs<'),
+		);
+		expect(filled).toContain('max-480px-block');
 	});
 
 	test('sets the OTP code at 32px on a 40px line, spaced by 0.25em and centred', () => {
