@@ -155,7 +155,7 @@ describe('brandColors', () => {
 		}
 	});
 
-	test('lifts the dark link of a neutral brand to 11:1, lighter than the muted captions', () => {
+	test('lifts the dark link of a neutral brand to 13:1, lighter than the muted captions', () => {
 		for (const color of ['#18181b', '#808080']) {
 			const t = brandColors(color);
 			expect(contrast(t['color-link-dark'], '#0f172b')).toBeGreaterThanOrEqual(

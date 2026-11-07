@@ -195,7 +195,7 @@ dark card:
   on the dark card** (`color-link-dark`, `color-primary-text-dark`) when the
   grounds allow it, and to 4.5:1 (AA) otherwise, also on the dark paper and
   the dark 15% tint. A brand with no usable hue (near-black, grey) is lifted
-  to 11:1, so its link is at least as light as the muted captions
+  to 13:1, so its link is at least as light as the muted captions
   (`#cbd5e1`) and not dimmer than them; the inline links are underlined in
   the presets' fallback URL for the same reason.
 - **`color-primary-text`** (light) is the colour 90% with black, pulled to AA

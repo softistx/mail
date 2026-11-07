@@ -161,7 +161,7 @@ The full list of errors is in [The plugin](plugin.md#errors).
 | --- | --- |
 | `color-primary`, `-foreground`, `-text`, `-hover`, `color-paper` | `color-primary-dark` (lifted to 3:1 on the dark card), `-foreground-dark`, `-text-dark` (7:1), `color-paper-dark` |
 | `color-primary-5`, `-10`, `-15`, `-20`, `-25`, `-40`, `-50`, `-90` | `color-primary-15-dark`, `-20-dark`, `-40-dark`, `-50-dark`, `-90-dark` |
-| `color-link`, `color-link-10` | `color-link-dark` (7:1 on the dark card, 11:1 for a brand with no hue), `color-link-10-dark` |
+| `color-link`, `color-link-10` | `color-link-dark` (7:1 on the dark card, 13:1 for a brand with no hue), `color-link-10-dark` |
 
 `BRAND_COLOR_TOKENS` of `@softistx/mail/brand-color` lists them, and
 `brandColors('#6366f1')` answers their values. With a literal colour the build

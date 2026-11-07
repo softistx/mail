@@ -84,10 +84,10 @@ const DARK_TINTS = [15, 20, 40, 50, 90] as const;
 const LINK_DARK_PREFERRED = 7;
 /**
  * A brand with no usable hue (near-black, grey) has a link that only its
- * lightness tells from the muted captions (`#cbd5e1`, 11.6:1 on the dark
- * card): it is lifted to 11:1 on the dark card (`#d4d4d8` is 12:1) when it can.
+ * lightness tells from the muted captions (`#cbd5e1`, about 12:1 on the dark
+ * card): it is lifted to 13:1 on the dark card (lighter than the captions) when it can.
  */
-const LINK_DARK_NEUTRAL = 11;
+const LINK_DARK_NEUTRAL = 13;
 const NEUTRAL_CHROMA = 24;
 
 /** The spread between the largest and the smallest channel of a `#rrggbb`. */
