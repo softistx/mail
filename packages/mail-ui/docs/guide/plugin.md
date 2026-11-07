@@ -89,6 +89,20 @@ for how plugins merge.
 | `brand.logo.darkSrc` | `string` | none | Shown instead of `src` under dark mode — see [Dark mode](dark-mode.md) |
 | `theme` | `Record<string, string>` | `{}` | Tokens of `theme.css` to override, including a `-dark` one — see [The theme](theme.md) and [Dark mode](dark-mode.md) |
 
+`brand.color` makes the button and the links the brand's:
+
+```ts
+ui({ brand: { name: 'Acme', color: '#6366f1' } });
+```
+
+The button's ground is the colour, its text white or near-black, whichever
+reads at 4.5:1 or more; a colour that fits neither (`#6366f1` is 4.47:1 with
+white) is darkened to the first shade white reads on. Inline links take it
+too, nudged to AA on the card, the page and the dark card, through
+`color-link` and `color-link-dark`. Without it the neutral button and the blue
+links stay. A `theme` token overrides what the colour sets. `#rrggbb` only:
+`#fff` is refused, an uppercase `#6366F1` is accepted.
+
 ### `brand.url` and `brand.logo.src` are absolute
 
 ```ts

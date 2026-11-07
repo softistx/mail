@@ -219,14 +219,16 @@ describe('a project built with the ui plugin', () => {
 
 	test('derives a dark muted pair from a project-set colour, at readable contrast', async () => {
 		const defaultHtml = await read('dist/en/welcome.html');
-		// No override: `bg-muted`/`text-muted-foreground` alias their light
-		// value in dark mode too, unchanged.
-		expect(defaultHtml).toContain(
-			'.nx-dark-bg-muted {\n  background-color: #f1f5f9 !important;\n  background-color: lab(96.286% -.852436 -2.46847) !important;\n}',
+		// No override: the theme's own dark pair, a slate step above the card
+		// with light text on it (the code box was a near-white slab before).
+		expect(defaultHtml).toMatch(
+			/\.nx-dark-bg-muted \{\n {2}background-color: #1e293b !important;/,
 		);
-		expect(defaultHtml).toContain(
-			'.nx-dark-text-muted-foreground {\n  color: #62748e !important;\n  color: lab(48.0876% -2.03595 -16.5814) !important;\n}',
+		expect(defaultHtml).toMatch(
+			/\.nx-dark-text-muted-foreground \{\n {2}color: #cbd5e1 !important;/,
 		);
+		expect(contrastRatio('#cbd5e1', '#1e293b')).toBeGreaterThanOrEqual(4.5);
+		expect(contrastRatio('#cbd5e1', '#0f172b')).toBeGreaterThanOrEqual(4.5);
 
 		const html = await read('dist-override/en/welcome.html');
 		// `color-muted-dark: #1e293b`, `color-muted-foreground-dark: #e2e8f0`:
@@ -301,7 +303,7 @@ describe('a project built with the ui plugin', () => {
 		);
 		expect(html).toContain('<a href="https://acme.example/team/ada"');
 		// A disabled tile's title is text, muted.
-		expect(styleOf(html, 'Grace Hopper', 'span')).toContain('color: #62748e;');
+		expect(styleOf(html, 'Grace Hopper', 'span')).toContain('color: #5f718a;');
 		// And not a link, though it has an href.
 		expect(html).not.toContain('https://acme.example/team/grace');
 	});
@@ -444,7 +446,7 @@ describe('a project built with the ui plugin', () => {
 			/color: #009588;[^>]*>\s*<span aria-hidden="true">▲<\/span> \+12</,
 		);
 		expect(html).toMatch(
-			/color: #62748e;[^>]*>\s*<span aria-hidden="true">–<\/span> flat</,
+			/color: #5f718a;[^>]*>\s*<span aria-hidden="true">–<\/span> flat</,
 		);
 		const text = await read('dist/en/summary.txt');
 		expect(text).toContain(
@@ -576,7 +578,9 @@ describe('a project built with the ui plugin', () => {
 		expect(styleOf(html, '✓', 'span')).toContain('background-color: #485096;');
 		// Two indicators: the active card's, and the md card's; none for with-indicator false.
 		expect(
-			html.match(/border-radius: 9999px; border-color: #(485096|62748e);/g),
+			html.match(
+				/border-radius: 9999px; (border-color: #485096|border: 1px solid #5f718a);/g,
+			),
 		).toHaveLength(2);
 		// The md card's icon above its title.
 		expect(html.indexOf('📱')).toBeLessThan(html.indexOf('>Mobile</h3>'));
@@ -676,7 +680,7 @@ describe('a project built with the ui plugin', () => {
 		// #0f7 as #00ff77, at 18%; a compact title muted, as material-vue's caption.
 		expect(chip('Standup')).toContain('background-color: #d1ffe7;');
 		expect(chip('Standup')).toMatch(
-			/font-size: 10px;[^>]*color: #62748e;[^>]*$/,
+			/font-size: 10px;[^>]*color: #5f718a;[^>]*$/,
 		);
 		expect(chip('Review')).toContain(
 			'border-color: #485096; border-style: solid; border-width: 1px;',
@@ -761,7 +765,7 @@ describe('a project built with the ui plugin', () => {
 		for (const extension of ['PDF', 'PNG']) {
 			expect(html).toContain(`>${extension}</span>`);
 		}
-		expect(styleOf(html, 'badge.pkpass', 'span')).toContain('color: #62748e;');
+		expect(styleOf(html, 'badge.pkpass', 'span')).toContain('color: #5f718a;');
 		expect(await read('dist/en/details.txt')).toContain(
 			'agenda.pdf\n\n1.5 MB\n\nDownload\n\nhttps://acme.example/files/agenda.pdf\n\nmap\n\n512 B\n\nnotes.txt\n\n84.0 KB\n\nphotos.zip\n\n3.0 GB\n\nbadge.pkpass\n\n{{ badgeSize }}\n\nNo files\n\nNothing attached',
 		);
@@ -1523,7 +1527,7 @@ describe('dark mode: a text colour flips only if its own ground does', () => {
 		expect(classOf('Pro', 'td')).toContain('nx-dark-border-border');
 	});
 
-	test("flips NxLink's text with color-info-dark: its ground (the card) always flips", () => {
+	test("flips NxLink's text with color-link-dark (the info blue by default): its ground (the card) always flips", () => {
 		expect(classOf('Info link', 'a')).toContain('nx-dark-text-link');
 	});
 

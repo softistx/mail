@@ -3,7 +3,8 @@ import { i18n } from '@softistx/mail-i18n';
 import { ui, uiCatalogues, uiFooterCatalogues } from '@softistx/mail-ui';
 import { presetReasons, presets } from '../../src/index';
 
-// The same presets with a brand colour: the button and the links take it.
+// The same presets with a brand colour (the button and the links take it),
+// and without `presetLeadIns`: the callout keeps its one sentence.
 const mails = presets();
 
 export default defineMailConfig({

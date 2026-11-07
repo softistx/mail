@@ -102,7 +102,7 @@ reads. They need no JavaScript and no web font.
 | `NxCardTitle`, `NxCardDescription` | `CardTitle`, `CardDescription` | — | default |
 | `NxCardContent`, `NxCardFooter` | `CardContent`, `CardFooter` | — | default |
 | [`NxBadge`](#nxbadge) | `Badge` | `variant` (`'default'`) | default |
-| [`NxAlert`](#nxalert) | `Alert` | `variant` (`'primary'`), `title`, `description` | default, `icon`, `title`, `description` |
+| [`NxAlert`](#nxalert) | `Alert` | `variant` (`'primary'`), `title`, `lead`, `description` | default, `icon`, `title`, `description` |
 | [`NxBanner`](#nxbanner) | `Banner` | `tone` (`'info'`), `title`, `description` | default, `icon`, `action` |
 | [`NxStatusIndicator`](#nxstatusindicator) | `StatusIndicator` | `tone` (`'neutral'`) | default |
 | [`NxSummaryData`](#nxsummarydata) | `SummaryData` | `data` (`[]`), `inline` (`false`), `showEmpty` (`false`) | — |
@@ -450,13 +450,20 @@ the colour on its left.
     <template #title>Payment failed</template>
     We could not charge your card ending in {{ placeholder('last4') }}.
   </NxAlert>
+  <NxAlert variant="security" lead="Not you?" description="Secure your account now." />
 </template>
 ```
+
+A one-line callout takes a `lead`: a short bold opening set on the same line
+as the `description` ("**Not you?** Secure your account now."), so the callout
+is not a bold block. Give it a short `lead` and a one-sentence `description`;
+a callout that needs a heading keeps `title`.
 
 | Prop | Type | Default | Effect |
 | --- | --- | --- | --- |
 | `variant` | `'primary' \| 'secondary' \| 'error' \| 'success' \| 'info' \| 'warning' \| 'security' \| 'foreground'` | `'primary'` | The colour. `security` is the amber of the security kind badge, its title at body size and regular weight (the fact in a sentence, never louder than the e-mail's title) (`color-kind-security`), with a dark twin; `warning` is the theme's salmon. `foreground` is a foreground bar on the `muted` background |
 | `title` | `string` | none | Bold, first line |
+| `lead` | `string` | none | A bold opening, on the same line as the `description` (a one-line callout: "Not you?") |
 | `description` | `string` | none | Muted, under the title |
 
 | Slot | Replaces |

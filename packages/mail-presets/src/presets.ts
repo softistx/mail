@@ -7,6 +7,8 @@ import {
 } from '@softistx/mail-i18n';
 import en from './locales/en.json';
 import fr from './locales/fr.json';
+import leadEn from './locales/lead-en.json';
+import leadFr from './locales/lead-fr.json';
 import reasonsEn from './locales/reasons-en.json';
 import reasonsFr from './locales/reasons-fr.json';
 
@@ -70,6 +72,24 @@ export const presetCatalogues: Catalogues = Object.freeze({
 export const presetReasons: Catalogues = Object.freeze({
 	en: freeze(reasonsEn),
 	fr: freeze(reasonsFr),
+});
+
+/**
+ * The bold lead-in of the one-line "not you" callout ("Not you? Secure your
+ * account now."), in `en` and `fr`. Opt in by listing it beside
+ * `mails.catalogues`; without it the callout shows `presets.not-you`, one
+ * sentence, as before. A template tests `has('presets.not-you-lead')`.
+ *
+ * ```ts
+ * catalogues: [uiCatalogues, mails.catalogues, presetLeadIns]
+ * ```
+ *
+ * A project that lists it and builds another locale writes both keys in that
+ * locale too.
+ */
+export const presetLeadIns: Catalogues = Object.freeze({
+	en: freeze(leadEn),
+	fr: freeze(leadFr),
 });
 
 export interface PresetsOptions {

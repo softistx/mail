@@ -37,6 +37,7 @@ The samples below use the locales `en` and `fr`, the template
 - [`ui: brand.logo.width must be a width in pixels`](#ui-brandlogowidth-must-be-a-width-in-pixels)
 - [`ui: brand.logo.height must be a height in pixels from 1 to 32`](#ui-brandlogoheight-must-be-a-height-in-pixels-from-1-to-32)
 - [`ui: brand.logo.darkSrc cannot go with a {{ placeholder }} brand.logo.src — an optional logo has one image`](#ui-brandlogodarksrc-cannot-go-with-a--placeholder--brandlogosrc--an-optional-logo-has-one-image)
+- [`ui: brand.color must be a colour as #rrggbb`](#ui-brandcolor-must-be-a-colour-as-rrggbb)
 - [`ui: brand.supportUrl must be an absolute http(s) URL, a mailto: address or one {{ placeholder }}`](#ui-brandsupporturl-must-be-an-absolute-https-url-a-mailto-address-or-one--placeholder-)
 - [`ui: brand.logo.alt must be a string`](#ui-brandlogoalt-must-be-a-string)
 - [`ui: brand.logo.darkSrc must be an absolute http(s) URL — a mail client loads nothing relative`](#ui-brandlogodarksrc-must-be-an-absolute-https-url--a-mail-client-loads-nothing-relative)
@@ -213,6 +214,19 @@ not a string.
 
 ```ts
 ui({ brand: { name: 'Acme', supportUrl: 'mailto:help@acme.example' } });
+```
+
+### `ui: brand.color must be a colour as #rrggbb`
+
+**When:** loading `maizzle.config.ts`, when `brand.color` is a short hex
+(`#fff`), a name (`violet`), another colour syntax (`rgb(…)`, `oklch(…)`) or
+not a string.
+**Why:** the button's text and the links' shades are computed from the colour's
+contrast, which needs its six hex digits.
+**Fix:**
+
+```ts
+ui({ brand: { name: 'Acme', color: '#6366f1' } });
 ```
 
 ### `ui: brand.logo.alt must be a string`
@@ -967,13 +981,14 @@ documented, but their own text stayed pinned to the unflipped
 alongside it — a near-black light-mode foreground over the new dark ground
 measured 1.36:1.
 **Fix:** upgrade `@softistx/mail-ui` to the version that flips the text with the
-ground (11.87:1 for the documented pair, `#e2e8f0` over `#1e293b`). A project
-that never sets `color-muted-dark` is unaffected either way.
+ground (11.87:1 for the documented pair, `#e2e8f0` over `#1e293b`). Since this
+version the theme's own defaults are the pair `#1e293b` and `#cbd5e1`, so a
+project that sets neither gets light digits on a dark box.
 
 **Set `color-muted-dark` and `color-muted-foreground-dark` together.** Setting
 only `color-muted-dark`, and leaving `color-muted-foreground-dark` at its
 light default, does not fix this: `NxCode`'s text stays the light
-`color-muted-foreground` (`#62748e`), which measures 1.86:1 against a
+`color-muted-foreground` (`#5f718a`), which measures 2.94:1 against a
 `#1e293b` box — barely more readable than before. `#1e293b` with
 `color-muted-foreground-dark: '#cbd5e1'` (9.85:1) is a good pair, as is the
 documented `#e2e8f0` (11.87:1) above.

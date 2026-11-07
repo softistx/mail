@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, test } from 'bun:test';
 import { rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { contrastRatio, styleOf } from '../test/html';
+import { DEFAULT_DARK_CARD } from './color';
 
 const fixture = fileURLToPath(new URL('../test/fixture', import.meta.url));
 const maizzle = fileURLToPath(
@@ -141,6 +142,8 @@ describe('the modern look: material buttons, links and the kind badge', () => {
 		const page = '#f6f6fa';
 		const cardDark = darkOf('nx-dark-bg-card', 'background-color');
 		const pageDark = darkOf('nx-dark-bg-paper', 'background-color');
+		// color.ts reaches AA on this one.
+		expect(cardDark).toBe(DEFAULT_DARK_CARD);
 		const button = styleOf(html, 'Size default', 'a ');
 		expect(
 			contrastRatio(hexOf(button, 'color'), hexOf(button, 'background-color')),

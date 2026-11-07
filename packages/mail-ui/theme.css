@@ -24,7 +24,7 @@
 	--color-secondary: oklch(56.67% 0.1135 245.65);
 	--color-secondary-foreground: oklch(0.984 0.003 247.858);
 	--color-muted: oklch(0.968 0.007 247.896);
-	--color-muted-foreground: oklch(0.554 0.046 257.417);
+	--color-muted-foreground: #5f718a; /* 4.62:1 on the page, 4.98:1 on the card; was #62748e (4.42:1 on the page) */
 	--color-accent: oklch(0.9182 0.0077 228.86);
 	--color-accent-foreground: oklch(0.216 0.006 56.043);
 	--color-error: oklch(0.577 0.245 27.325);
@@ -371,10 +371,11 @@
 	 * `'color-background-dark': '#0b1220'` — so a project can replace the
 	 * shipped dark palette without a different option shape.
 	 *
-	 * `primary`, `muted` and `info` are the three exceptions: each keeps
+	 * `primary`, `muted` and `info` are the three exceptions: `primary` keeps
 	 * material-vue's behaviour (the same value in both modes) **by default**
 	 * — its `-dark` and `-foreground-dark` twins default to their light value
-	 * below, so a project that never sets them sees no change — but, unlike
+	 * below, so a project that never sets them sees no change; `muted` has its
+	 * own dark pair (below) — but, unlike
 	 * the rest of this group, a project may give either a dark value of its
 	 * own. A brand whose primary is near-black (`#27272a`) would otherwise
 	 * melt into the dark card (`color-card-dark`, `oklch(0.208 0.042
@@ -397,8 +398,13 @@
 	--color-accent-foreground-dark: oklch(0.985 0.001 106.423);
 	--color-primary-dark: var(--color-primary);
 	--color-primary-foreground-dark: var(--color-primary-foreground);
-	--color-muted-dark: var(--color-muted);
-	--color-muted-foreground-dark: var(--color-muted-foreground);
+	/*
+	 * A step above the dark card (1.22:1, a visible step) with light digits on
+	 * it: 9.85:1 for `#cbd5e1` on `#1e293b`, 12:1 on the card. Left to
+	 * default to the light slate, the code box was a near-white slab in dark.
+	 */
+	--color-muted-dark: #1e293b;
+	--color-muted-foreground-dark: #cbd5e1;
 	--color-info-dark: oklch(0.707 0.165 254.62);
 	--color-link-dark: var(--color-info-dark);
 	--color-link-10-dark: var(--color-info-10-dark);

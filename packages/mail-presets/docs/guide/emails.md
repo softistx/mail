@@ -108,6 +108,7 @@ typography does, so a line never starts with `:`. Keep it in a `fr` override.
 | `presets.link-expires` | This link expires in {expiresIn}. | Ce lien expire dans {expiresIn}. | `verify-email`, `reset-password`, `confirm-new-email`, `magic-link` |
 | `presets.link-fallback` | If the button does not work, open this link: | Si le bouton ne fonctionne pas, ouvrez ce lien : | every preset with a `link` |
 | `presets.not-you` | If this was not you, secure your account now. | Si ce n'était pas vous, sécurisez votre compte dès maintenant. | `password-changed`, `email-changed`, `new-sign-in`, `account-deleted`, `two-factor-enabled`, `two-factor-disabled`, `recovery-code-used` |
+| `presets.not-you-lead`, `presets.not-you-action` | Not you? / Secure your account now. | Pas vous ? / Sécurisez votre compte dès maintenant. | the same mails, **opt-in** with `presetLeadIns`: the callout's bold lead-in and its sentence, in place of `presets.not-you` |
 | `common.greeting` | Hello {name}, | Bonjour {name}, | every preset but `sign-in-code`, `magic-link`, `invitation` and `invitation-accepted` |
 | `common.footer.ignore` | If you did not ask for this, you can ignore this e-mail. | Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet e-mail. | `verify-email`, `reset-password`, `magic-link` |
 | `common.footer.why` | You received this e-mail because you have an account with {brand}. | Vous recevez cet e-mail parce que vous avez un compte chez {brand}. | every preset, in the footer |
@@ -178,7 +179,7 @@ Samples:
 [In French](https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/fr/password-changed.png)
 
 A notice, after the password of an account changed. A title, the greeting,
-the body, an `NxAlert variant="security"` with `presets.not-you`, the **Secure my account**
+the body, an `NxAlert variant="security"` with `presets.not-you` (or, with `presetLeadIns`, `presets.not-you-lead` and `presets.not-you-action`), the **Secure my account**
 button, and the link as text. `link` is where the user secures the account —
 your recovery or account-settings page.
 
@@ -203,7 +204,7 @@ Placeholders: `name`, `link` (a URL). Samples:
 
 A notice sent to the **former** address, after an account's address changed,
 so its owner can undo a change they did not make. A title, the greeting, the
-body naming the new address, an `NxAlert variant="security"` with `presets.not-you`, the
+body naming the new address, an `NxAlert variant="security"` with `presets.not-you` (or, with `presetLeadIns`, `presets.not-you-lead` and `presets.not-you-action`), the
 **Undo this change** button, and the link as text.
 
 | Key | `en` | `fr` |
@@ -258,7 +259,7 @@ Samples:
 
 A confirmation, after an account was deleted, with a grace period during
 which it can still be restored. A title, the greeting, the body, an error
-alert with `presets.not-you`, the **Restore my account** button,
+alert with `presets.not-you` (or, with `presetLeadIns`, `presets.not-you-lead` and `presets.not-you-action`), the **Restore my account** button,
 `account-deleted.expires`, and the link as text.
 
 | Key | `en` | `fr` |
@@ -349,7 +350,7 @@ Placeholders: `link` (a URL), `expiresIn` (a duration, as text). Samples:
 
 An alert, after an account was signed in from a device not seen before. A
 title, the greeting, an `NxAlert variant="security"`, a summary of the device, the location
-and the time, the body with `presets.not-you`, the **Secure my account**
+and the time, the body with `presets.not-you` (or, with `presetLeadIns`, `presets.not-you-lead` and `presets.not-you-action`), the **Secure my account**
 button, and the link as text.
 
 | Key | `en` | `fr` |
@@ -413,7 +414,7 @@ one that leaves the summary out (see
 [In French](https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/fr/two-factor-enabled.png)
 
 A notice, after two-factor authentication was turned on for an account. A
-title, the greeting, the body, an `NxAlert variant="security"` with `presets.not-you`, the
+title, the greeting, the body, an `NxAlert variant="security"` with `presets.not-you` (or, with `presetLeadIns`, `presets.not-you-lead` and `presets.not-you-action`), the
 **Secure my account** button, and the link as text. `link` is where the user
 secures the account — your recovery or account-settings page.
 
@@ -439,7 +440,7 @@ Placeholders: `name`, `link` (a URL). Samples:
 A notice, after two-factor authentication was turned off for an account —
 worded more strongly than `two-factor-enabled`, since the account now signs
 in with a password alone. A title, the greeting, the body, an **error**
-alert with `presets.not-you`, the **Secure my account** button, and the link
+alert with `presets.not-you` (or, with `presetLeadIns`, `presets.not-you-lead` and `presets.not-you-action`), the **Secure my account** button, and the link
 as text.
 
 | Key | `en` | `fr` |
@@ -463,7 +464,7 @@ Placeholders: `name`, `link` (a URL). Samples:
 
 A notice, after a second-factor recovery code was spent. A title, the
 greeting, an `NxAlert variant="security"` naming when the code was used, how many recovery
-codes remain, the body with `presets.not-you`, the **Secure my account**
+codes remain, the body with `presets.not-you` (or, with `presetLeadIns`, `presets.not-you-lead` and `presets.not-you-action`), the **Secure my account**
 button, and the link as text. `link` is where the user regenerates codes or
 secures the account — your recovery or account-settings page.
 

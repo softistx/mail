@@ -26,9 +26,16 @@ function mix(from: string, to: string, amount: number): string {
 }
 
 const WHITE = '#ffffff';
+/** The page around the card (`color-paper`): the footer links sit on it. */
+const PAGE = '#f6f6fa';
 const NEAR_BLACK = '#18181b';
-/** The `card` ground of dark mode (`color-card-dark`). */
-const DARK_CARD = '#0f172b';
+/**
+ * The `card` ground of dark mode, as the theme's default
+ * `color-card-dark: oklch(0.208 0.042 265.755)` renders (`modern.spec.ts`
+ * checks the built mail still paints it). A project's own `#rrggbb`
+ * `color-card-dark` is passed to `brandColorTokens` instead.
+ */
+export const DEFAULT_DARK_CARD = '#0f172b';
 const AA = 4.5;
 
 /** White or near-black text on `ground`: whichever reads better, so AA. */
@@ -50,9 +57,12 @@ function reach(color: string, toward: string, ground: string): string {
 /**
  * The theme tokens a brand colour sets: the primary (the button's ground)
  * with the text on it, and the inline link's colour in light and in dark,
- * each at AA on the card it sits on.
+ * each at AA on the card and the page it sits on.
  */
-export function brandColorTokens(color: string): Record<string, string> {
+export function brandColorTokens(
+	color: string,
+	darkCard: string = DEFAULT_DARK_CARD,
+): Record<string, string> {
 	const brand = color.toLowerCase();
 	// A mid-tone brand colour (`#6366f1`: 4.47:1 with white, 3.9:1 with
 	// near-black) fits neither text: the button's ground is darkened to the
@@ -68,10 +78,15 @@ export function brandColorTokens(color: string): Record<string, string> {
 		c = mix(brand, '#000000', step / 40);
 		if (step > 40) break;
 	}
+	const link = reach(brand, '#000000', PAGE);
+	const linkDark = reach(brand, WHITE, darkCard);
 	return {
 		'color-primary': c,
 		'color-primary-foreground': textOn(c),
-		'color-link': reach(brand, '#000000', WHITE),
-		'color-link-dark': reach(brand, WHITE, DARK_CARD),
+		'color-link': link,
+		'color-link-dark': linkDark,
+		// The hover tint: the link's colour at 10% over its card.
+		'color-link-10': mix(WHITE, link, 0.1),
+		'color-link-10-dark': mix(darkCard, linkDark, 0.1),
 	};
 }

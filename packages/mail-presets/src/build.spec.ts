@@ -197,6 +197,10 @@ describe('the presets, built by a project', () => {
 			/\.nx-dark-text-link \{\n {2}color: #7375f2 !important/,
 		);
 		expect(neutral).not.toContain('#6163eb');
+		// Without `presetLeadIns` the callout keeps its one sentence.
+		const callout = await read('dist-brand/en/password-changed.html');
+		expect(callout).toContain('If this was not you, secure your account now.');
+		expect(callout).not.toContain('Not you?');
 	});
 
 	test('writes each preset in each locale, with its placeholders kept', async () => {

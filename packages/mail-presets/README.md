@@ -87,6 +87,7 @@ overrides nothing: `@softistx/mail-i18n` requires it.
 | `PresetName` | One of them, as a type |
 | `presetCatalogues` | Every preset's messages, `{ en, fr }`, before `presets()` keeps the ones asked for; frozen, every group in it |
 | `presetReasons` | The `<name>.reason` footer sentence of every preset, `{ en, fr }`; frozen. Opt-in, for `i18n({ catalogues: [uiCatalogues, mails.catalogues, presetReasons] })` |
+| `presetLeadIns` | The bold lead-in of the one-line "not you" callout, `presets.not-you-lead` ("Not you?" / "Pas vous ?") and `presets.not-you-action`, `{ en, fr }`; frozen. Opt-in, for `i18n({ catalogues: [uiCatalogues, mails.catalogues, presetLeadIns] })`; without it the callout shows `presets.not-you` as one sentence |
 | `TEMPLATES_DIR` | The absolute path of the package's `emails/` folder |
 | `Presets`, `PresetsOptions` | What `presets()` answers, and its options |
 

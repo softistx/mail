@@ -1,7 +1,7 @@
 import { defineMailConfig } from '@softistx/mail-config';
 import { i18n } from '@softistx/mail-i18n';
 import { ui, uiCatalogues, uiFooterCatalogues } from '@softistx/mail-ui';
-import { presetReasons, presets } from '../../src/index';
+import { presetLeadIns, presetReasons, presets } from '../../src/index';
 
 // Every preset with a neutral brand: what `bun run samples` copies to samples/.
 const mails = presets();
@@ -16,6 +16,7 @@ export default defineMailConfig({
 				uiFooterCatalogues,
 				mails.catalogues,
 				presetReasons,
+				presetLeadIns,
 			],
 			templates: [mails.templates],
 		}),
