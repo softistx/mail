@@ -624,6 +624,17 @@ names none, and no later step could tell whether the section exists.
 <NxOptional value="{{ logoUrl }}"><img src="{{ logoUrl }}" height="32"></NxOptional>
 ```
 
+### A marker is broken across two lines (`<!--nx:end\nlogoUrl-->`)
+
+**When:** in a built file, with `@softistx/mail-ui` before 1.2.1, once the
+project minifies (`productionConfig`, `html-crush`'s `lineLengthLimit`) or
+prettifies (`html.format`, `printWidth`).
+**Why:** both wrap a long line at a space, and the marker holds one. A resolver
+that reads the documented bytes misses it.
+**Fix:** update `@softistx/mail-ui`: `ui()` writes every `nx:` marker back on
+one line, as `<!--nx:if NAME-->`, `<!--nx:unless NAME-->` and
+`<!--nx:end NAME-->`, whatever the formatting options. Rebuild the e-mails.
+
 ### `NxHighlightText: query must be text known when the e-mail is built — a placeholder is filled only when it is sent`
 
 **When:** `maizzle build`, on a template whose `<NxHighlightText>` has a
