@@ -81,6 +81,7 @@ for how plugins merge.
 | `brand.name` | `string` | — (required) | The header's text when there is no logo; the footer's, always |
 | `brand.url` | `string` | none | Where the header and the footer's name link to. Without it, neither is a link |
 | `brand.supportUrl` | `string` | none | The footer's help link, "Need help? Contact us": an absolute `http(s)` URL, a `mailto:` address, or one whole `{{ placeholder }}` — see [Optional sections](#optional-sections) |
+| `brand.color` | `#rrggbb` | none (neutral button, blue links) | The brand colour: the button's ground, its text white or near-black at AA, and the inline links, nudged to AA on the card in light and dark. A `theme` token overrides it |
 | `brand.logo.src` | `string` | — (required in `logo`) | The header's image, instead of the name: an absolute URL, or one whole `{{ placeholder }}` known at send time — see [Optional sections](#optional-sections) |
 | `brand.logo.width` | `number` | the image's own | The image's `width` attribute, in pixels |
 | `brand.logo.height` | `number` | `32` | The image's height, a whole number from 1 to 32: the header is 32px tall at most |

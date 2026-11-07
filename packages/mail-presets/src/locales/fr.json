@@ -3,7 +3,9 @@
 		"code-expires": "Ce code expire dans {expiresIn}.",
 		"link-expires": "Ce lien expire dans {expiresIn}.",
 		"link-fallback": "Si le bouton ne fonctionne pas, ouvrez ce lien :",
-		"not-you": "Si ce n'était pas vous, sécurisez votre compte dès maintenant."
+		"not-you": "Si ce n'était pas vous, sécurisez votre compte dès maintenant.",
+		"not-you-lead": "Pas vous ?",
+		"not-you-action": "Sécurisez votre compte dès maintenant."
 	},
 	"verify-email": {
 		"subject": "Confirmez votre adresse e-mail",
@@ -81,8 +83,8 @@
 		"banner": "Un compte existe déjà pour cette adresse.",
 		"device": "Appareil",
 		"time": "Heure",
-		"body": "Si c'était vous, connectez-vous ou réinitialisez votre mot de passe ci-dessous.",
-		"action": "Me connecter ou réinitialiser",
+		"body": "Si c'était vous, réinitialisez votre mot de passe ci-dessous.",
+		"action": "Réinitialiser mon mot de passe",
 		"ignore": "Si ce n'était pas vous, ignorez cet e-mail. Rien n'a changé."
 	},
 	"two-factor-enabled": {

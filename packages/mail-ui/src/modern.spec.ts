@@ -127,10 +127,10 @@ describe('the modern look: material buttons, links and the kind badge', () => {
 		expect(plain).toContain('text-underline-offset: 4px;');
 		expect(hexOf(plain, 'color')).toBe('#005bb4');
 		expect(html).toMatch(
-			/\.hover-bg-info-10:hover \{\n {2}background-color: #[0-9a-f]{6} !important;/,
+			/\.hover-bg-link-10:hover \{\n {2}background-color: #[0-9a-f]{6} !important;/,
 		);
 		expect(html).toContain(
-			'class="nx-dark-text-info hover-underline hover-bg-info-10 nx-dark-hover-bg-info-10"',
+			'class="nx-dark-text-link hover-underline hover-bg-link-10 nx-dark-hover-bg-link-10"',
 		);
 		const kept = styleOf(html, 'Underlined link', 'a ');
 		expect(kept).toContain('text-decoration: underline;');
@@ -157,7 +157,7 @@ describe('the modern look: material buttons, links and the kind badge', () => {
 		const info = hexOf(styleOf(html, 'Plain link', 'a '), 'color');
 		expect(contrastRatio(info, card)).toBeGreaterThanOrEqual(4.5);
 		expect(contrastRatio(info, page)).toBeGreaterThanOrEqual(4.5);
-		const infoDark = darkOf('nx-dark-text-info', 'color');
+		const infoDark = darkOf('nx-dark-text-link', 'color');
 		expect(infoDark).toBe('#54a2ff');
 		expect(contrastRatio(infoDark, cardDark)).toBeGreaterThanOrEqual(4.5);
 		expect(contrastRatio(infoDark, pageDark)).toBeGreaterThanOrEqual(4.5);
@@ -348,6 +348,14 @@ describe('the modern look: material buttons, links and the kind badge', () => {
 		}
 	});
 
+	test('opens a one-line callout with a bold lead-in on the same line as its text', () => {
+		const at = html.indexOf('>Not you?</strong>');
+		expect(at).toBeGreaterThan(0);
+		const open = html.lastIndexOf('<p', at);
+		expect(html.slice(open, at)).toContain('<strong');
+		expect(html.slice(at, at + 80)).toContain('</strong> Secure your account.');
+	});
+
 	test('draws the security alert in the amber of the badge, bars and text with dark twins', () => {
 		const alert = (() => {
 			const at = html.indexOf('>Security alert<');
@@ -373,7 +381,7 @@ describe('the modern look: material buttons, links and the kind badge', () => {
 			),
 		).toBeGreaterThanOrEqual(3);
 		expect(
-			darkOf('nx-dark-hover-bg-info-10:hover', 'background-color'),
+			darkOf('nx-dark-hover-bg-link-10:hover', 'background-color'),
 		).toMatch(/^#[0-9a-f]{6}$/);
 	});
 

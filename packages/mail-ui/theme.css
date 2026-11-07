@@ -54,6 +54,9 @@
 	 * their label in them; outlined and link ones have a `-dark` twin below.
 	 */
 	--color-info-text: color-mix(in oklab, var(--color-info) 90%, black);
+	/* The inline link (`NxLink`): the info blue, unless `brand.color` sets it. */
+	--color-link: var(--color-info);
+	--color-link-10: var(--color-info-10);
 	--color-success-text: color-mix(in oklab, var(--color-success) 80%, black);
 	--color-warning-text: color-mix(in oklab, var(--color-warning) 75%, black);
 	--color-error-text: color-mix(in oklab, var(--color-error) 80%, black);
@@ -397,6 +400,8 @@
 	--color-muted-dark: var(--color-muted);
 	--color-muted-foreground-dark: var(--color-muted-foreground);
 	--color-info-dark: oklch(0.707 0.165 254.62);
+	--color-link-dark: var(--color-info-dark);
+	--color-link-10-dark: var(--color-info-10-dark);
 	--color-info-foreground-dark: var(--color-info-foreground);
 	/* material-vue's dark border is white at 10% alpha: mixed solid, as light's tints are. */
 	--color-border-dark: color-mix(
@@ -555,6 +560,10 @@ html {
 		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
 		color: var(--color-primary-foreground-dark) !important;
 	}
+	.nx-dark-text-link {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		color: var(--color-link-dark) !important;
+	}
 	.nx-dark-text-info {
 		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
 		color: var(--color-info-dark) !important;
@@ -582,6 +591,10 @@ html {
 	.nx-dark-text-primary-text {
 		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
 		color: var(--color-primary-text-dark) !important;
+	}
+	.nx-dark-hover-bg-link-10:hover {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the light hover rule */
+		background-color: var(--color-link-10-dark) !important;
 	}
 	.nx-dark-hover-bg-info-10:hover {
 		/* biome-ignore lint/complexity/noImportantStyles: must beat the light hover rule */
@@ -719,6 +732,16 @@ html {
 [data-ogsb] .nx-dark-text-primary-foreground {
 	/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
 	color: var(--color-primary-foreground-dark) !important;
+}
+[data-ogsc] .nx-dark-text-link,
+[data-ogsb] .nx-dark-text-link {
+	/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+	color: var(--color-link-dark) !important;
+}
+[data-ogsc] .nx-dark-hover-bg-link-10:hover,
+[data-ogsb] .nx-dark-hover-bg-link-10:hover {
+	/* biome-ignore lint/complexity/noImportantStyles: must beat the light hover rule */
+	background-color: var(--color-link-10-dark) !important;
 }
 [data-ogsc] .nx-dark-text-info,
 [data-ogsb] .nx-dark-text-info {

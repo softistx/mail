@@ -229,6 +229,7 @@ ui({
 | `brand.name` | `string` | — (required) | Shown in the header without a logo, and in the footer always |
 | `brand.url` | `string` | none | An absolute `http(s)` URL the header and the footer link to |
 | `brand.supportUrl` | `string` | none | The footer's "Need help? Contact us" link: an absolute `http(s)` URL, a `mailto:` address, or one `{{ placeholder }}` |
+| `brand.color` | `#rrggbb` | none (neutral button, blue links) | The brand colour: the button's ground, its text white or near-black at AA, and the inline links, nudged to AA on the card in light and dark. A `theme` token overrides it |
 | `brand.logo` | `{ src, width?, height?, alt?, darkSrc? }` | none | The header's image: `src` an absolute `http(s)` URL or one `{{ placeholder }}`, `width` in pixels (the image's own, or 120 when no `height` is given either), `height` from 1 to 32 (32; with neither `width` nor `height`, the logo is 120px wide), `alt` (the brand's name), `darkSrc` shown instead of `src` under dark mode |
 | `theme` | `Record<string, string>` | `{}` | Tokens of `theme.css` to override, named without their `--` |
 

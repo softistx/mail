@@ -3,7 +3,7 @@
     <NxTypography variant="headline-small">{{ t('two-factor-disabled.title') }}</NxTypography>
     <NxTypography>{{ t('common.greeting', { name: placeholder('name') }) }}</NxTypography>
     <NxTypography>{{ t('two-factor-disabled.body', { brand: brand.name }) }}</NxTypography>
-    <NxAlert variant="security" :description="t('presets.not-you')" />
+    <NxAlert variant="security" :lead="t('presets.not-you-lead')" :description="t('presets.not-you-action')" />
     <NxButton :href="placeholder('link')">{{ t('two-factor-disabled.action') }}</NxButton>
     <Spacer class="h-6" />
     <NxTypography variant="body-small" class="text-muted-foreground nx-dark-text-muted-foreground">

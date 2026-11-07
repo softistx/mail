@@ -3,7 +3,9 @@
 		"code-expires": "This code expires in {expiresIn}.",
 		"link-expires": "This link expires in {expiresIn}.",
 		"link-fallback": "If the button does not work, open this link:",
-		"not-you": "If this was not you, secure your account now."
+		"not-you": "If this was not you, secure your account now.",
+		"not-you-lead": "Not you?",
+		"not-you-action": "Secure your account now."
 	},
 	"verify-email": {
 		"subject": "Confirm your e-mail address",
@@ -81,8 +83,8 @@
 		"banner": "An account already exists for this address.",
 		"device": "Device",
 		"time": "Time",
-		"body": "If this was you, sign in or reset your password below.",
-		"action": "Sign in or reset password",
+		"body": "If this was you, reset your password below.",
+		"action": "Reset my password",
 		"ignore": "If this was not you, ignore this e-mail. Nothing changed."
 	},
 	"two-factor-enabled": {

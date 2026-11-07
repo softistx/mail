@@ -62,6 +62,7 @@ describe('the presets, built by a project', () => {
 			'dist',
 			'dist-override',
 			'dist-production',
+			'dist-brand',
 			'.maizzle',
 		]) {
 			rmSync(`${fixture}/${dir}`, { recursive: true, force: true });
@@ -69,6 +70,7 @@ describe('the presets, built by a project', () => {
 		await build();
 		await build('-c', 'maizzle.config.override.ts');
 		await build('-c', 'maizzle.config.production.ts');
+		await build('-c', 'maizzle.config.brand.ts');
 	}, 180_000);
 
 	test('samples/ is what the build writes — run `bun run samples` after a change', async () => {
@@ -135,6 +137,67 @@ describe('the presets, built by a project', () => {
 			}
 		},
 	);
+
+	test.each([
+		['en', 'Reset my password', 'Not you?', 'Secure your account now.'],
+		[
+			'fr',
+			'Réinitialiser mon mot de passe',
+			'Pas vous ?',
+			'Sécurisez votre compte dès maintenant.',
+		],
+	])(
+		'labels the sign-up-attempted button with its action, and opens the one-line callout with a bold lead-in in %s',
+		async (locale, action, lead, rest) => {
+			const html = await read(`dist/${locale}/sign-up-attempted.html`);
+			expect(html).toContain(`>${action}</span>`);
+			expect(action.length).toBeLessThanOrEqual(32);
+			for (const preset of ['password-changed', 'two-factor-disabled']) {
+				const mail = await read(`dist/${locale}/${preset}.html`);
+				expect(mail, preset).toMatch(
+					new RegExp(
+						`<strong[^>]*>${lead.replace('?', '\\?')}</strong> ${rest}`,
+					),
+				);
+			}
+		},
+	);
+
+	test.each(['en', 'fr'])(
+		'sets the expiry line as a muted caption under the action in %s',
+		async (locale) => {
+			for (const preset of ['verify-email', 'reset-password', 'magic-link']) {
+				const html = await read(`dist/${locale}/${preset}.html`);
+				const at = html.indexOf('{{ expiresIn }}');
+				const open = html.lastIndexOf('<p', at);
+				const style = html.slice(open, at);
+				expect(style, preset).toContain('font-size: 12px');
+				expect(style, preset).toContain('line-height: 18px');
+				expect(style, preset).toContain('color: #');
+				expect(html.indexOf('href="{{ link }}"'), preset).toBeLessThan(at);
+			}
+		},
+	);
+
+	test('a brand colour gives the button its ground with a text at AA, and the links their colour, in light and dark', async () => {
+		// #6366f1 reads 4.47:1 with white, so mail-ui darkens the ground to
+		// #6163eb (4.5:1 or more with white); the links get their own AA shades.
+		const html = await read('dist-brand/en/verify-email.html');
+		const neutral = await read('dist/en/verify-email.html');
+		const button =
+			/<a style="([^"]*)" href="\{\{ link \}\}"/.exec(html)?.[1] ?? '';
+		expect(button).toContain('background-color: #6163eb');
+		expect(button).toContain('color: #fff;');
+		const link =
+			/<a href="\{\{ link \}\}" class="nx-dark-text-link[^"]*" style="([^"]*)"/.exec(
+				html,
+			)?.[1] ?? '';
+		expect(link).toContain('color: #5e61e5');
+		expect(html).toMatch(
+			/\.nx-dark-text-link \{\n {2}color: #7375f2 !important/,
+		);
+		expect(neutral).not.toContain('#6163eb');
+	});
 
 	test('writes each preset in each locale, with its placeholders kept', async () => {
 		const fr = await read('dist/fr/new-sign-in.html');

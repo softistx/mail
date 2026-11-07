@@ -24,6 +24,7 @@ export interface Brand {
 	readonly name: string;
 	readonly url?: string;
 	readonly supportUrl?: string;
+	readonly color?: string;
 	readonly logo?: {
 		readonly src: string;
 		readonly width?: number;

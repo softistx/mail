@@ -1524,7 +1524,7 @@ describe('dark mode: a text colour flips only if its own ground does', () => {
 	});
 
 	test("flips NxLink's text with color-info-dark: its ground (the card) always flips", () => {
-		expect(classOf('Info link', 'a')).toContain('nx-dark-text-info');
+		expect(classOf('Info link', 'a')).toContain('nx-dark-text-link');
 	});
 
 	test("flips NxStatusIndicator's info tone dot with color-info-dark, like its primary tone", () => {

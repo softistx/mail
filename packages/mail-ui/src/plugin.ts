@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { isMainThread } from 'node:worker_threads';
 import { defineMailPlugin, type MailPlugin } from '@softistx/mail-config';
 import { checkBrand, isObject } from './brand';
+import { brandColorTokens } from './color';
 import { restoreMarkers } from './markers';
 import { packagedComponents } from './packaged';
 import { themeCss } from './theme';
@@ -21,6 +22,13 @@ export interface Brand {
 	 * an optional section: docs/guide/plugin.md).
 	 */
 	readonly supportUrl?: string;
+	/**
+	 * The brand's colour, as `#rrggbb`: the button's ground (its text white or
+	 * near-black, whichever reads at AA) and the inline links', each nudged
+	 * to AA on the card in light and in dark. A `theme` token overrides it.
+	 * Absent, the theme's neutral button and blue links stay.
+	 */
+	readonly color?: string;
 	/** The header's image. Without one, the header shows the brand's name. */
 	readonly logo?: {
 		/**
@@ -131,7 +139,10 @@ export function ui(options: UiOptions): MailPlugin {
 	});
 	const context: UiContext = Object.freeze({
 		brand,
-		css: themeCss(options.theme ?? {}),
+		css: themeCss({
+			...(brand.color === undefined ? {} : brandColorTokens(brand.color)),
+			...options.theme,
+		}),
 	});
 	// A parallel build loads the config in each worker: only the main thread writes.
 	if (isMainThread) writeTypes();
