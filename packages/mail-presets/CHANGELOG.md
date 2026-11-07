@@ -1,5 +1,13 @@
 # @nxgt/mail-presets
 
+## 1.5.2
+
+### Patch Changes
+
+- [#144](https://github.com/softistx/nxgt-mail/pull/144) [`2603a74`](https://github.com/softistx/nxgt-mail/commit/2603a74ca978c8902d409197a61a830570bacda1) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Shorten the `sign-up-attempted.action` label (same key, `en` and `fr`) so it stays on one line at 360px: "Sign in or reset password", "Me connecter ou réinitialiser". The presets pick up `@softistx/mail-ui`'s polished fine print, security callout, full-width buttons below 480px, action badge and header wordmark.
+- Updated dependencies [[`2603a74`](https://github.com/softistx/nxgt-mail/commit/2603a74ca978c8902d409197a61a830570bacda1)]:
+  - @softistx/mail-ui@1.3.0
+
 ## 1.5.1
 
 ### Patch Changes
