@@ -1,5 +1,16 @@
 # @nxgt/mail-i18n
 
+## 1.2.0
+
+### Minor Changes
+
+- [#132](https://github.com/softistx/nxgt-mail/pull/132) [`03a5c76`](https://github.com/softistx/nxgt-mail/commit/03a5c76c11c337cd7344600b3b0b0fd2bbca9037) Thanks [@SteveGT96](https://github.com/SteveGT96)! - New `has(key)` in templates: `true` when `key` is a key of the catalogues in the template's locale, `false` otherwise, and it never throws. A component that writes a line only when the project has translated it uses it instead of catching the failure `t` raises for an unknown key.
+
+### Patch Changes
+
+- Updated dependencies [[`03a5c76`](https://github.com/softistx/nxgt-mail/commit/03a5c76c11c337cd7344600b3b0b0fd2bbca9037)]:
+  - @softistx/mail-config@1.2.0
+
 ## 1.1.1
 
 ### Patch Changes
