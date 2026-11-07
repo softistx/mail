@@ -91,10 +91,10 @@ reads. They need no JavaScript and no web font.
 
 | Component | Mirrors | Props (default) | Slots |
 | --- | --- | --- | --- |
-| [`NxLayout`](#nxlayout) | the app shell | `lang`, `preheader`, `width` (`600`) | default, `footer` |
+| [`NxLayout`](#nxlayout) | the app shell | `lang`, `preheader`, `width` (`600`), `kind` | default, `footer` |
 | [`NxTypography`](#nxtypography) | `Typography` | `variant` (`'normal'`), `as` | default |
-| [`NxButton`](#nxbutton) | `Button` | `href` (required), `variant` (`'filled'`), `color` (`'primary'`), `size` (`'default'`), `align` | default |
-| [`NxLink`](#nxlink) | a text link | `href` (required) | default |
+| [`NxButton`](#nxbutton) | `Button` | `href` (required), `variant` (`'filled'`), `color` (`'primary'`), `size` (`'default'`: `xs` 24, `sm` 32, `default` 36 or `lg` 40px high), `align` | default |
+| [`NxLink`](#nxlink) | a text link | `href` (required), `underline` (`false`) | default |
 | [`NxSeparator`](#nxseparator) | `Separator` | — | — |
 | [`NxCard`](#nxcard-and-its-parts) | `Card` | — | default: its parts |
 | `NxCardHeader` | `CardHeader` | `title`, `description` | default, `action` |
@@ -106,6 +106,7 @@ reads. They need no JavaScript and no web font.
 | [`NxStatusIndicator`](#nxstatusindicator) | `StatusIndicator` | `tone` (`'neutral'`) | default |
 | [`NxSummaryData`](#nxsummarydata) | `SummaryData` | `data` (`[]`), `inline` (`false`), `showEmpty` (`false`) | — |
 | [`NxCode`](#nxcode) | — (e-mail's own) | — | default |
+| [`NxKindBadge`](#nxkindbadge) | — (e-mail's own) | `kind` (required), `glyph` | — |
 | [`NxTable`](#nxtable-and-its-parts) | `Table` | — | default: its parts |
 | `NxTableHeader`, `NxTableBody`, `NxTableFooter` | `TableHeader`, `TableBody`, `TableFooter` | — | default: `NxTableRow`s |
 | `NxTableRow`, `NxTableHead`, `NxTableCell`, `NxTableCaption` | `TableRow`, `TableHead`, `TableCell`, `TableCaption` | — | default |
@@ -168,6 +169,7 @@ in its `<style>`.
 | --- | --- | --- | --- |
 | `lang` | `string` | the template's `locale` with `@softistx/mail-i18n`, else `'en'` | `<html lang>` |
 | `preheader` | `string` | none | The text a client shows beside the subject, before the e-mail is opened (Maizzle's `<Preheader>`) |
+| `kind` | `'security' \| 'success' \| 'action'` | none | A round [`NxKindBadge`](#nxkindbadge) at the top of the card, above the content |
 | `width` | `number` | `600` | The card's maximum width, in pixels — and the fixed width of the table Outlook on Windows draws, since it ignores a maximum width |
 
 | Slot | Default content |
@@ -179,7 +181,10 @@ Under the footer slot, the brand's name is always written, linked to
 `brand.url` when there is one.
 
 The page behind the card is `paper` (5% of the primary colour over the
-background), the card `card` with a `border` line and `rounded-xl` corners.
+background), the card `card` with a 1px `border` line, `rounded-xl` corners
+(14px), material's card shadow and 32px of padding (24px under 600px). The
+page has 40px above and below and 16px at the sides; the text is 16px on a
+24px line.
 The layout declares `<meta name="color-scheme" content="light">`: there is no
 dark version — see [The theme](theme.md#light-only).
 
@@ -252,24 +257,55 @@ Maizzle's `<Button>`, which pads it for Outlook.
 | `tonal` | The colour at 15% over the background, with the colour as text |
 | `outlined` | Transparent, a 1px border of the colour at 50%, the colour as text |
 | `ghost` | Transparent, foreground text; `color` is ignored |
-| `link` | No padding, no background: the colour as text, not underlined |
+| `link` | No background: the colour as text, not underlined at rest and underlined on hover (4px offset) |
 
-| `size` | Padding | Text |
-| --- | --- | --- |
-| `xs` | `px-2 py-1` | `text-xs` |
-| `sm` | `px-3 py-2` | `text-sm` |
-| `default` | `px-4 py-2.5` | `text-sm` |
-| `lg` | `px-6 py-3` | `text-sm` |
+`tonal`, `outlined` and `link` write their label in `color-primary-text`
+(the primary mixed 90% with black), as material does; a `filled` button
+darkens to `color-primary-hover` on hover, in the clients that support it.
 
-Every variant but `link` is `rounded-full`, as in material-vue. The Outlook
-padding for each size is set for you. In an
+| `size` | Height | Padding | Text | Weight | Radius |
+| --- | --- | --- | --- | --- | --- |
+| `xs` | 24px | `4px 12px` | 12px on 16px | 560 | 12px |
+| `sm` | 32px | `6px 16px` | 14px on 20px | 580 | 16px |
+| `default` | 36px | `8px 18px` | 14px on 20px | 600 | 18px |
+| `lg` | 40px | `8px 24px` | 16px on 24px | 620 | 20px |
+
+These are material's button sizes: the padding plus the line height make the
+height (a client ignores `height` on a link) and the radius is half of it, so
+every variant is a pill. Classic Outlook draws a square corner and no hover;
+its padding for each size is set for you. In an
 [`NxButtonGroup`](#nxbuttongroup), a button is `rounded` and, unless it says
 its `variant`, `tonal` — `filled` when marked `data-state="active"`.
 
+## NxKindBadge
+
+What an e-mail is about, as a 44px round badge with a glyph, above its title:
+`NxLayout`'s `kind` writes one at the top of the card, and `NxKindBadge`
+writes one anywhere. Its glyph is decoration (`aria-hidden`): the title says
+what it means. Classic Outlook draws it as a tinted square.
+
+```vue
+<template>
+  <NxLayout kind="security">
+    <NxTypography variant="headline-small">New sign-in</NxTypography>
+  </NxLayout>
+</template>
+```
+
+| Prop | Type | Default | Effect |
+| --- | --- | --- | --- |
+| `kind` | `'security' \| 'success' \| 'action'` | required | `security`: amber ground, `⚠︎`. `success`: green, `✓`. `action`: `muted`, `→` (`←` in a right-to-left e-mail) |
+| `glyph` | `string` | by kind | A glyph of your own. Known when the e-mail is built: a placeholder fails the build |
+
+The colours are the `color-kind-*` tokens (see [The theme](theme.md)), with
+dark twins; `warning` fails WCAG AA at 15%, hence tokens of their own.
+
 ## NxLink
 
-A link in running text, in material-vue's link colour (`info`), underlined —
-a phone has no hover to reveal it.
+A link in running text, as material's prose link: the `info` colour, no
+underline at rest, and on hover an underline (4px offset) over a tint of the
+colour. A phone has no hover, so where colour alone must not tell the link
+from its text, pass `underline`.
 
 ```vue
 <template>
@@ -282,6 +318,7 @@ a phone has no hover to reveal it.
 | Prop | Type | Default | Effect |
 | --- | --- | --- | --- |
 | `href` | `string` | — (required) | Where it goes |
+| `underline` | `boolean` | `false` | Underline it at rest too |
 
 ## NxSeparator
 
@@ -462,9 +499,11 @@ A row without a value (`undefined`, `null`, `''`) is left out, unless
 
 ## NxCode
 
-A code the reader types in, such as a one-time code: large, spaced, in
-monospace, centred on the `muted` background. It has no material-vue
-counterpart.
+A code the reader types in, such as a one-time code: 32px on a 40px line,
+bold, in monospace, spaced by 0.25em, centred on the `muted` background in a
+`rounded-xl` box with 20px and 24px of padding. It has no material-vue
+counterpart. Never write real spaces between the digits: the code is copied
+whole.
 
 ```vue
 <template>

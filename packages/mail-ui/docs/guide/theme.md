@@ -56,13 +56,16 @@ Name a token in `theme` without its `--`: `--color-primary` is
 | `color-accent`, `color-accent-foreground` | light grey, near black | `bg-accent` in your markup |
 | `color-error`, `color-success`, `color-info`, `color-warning` | red, teal, blue, orange | The status colours |
 | `color-error-foreground`, … `color-warning-foreground` | near white | Text on a status colour |
+| `color-primary-text` | primary mixed 90% with black | The label of a tonal, outlined or link `NxButton`; `-dark` follows `color-primary-dark` |
+| `color-primary-hover` | primary mixed 90% with black | A filled `NxButton` under the pointer |
+| `color-kind-security`, `color-kind-success`, `color-kind-action` and their `-foreground` | amber, green, `muted` and their text | `NxKindBadge`'s ground and glyph; each has `-dark` and `-foreground-dark` twins (dark amber, dark green, the muted pair) |
 | `color-border` | light grey | Card, separator, table and outlined borders |
 | `color-paper` | 5% primary over background | The page behind the layout's card |
 | `color-<colour>-5`, `-10`, `-15`, `-20`, `-25`, `-40`, `-50` | the colour mixed over background | Tints — see below |
 | `color-background-dark`, `color-foreground-dark`, `color-card-dark`, `color-card-foreground-dark`, `color-accent-dark`, `color-accent-foreground-dark`, `color-border-dark`, `color-paper-dark` | `@nxgt/material-vue`'s dark values | Shown under dark mode — see [Dark mode](dark-mode.md) |
 | `color-primary-dark`, `color-primary-foreground-dark` | their light value | **Optional.** Shown under dark mode once set, its tints too — see [Dark mode](dark-mode.md#which-tokens-have-a-dark-value) |
 | `color-muted-dark`, `color-muted-foreground-dark` | their light value | **Optional.** Shown under dark mode once set — see [Dark mode](dark-mode.md#which-tokens-have-a-dark-value) |
-| `color-info-dark`, `color-info-foreground-dark` | their light value | **Optional.** Shown under dark mode once set — `NxLink` and `NxStatusIndicator`'s `info` tone — see [Dark mode](dark-mode.md#which-tokens-have-a-dark-value) |
+| `color-info-dark`, `color-info-foreground-dark` | `#54a2ff`, their light value | Shown under dark mode — `NxLink` and `NxStatusIndicator`'s `info` tone — see [Dark mode](dark-mode.md#which-tokens-have-a-dark-value) |
 
 The exact values are in the file itself:
 

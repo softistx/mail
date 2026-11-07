@@ -5,7 +5,12 @@ no dates here, and the version something shipped in is the only number.
 
 ## Now
 
-Nothing between releases.
+- **Modern look** ([#127](https://github.com/softistx/nxgt-mail/issues/127)) —
+  buttons, links and the OTP code drawn as `@softistx/material` draws them
+  (its sizes, weights, pill radius, hover and link underline), a card with
+  material's radius, border and shadow, and a round `NxKindBadge` (`security`,
+  `success`, `action`) at the top of the card through `NxLayout`'s `kind`.
+  First slice, [#128](https://github.com/softistx/nxgt-mail/issues/128).
 
 ## Next
 
@@ -70,8 +75,9 @@ before is in the [CHANGELOG](../CHANGELOG.md).
   both on a ground that always flips — carry it; `NxAlert`'s `info` variant
   and `NxTimeline`'s `info` marker keep the light colour, since their own
   ground has no dark twin. Reported by a consumer measuring `NxLink`'s
-  default contrast: 2.63:1 on the light card, 6.78:1 on the dark one — no
-  single `color-info` clears WCAG AA's 4.5:1 on both. See
+  default contrast: at v1.0.0, 2.63:1 on the light card and 6.78:1 on the dark
+  one — no single `color-info` cleared WCAG AA's 4.5:1 on both (the default is
+  now `#005bb4` in light and `#54a2ff` in dark, both over it). See
   [Dark mode](guide/dark-mode.md#which-tokens-have-a-dark-value).
 - **The optional dark tokens reach every remaining component, v0.7.0** —
   `color-primary-dark`/`color-primary-foreground-dark` now also carries

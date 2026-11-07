@@ -5,6 +5,9 @@
 		"body": "Vous pouvez vous connecter avec le code ci-dessous.",
 		"action": "Ouvrir mon compte"
 	},
+	"modern": {
+		"subject": "Votre connexion"
+	},
 	"gallery": {
 		"subject": "Votre facture"
 	},

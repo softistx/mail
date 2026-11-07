@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { getCurrentInstance } from 'vue';
-import { dirOf, useUi } from './ui';
+import { dirOf, type MailKind, useUi } from './ui';
 
 /**
  * The page of an e-mail: the brand's header, the content on a card, and a
@@ -15,6 +15,8 @@ const props = withDefaults(
 		preheader?: string;
 		/** The width of the card, in pixels. */
 		width?: number;
+		/** What the e-mail is about: a badge at the top of the card. */
+		kind?: MailKind;
 	}>(),
 	{ width: 600 },
 );
@@ -51,7 +53,7 @@ const why =
       <Preheader v-if="preheader">{{ preheader }}</Preheader>
       <table class="w-full bg-paper nx-dark-bg-paper font-sans" role="presentation" cellpadding="0" cellspacing="0" :dir="dir">
         <tr>
-          <td align="center" class="px-4 py-8">
+          <td align="center" class="px-4 py-10">
             <Container :width="width">
             <table class="w-full" role="presentation" cellpadding="0" cellspacing="0" :dir="dir">
               <tr>
@@ -75,7 +77,8 @@ const why =
                 </td>
               </tr>
               <tr>
-                <td class="rounded-xl border border-solid border-border nx-dark-border-border bg-card nx-dark-bg-card p-8 text-sm text-card-foreground nx-dark-text-card-foreground shadow-sm">
+                <td class="rounded-xl border border-solid border-border nx-dark-border-border bg-card nx-dark-bg-card p-8 max-[600px]:p-6 text-base leading-6 text-card-foreground nx-dark-text-card-foreground shadow-[0_1px_2px_0_rgb(0_0_0/0.05)]">
+                  <NxKindBadge v-if="kind" :kind="kind" />
                   <slot />
                 </td>
               </tr>

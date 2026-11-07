@@ -9,7 +9,7 @@ import {
 } from './ui';
 
 /**
- * material-vue's Button as a link: its variants, colours and sizes, on
+ * material's Button as a link: its variants, colours and sizes, on
  * Maizzle's `<Button>`, which pads it for Outlook. Named `nx-button.vue`,
  * not `button.vue`: there, Vue would read `<Button>` as this file itself.
  *
@@ -38,37 +38,48 @@ const EXTRA: Record<ColourVariant, string> = {
 	tonal: '',
 	outlined: 'bg-transparent',
 	ghost: 'bg-transparent',
-	link: 'no-underline',
+	link: 'bg-transparent no-underline hover:underline underline-offset-4',
 };
 
-/** Padding, and the Outlook values Maizzle's Button derives the same padding from. */
+/**
+ * material's Button sizes (button.variants.ts): the height is the padding
+ * plus an explicit line height, since a client ignores `height` on an `<a>`;
+ * the radius is half the height. `msoPt` is the vertical padding, `msoPb`
+ * twice that less 1px, and `msoPx` the horizontal padding as a percentage of
+ * the font size: what Maizzle's Button derives the same padding from in
+ * classic Outlook, which draws a square corner.
+ */
 const SIZE: Record<
 	Size,
 	{ class: string; msoPt: string; msoPb: string; msoPx: number }
 > = {
 	xs: {
-		class: 'px-2 py-1 text-xs leading-4',
+		class:
+			'rounded-[12px] px-3 py-1 text-[12px] leading-[16px] tracking-[0.0417em] font-[560]',
 		msoPt: '4px',
 		msoPb: '7px',
-		msoPx: 67,
+		msoPx: 100,
 	},
 	sm: {
-		class: 'px-3 py-2 text-sm leading-4',
-		msoPt: '8px',
-		msoPb: '15px',
-		msoPx: 86,
-	},
-	default: {
-		class: 'px-4 py-2.5 text-sm leading-4',
-		msoPt: '10px',
-		msoPb: '19px',
+		class:
+			'rounded-[16px] px-4 py-1.5 text-[14px] leading-[20px] tracking-[0.0071em] font-[580]',
+		msoPt: '6px',
+		msoPb: '11px',
 		msoPx: 114,
 	},
+	default: {
+		class:
+			'rounded-[18px] px-[18px] py-2 text-[14px] leading-[20px] tracking-[0.0071em] font-[600]',
+		msoPt: '8px',
+		msoPb: '15px',
+		msoPx: 129,
+	},
 	lg: {
-		class: 'px-6 py-3 text-sm leading-4',
-		msoPt: '12px',
-		msoPb: '23px',
-		msoPx: 171,
+		class:
+			'rounded-[20px] px-6 py-2 text-[16px] leading-[24px] tracking-[0.0094em] font-[620]',
+		msoPt: '8px',
+		msoPb: '15px',
+		msoPx: 150,
 	},
 };
 
@@ -86,9 +97,7 @@ const resolved = computed<ColourVariant>(
 const size = computed(() => SIZE[props.size]);
 const classes = computed(() =>
 	twMerge(
-		resolved.value === 'link'
-			? 'font-medium font-sans'
-			: `rounded-full font-medium font-sans ${size.value.class}`,
+		`inline-block font-sans ${size.value.class}`,
 		inGroup && resolved.value !== 'link' ? 'rounded' : '',
 		colourVariant(resolved.value, props.color),
 		EXTRA[resolved.value],

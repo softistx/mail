@@ -137,11 +137,13 @@ its slots.
 ### The components
 
 Each one mirrors the `@nxgt/material-vue` component of the same name, without
-the `Nx` — except `NxSpacer` and `NxCode`, the e-mail's own:
+the `Nx` — except `NxSpacer`, `NxCode` and `NxKindBadge`, the e-mail's own:
 
-- **Page and text** — `NxLayout`, `NxTypography`, `NxLink`, `NxSeparator`,
-  `NxSpacer`, `NxExtendedLabel`, `NxHighlightText`, `NxKbd`, `NxCode`.
-- **Buttons** — `NxButton`, `NxLinkButton`, `NxIconButton`, `NxButtonGroup`.
+- **Page and text** — `NxLayout` (with `kind` for a badge above the title),
+  `NxTypography`, `NxLink`, `NxSeparator`, `NxSpacer`, `NxExtendedLabel`,
+  `NxHighlightText`, `NxKbd`, `NxCode`, `NxKindBadge`.
+- **Buttons** — `NxButton` (sizes and colours as `@softistx/material`'s),
+  `NxLinkButton`, `NxIconButton`, `NxButtonGroup`.
 - **Boxes and statuses** — `NxCard` and its parts, `NxActionCard`,
   `NxFigure`, `NxBadge`, `NxCountBadge`, `NxAlert`, `NxBanner`,
   `NxStatusIndicator`, `NxChip`.
@@ -154,6 +156,17 @@ the `Nx` — except `NxSpacer` and `NxCode`, the e-mail's own:
   `NxAttributes`, `NxPostalAddress`, `NxOpeningHours`, `NxContacts`,
   `NxFileList` (attachments or downloads), `NxRating` (read only, or a row of
   review links).
+
+A badge above the title, and a link that keeps its underline:
+
+```vue
+<template>
+  <NxLayout kind="security">
+    <NxTypography variant="headline-small">New sign-in</NxTypography>
+    <NxLink href="https://acme.example/help" underline>Need help?</NxLink>
+  </NxLayout>
+</template>
+```
 
 ```vue
 <template>
@@ -243,16 +256,15 @@ Override a dark value the same way you override a light one — the same
 ui({ brand: { name: 'Acme' }, theme: { 'color-background-dark': '#0b1220' } });
 ```
 
-`color-primary`/`color-primary-foreground`, `color-muted`/
-`color-muted-foreground` and `color-info`/`color-info-foreground` have no dark
-value by default — a project that never sets their `-dark` twins reaches dark
+`color-primary`/`color-primary-foreground` and `color-muted`/
+`color-muted-foreground` have no dark value by default — a project that never sets their `-dark` twins reaches dark
 mode with the light value unchanged, exactly as before these tokens existed.
 Set the primary pair when a near-black brand primary would otherwise melt into
 the dark card — its tints (`bg-primary-15`, `border-primary-50`, …) follow it
 too — the muted pair when a dark card needs its own step above it, and the
-info pair when `NxLink`'s default (2.63:1 on the light card, 6.78:1 on the
-dark one) needs a value that clears WCAG AA's 4.5:1 on both sides, which no
-single `color-info` can:
+info pair when your own `color-info` needs a dark value of its own: the
+defaults, `#005bb4` (6.66:1 on the light card) and `#54a2ff` (6.78:1 on the
+dark one), both clear WCAG AA's 4.5:1, but a brand's `color-info` may not:
 
 ```ts
 ui({
@@ -395,6 +407,15 @@ naming the tag and the file:
 the plugin or the components folder that brings it`. Correct the tag, or
 bring its component. It fails under `NODE_ENV=production` too.
 
+**A link is underlined on hover only, as in material.** `NxLink` and
+`NxButton variant="link"` show no underline at rest: a phone has no hover, so
+the link differs from its text by colour alone (3.02:1 with the default
+theme). Pass `underline` to `NxLink` where colour alone must not carry it.
+
+**A `NxKindBadge` needs its `kind`** (`security`, `success` or `action`), and
+its `glyph`, if you give one, must be known when the e-mail is built: a
+placeholder there fails the build.
+
 **With `@softistx/mail-i18n`, give it the shared messages.** `<NxLayout>` calls
 `t('common.footer.why')` once the i18n plugin is listed, and the build fails
 with `calls t('common.footer.why'), which is not a key of the catalogues`
@@ -458,13 +479,14 @@ that fails the typecheck the moment it stops holding:
 The same file holds the calls that must keep compiling: a refusal that refuses
 the correct call is a bug.
 
-**2 template mistakes, 2 refused** by `.maizzle/nxgt-mail-ui.d.ts`, each
+**3 template mistakes, 3 refused** by `.maizzle/nxgt-mail-ui.d.ts`, each
 measured by a `@vue-expect-error` in
 [`test/fixture/types/refusals.vue`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-ui/test/fixture/types/refusals.vue),
 checked by `vue-tsc` after `maizzle prepare` (`bun run typecheck:templates`):
 
 1. A field the brand does not have (`brand.nmae`).
 2. `brand.logo.src` without `?.`: the logo is optional.
+3. A badge `kind` that is not `security`, `success` or `action` (`<NxKindBadge kind="danger" />`).
 
 A theme token is a `string`: whether `theme.css` declares it is checked when
 `ui()` is called. A component's props are not in this count: Maizzle declares

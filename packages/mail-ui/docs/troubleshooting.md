@@ -53,6 +53,8 @@ The samples below use the locales `en` and `fr`, the template
 - [`NxLayout: width must be a number known when the e-mail is built — a placeholder is filled only when it is sent`](#nxlayout-width-must-be-a-number-known-when-the-e-mail-is-built--a-placeholder-is-filled-only-when-it-is-sent)
 - [`NxCountBadge: count must be a number known when the e-mail is built — a placeholder is filled only when it is sent`](#nxcountbadge-count-must-be-a-number-known-when-the-e-mail-is-built--a-placeholder-is-filled-only-when-it-is-sent)
 - [`NxIconButton: icon must be known when the e-mail is built — a placeholder is filled only when it is sent`](#nxiconbutton-icon-must-be-known-when-the-e-mail-is-built--a-placeholder-is-filled-only-when-it-is-sent)
+- [`NxKindBadge: glyph must be known when the e-mail is built — a placeholder is filled only when it is sent`](#nxkindbadge-glyph-must-be-known-when-the-e-mail-is-built--a-placeholder-is-filled-only-when-it-is-sent)
+- [`NxKindBadge: kind must be security, success or action, not danger`](#nxkindbadge-kind-must-be-security-success-or-action-not-danger)
 - [`NxHighlightText: query must be text known when the e-mail is built — a placeholder is filled only when it is sent`](#nxhighlighttext-query-must-be-text-known-when-the-e-mail-is-built--a-placeholder-is-filled-only-when-it-is-sent)
 - [`NxRating: modelValue must be a number known when the e-mail is built — a placeholder is filled only when it is sent`](#nxrating-modelvalue-must-be-a-number-known-when-the-e-mail-is-built--a-placeholder-is-filled-only-when-it-is-sent)
 - [`NxEventChip: color must be a colour of the theme, as success, or a hex colour, as #0f766e — the build mixes its tint`](#nxeventchip-color-must-be-a-colour-of-the-theme-as-success-or-a-hex-colour-as-0f766e--the-build-mixes-its-tint)
@@ -509,6 +511,41 @@ recipient, write it in an `<NxBadge>`, whose text a placeholder fills:
 </template>
 ```
 
+### `NxKindBadge: glyph must be known when the e-mail is built — a placeholder is filled only when it is sent`
+
+**When:** `maizzle build`, on a template whose `<NxKindBadge>` has a
+placeholder in its `glyph`: `<NxKindBadge kind="action" :glyph="placeholder('mark')" />`.
+**Why:** the glyph is written into the badge when the e-mail is built; a
+placeholder is only filled when it is sent, and a badge is decoration a
+recipient's value should not decide. The build stops rather than write
+`{{ mark }}` in a circle.
+**Fix:** give a glyph known at build time, or leave `glyph` out for the kind's
+own (`⚠︎`, `✓`, `→`):
+
+```vue
+<template>
+  <NxKindBadge kind="action" glyph="+" />
+</template>
+```
+
+### `NxKindBadge: kind must be security, success or action, not danger`
+
+**When:** `maizzle build`, on a template whose `<NxKindBadge>` or
+`<NxLayout kind>` names a kind the badge does not have (`danger`, or a typo).
+The message ends with the value it got.
+**Why:** each kind has its own ground, glyph and dark colours (the
+`color-kind-*` tokens); no other name has any. The editor refuses the same
+mistake at type-check time.
+**Fix:** use `security`, `success` or `action`:
+
+```vue
+<template>
+  <NxLayout kind="security">
+    <NxTypography>New sign-in</NxTypography>
+  </NxLayout>
+</template>
+```
+
 ### `NxHighlightText: query must be text known when the e-mail is built — a placeholder is filled only when it is sent`
 
 **When:** `maizzle build`, on a template whose `<NxHighlightText>` has a
@@ -878,12 +915,12 @@ existed.
 **When:** `<NxLink>` (or `<NxStatusIndicator tone="info">`) is hard to read
 against the card, in light mode, in dark mode, or a `color-info` you raised to
 fix one made the other worse.
-**Why:** the default `color-info` (`#54a2ff`, material-vue's link colour)
-measures 2.63:1 against the light card (white) — short of WCAG AA's 4.5:1
-body-text minimum — but 6.78:1 against the default dark card. Raising
-`color-info` to pass the light side pushes the dark side's contrast down, not
-up, since a darker blue reads worse against a dark card: no single value
-clears 4.5:1 on both.
+**Why:** the defaults pass: `color-info` is `#005bb4` in light mode (6.66:1
+on the white card, 6.17:1 on the page) and `color-info-dark` is `#54a2ff` in
+dark mode (6.78:1 on the default dark card), both over WCAG AA's 4.5:1. A
+`color-info` of your own can fail on one side: raising it for the light card
+pushes the dark side's contrast down, since a darker blue reads worse against
+a dark card.
 **Fix:** give dark mode its own value with `color-info-dark` (and, for text on
 an info-coloured ground, `color-info-foreground-dark`), rather than reusing
 `color-info`:

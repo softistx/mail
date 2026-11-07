@@ -90,24 +90,54 @@ export function colourVariant(variant: ColourVariant, color: Color): string {
 		case 'filled':
 			if (color === 'default') return 'bg-foreground text-background';
 			return color === 'primary'
-				? 'bg-primary nx-dark-bg-primary text-primary-foreground nx-dark-text-primary-foreground'
+				? 'bg-primary nx-dark-bg-primary hover:bg-primary-hover text-primary-foreground nx-dark-text-primary-foreground'
 				: `bg-${color} text-${color}-foreground`;
 		case 'tonal':
 			return color === 'primary'
-				? 'bg-primary-15 nx-dark-bg-primary-15 text-primary nx-dark-text-primary'
+				? 'bg-primary-15 nx-dark-bg-primary-15 text-primary-text nx-dark-text-primary-text'
 				: `bg-${token(color)}-15 text-${token(color)}`;
 		case 'outlined':
 			return color === 'primary'
-				? 'border border-solid border-primary-50 nx-dark-border-primary-50 text-primary nx-dark-text-primary'
+				? 'border border-solid border-primary-50 nx-dark-border-primary-50 text-primary-text nx-dark-text-primary-text'
 				: `border border-solid border-${token(color)}-50 text-${token(color)}`;
 		case 'ghost':
 			return 'text-foreground';
 		case 'link':
 			return color === 'primary'
-				? 'text-primary nx-dark-text-primary'
+				? 'text-primary-text nx-dark-text-primary-text'
 				: `text-${token(color)}`;
 	}
 }
+
+/** What an e-mail is about, as `NxKindBadge` and `NxLayout`'s `kind` say. */
+export type MailKind = 'security' | 'success' | 'action';
+
+/**
+ * The look of each kind: its ground and glyph colours (light, with the dark
+ * twin class), and the glyph, which reads `←` instead of `→` in a
+ * right-to-left e-mail.
+ */
+export const KIND_LOOK: Record<
+	MailKind,
+	{ class: string; glyph: string; rtlGlyph?: string }
+> = {
+	security: {
+		class:
+			'bg-kind-security nx-dark-bg-kind-security text-kind-security-foreground nx-dark-text-kind-security',
+		glyph: '\u26A0\uFE0E',
+	},
+	success: {
+		class:
+			'bg-kind-success nx-dark-bg-kind-success text-kind-success-foreground nx-dark-text-kind-success',
+		glyph: '\u2713',
+	},
+	action: {
+		class:
+			'bg-kind-action nx-dark-bg-kind-action text-kind-action-foreground nx-dark-text-kind-action',
+		glyph: '\u2192',
+		rtlGlyph: '\u2190',
+	},
+};
 
 /**
  * The components a slot holds, out of any `v-for` fragment, without its text
