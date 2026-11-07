@@ -422,7 +422,7 @@ not a component either: Maizzle passes `amp-*` through, and
 The message names your locale and template; the key starts `common.`.
 
 **When:** `maizzle build`, on the first template that uses `<NxLayout>` (its
-footer calls `t('common.footer.why')`, and, for `en` and `fr`,
+footer calls `t('common.footer.why')`, and, with `sentBy`,
 `t('common.footer.sent-by')`; with `brand.supportUrl`, in every locale,
 `t('common.footer.help')` and `t('common.footer.help-text')`), or an `<NxAvatarGroup>` hiding avatars
 past its `max` (its `+N` calls `t('common.avatar-group.more')`), an
@@ -467,9 +467,11 @@ The message names the locale that lacks the key; the key is one of
 
 **When:** `maizzle build`, in a project that writes the `common.footer.*` keys
 itself (its own `locales/<locale>.json`, as an `ar` or `de` project does) and
-gave one locale the new footer key but not another.
+gave one locale the new footer key but not another, or set `<NxLayout sentBy>`
+where the key is missing.
 **Why:** `@softistx/mail-i18n` compares every locale with the fallback
-locale's keys. `en` and `fr` need `common.footer.sent-by` (or `sentBy` off);
+locale's keys. Without `sentBy`, the footer shows "Sent by" only where the
+key exists; with `sentBy`, it needs `common.footer.sent-by`;
 the help keys are needed in every locale as soon as `brand.supportUrl` is set.
 **Fix:** write the key in the locale named, or take it out of the others:
 

@@ -1767,3 +1767,47 @@ describe('a locale the shared messages do not cover', () => {
 		expect(de).not.toContain('Sent by');
 	}, 60_000);
 });
+
+describe('an en project whose own catalogues lack common.footer.sent-by', () => {
+	const root = `${cases}/brand-en-own`;
+	afterAll(
+		() => process.env.KEEP || rmSync(root, { recursive: true, force: true }),
+	);
+	const write = (layout: string) => {
+		rmSync(root, { recursive: true, force: true });
+		const files: Record<string, string> = {
+			'maizzle.config.ts': [
+				"import { defineMailConfig } from '@softistx/mail-config';",
+				"import { i18n } from '@softistx/mail-i18n';",
+				"import { ui } from '../../../src/index';",
+				"export default defineMailConfig({ plugins: [ui({ brand: { name: 'Acme', url: 'https://acme.example' } }), i18n({ locales: ['en'] })] });",
+			].join('\n'),
+			'locales/en.json': JSON.stringify({
+				welcome: { subject: 'Welcome' },
+				common: { footer: { why: 'You have an account with {brand}.' } },
+			}),
+			'emails/welcome.vue': `<template>${layout}<NxTypography>Hi</NxTypography></NxLayout></template>`,
+		};
+		for (const [path, content] of Object.entries(files)) {
+			mkdirSync(dirname(`${root}/${path}`), { recursive: true });
+			writeFileSync(`${root}/${path}`, content);
+		}
+	};
+
+	test('keeps building, with no "Sent by" line', async () => {
+		write('<NxLayout>');
+		await build(root);
+		const en = await Bun.file(`${root}/dist/en/welcome.html`).text();
+		expect(en).toContain('You have an account with Acme.');
+		expect(en).not.toContain('Sent by');
+	}, 60_000);
+
+	test('fails with sentBy, naming the key', async () => {
+		write('<NxLayout :sent-by="true">');
+		const { code, output } = await run(root, 'build');
+		expect(code).not.toBe(0);
+		expect(output).toContain(
+			"calls t('common.footer.sent-by'), which is not a key of the catalogues",
+		);
+	}, 60_000);
+});

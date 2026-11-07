@@ -92,8 +92,9 @@ files, unless given `empty`, `common.file-list.download` its link, and
 ## The footer's three new keys
 
 `common.footer.sent-by` is the line under the reason, with the brand linked
-when `brand.url` is set. `<NxLayout>` calls it for `en` and `fr` only (or
-with `sentBy`), so a project in another locale needs no key for it.
+when `brand.url` is set. `<NxLayout>` writes it when your catalogues have the
+key, and shows the bare name when they do not; `<NxLayout sentBy>` fails the
+build without the key.
 `common.footer.help` and `common.footer.help-text` are called only when
 `brand.supportUrl` is set — in every locale of the project, since a missing
 key fails the build. `help-text` is the one line of the `.txt` that carries

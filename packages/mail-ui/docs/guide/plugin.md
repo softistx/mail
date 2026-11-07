@@ -117,8 +117,9 @@ footer holds, in order:
 1. the reason (`reason` of `<NxLayout>`, default `common.footer.why`);
 2. "Sent by {brand}" (`common.footer.sent-by`), the name linked when
    `brand.url` is set. `<NxLayout sentBy>` forces it on or off; by default it
-   is on for `en` and `fr` only, whose messages `uiCatalogues` ships, so a
-   project in another locale builds without the key and shows the bare name;
+   is on when the project's catalogues have the key (`uiCatalogues` has it for
+   `en` and `fr`), and a project without it keeps building and shows the bare
+   name. `sentBy` set to `true` fails the build when the key is missing;
 3. the help link, when `brand.supportUrl` is set: "Need help? Contact us"
    (`common.footer.help`) in the HTML, and the line "Need help? {url}"
    (`common.footer.help-text`) in the `.txt`. Unlike the other two, this one

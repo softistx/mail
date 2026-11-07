@@ -21,9 +21,9 @@ const props = withDefaults(
 		reason?: string;
 		/**
 		 * Whether the footer says "Sent by {brand}" (`common.footer.sent-by`)
-		 * instead of the bare name. Default: true for `en` and `fr`, whose
-		 * messages `uiCatalogues` ships, so a project in another locale builds
-		 * without writing the key.
+		 * instead of the bare name. Default: true when the catalogues have the
+		 * key (`uiCatalogues` does for `en` and `fr`), so a project without it
+		 * keeps building. `true` fails the build when the key is missing.
 		 */
 		sentBy?: boolean;
 	}>(),
@@ -54,16 +54,43 @@ const why =
 				brand: brand.name,
 			})
 		: null);
-const language = (hasT ? localeOf(globals) : lang).split('-')[0]?.toLowerCase();
-const sentBy =
-	props.sentBy ?? (hasT ? language === 'en' || language === 'fr' : language === 'en');
 // The brand is a link when it has a url, so the message is cut around it.
 const BRAND = '\u0000';
-const sentByParts = sentBy
-	? sharedMessage(globals, 'common.footer.sent-by', `Sent by ${BRAND}`, {
-			brand: BRAND,
-		}).split(BRAND)
-	: null;
+const sentByArgs = { brand: BRAND };
+const sentByFallback = `Sent by ${BRAND}`;
+/**
+ * `sentBy` not passed: the line shows when the project's catalogues have
+ * `common.footer.sent-by`, so a project without it keeps building. Only the
+ * i18n plugin's "not a key" refusal is read as absent; any other error stands.
+ */
+function sentByDefault(): string | null {
+	if (!hasT) {
+		return (lang.split('-')[0]?.toLowerCase() ?? '') === 'en'
+			? sentByFallback
+			: null;
+	}
+	try {
+		return (globals.t as (key: string, args: object) => string)(
+			'common.footer.sent-by',
+			sentByArgs,
+		);
+	} catch (error) {
+		if (
+			error instanceof Error &&
+			error.message.includes('which is not a key of the catalogues')
+		) {
+			return null;
+		}
+		throw error;
+	}
+}
+const sentByText =
+	props.sentBy === undefined
+		? sentByDefault()
+		: props.sentBy
+			? sharedMessage(globals, 'common.footer.sent-by', sentByFallback, sentByArgs)
+			: null;
+const sentByParts = sentByText === null ? null : sentByText.split(BRAND);
 const helpLabel = brand.supportUrl
 	? sharedMessage(globals, 'common.footer.help', 'Need help? Contact us')
 	: '';

@@ -418,6 +418,10 @@ theme). Pass `underline` to `NxLink` where colour alone must not carry it.
 its `glyph`, if you give one, must be known when the e-mail is built: a
 placeholder there fails the build.
 
+**"Sent by {brand}" shows only when the catalogues have `common.footer.sent-by`**
+(`uiCatalogues` does, in `en` and `fr`): a project without the key keeps
+building, with the bare name. `<NxLayout sentBy>` demands it.
+
 **A send-time logo or help link is an optional section: resolve it, or pass
 the value.** With `logo.src: '{{ logoUrl }}'` (or `supportUrl: '{{ supportUrl }}'`)
 the layout writes the logo between `<!--nx:if logoUrl-->` and
