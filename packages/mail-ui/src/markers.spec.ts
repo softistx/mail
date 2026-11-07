@@ -7,7 +7,9 @@ describe('restoreMarkers', () => {
 			restoreMarkers(
 				'<!--nx:end\nlogoUrl--><!--nx:unless\n  logoUrl-->x<!--nx:if logoUrl\n-->',
 			),
-		).toBe('<!--nx:end logoUrl--><!--nx:unless logoUrl-->x<!--nx:if logoUrl-->');
+		).toBe(
+			'<!--nx:end logoUrl--><!--nx:unless logoUrl-->x<!--nx:if logoUrl-->',
+		);
 	});
 
 	test('leaves other comments alone', () => {

@@ -5,7 +5,8 @@
  * both do it. The marker grammar is exact bytes, so `ui()` writes each marker
  * back on one line once the build's transformers are done.
  */
-const BROKEN_MARKER = /<!--\s*(nx:(?:if|unless|end))\s+([a-z][a-zA-Z0-9]*)\s*-->/g;
+const BROKEN_MARKER =
+	/<!--\s*(nx:(?:if|unless|end))\s+([a-z][a-zA-Z0-9]*)\s*-->/g;
 
 /** Puts every `nx:` marker back to `<!--nx:KIND NAME-->`, on one line. */
 export function restoreMarkers(html: string): string {
