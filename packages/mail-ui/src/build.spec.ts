@@ -87,7 +87,7 @@ describe('a project built with the ui plugin', () => {
 	test("shows the brand's logo, linked, and its name in the footer", async () => {
 		const html = await read('dist/en/welcome.html');
 		expect(html).toContain(
-			'<a href="https://acme.example" class="nx-dark-text-foreground" style="font-size: 18px;',
+			'<a href="https://acme.example" class="nx-dark-text-foreground" style="font-size: 24px;',
 		);
 		expect(html).toMatch(
 			/<img src="https:\/\/acme.example\/logo.png"[^>]*height="32"[^>]*style="height: 32px; max-height: 32px;[^>]*>/,
