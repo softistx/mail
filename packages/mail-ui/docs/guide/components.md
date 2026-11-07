@@ -151,7 +151,7 @@ reads. They need no JavaScript and no web font.
 
 ## NxLayout
 
-The page of an e-mail: the brand's logo (32px tall) or, without one, its name
+The page of an e-mail: the brand's logo (120px wide, or 32px tall when `width` or `height` is given) or, without one, its name
 as a wordmark at the top, the content on a card, and a footer: the reason, "Sent by
 {brand}", and a help link when `brand.supportUrl` is set. Every other component goes inside it: it holds the theme
 in its `<style>`.

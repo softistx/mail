@@ -45,6 +45,11 @@ Nothing yet. A request is welcome as an
 The last ten, newest first, each with the version it came in. Everything
 before is in the [CHANGELOG](../CHANGELOG.md).
 
+- **Kept purge comments are joined** — `defineMailConfig` joins
+  `css.purge.doNotRemoveHTMLCommentsWhoseOpeningTagContains` across the plugins
+  and the project, so a plugin's kept comments survive a project's own
+  entries; `css.purge: false` still turns the purge off.
+
 - **A table row stays on one line in a minified build's text part,
   v1.0.2** — with `productionConfig`, `Device {{ device }}` no longer splits
   in two, nor gets a blank line between rows: a cell ends with a space.
