@@ -143,6 +143,23 @@ describe('brand.color at send time', () => {
 });
 
 describe('a literal brand.color through the slots', () => {
+	test('still builds on grounds that cannot reach AA: a minor adds no refusal', () => {
+		const grounds = { 'color-card': '#555555', 'color-background': '#555555' };
+		expect(() =>
+			themeWithBrand({ name: 'A', color: '#6366f1' }, grounds),
+		).not.toThrow();
+		expect(() =>
+			ui({ brand: { name: 'A', color: '#6366f1' }, theme: grounds }),
+		).not.toThrow();
+		// A slot override keeps the six tokens of the legacy path, best effort too.
+		expect(() =>
+			ui({
+				brand: { name: 'A', color: '#6366f1' },
+				theme: { ...grounds, 'color-primary-5': '#eeeeff' },
+			}),
+		).not.toThrow();
+	});
+
 	test('sets the slots, not the colour, when nothing overrides a slot', () => {
 		const tokens = themeWithBrand(
 			{ name: 'A', color: '#6366f1' },

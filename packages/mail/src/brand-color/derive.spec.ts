@@ -155,6 +155,23 @@ describe('brandColors', () => {
 		}
 	});
 
+	test('lifts the dark link of a neutral brand to 11:1, lighter than the muted captions', () => {
+		for (const color of ['#18181b', '#808080']) {
+			const t = brandColors(color);
+			expect(contrast(t['color-link-dark'], '#0f172b')).toBeGreaterThanOrEqual(
+				11,
+			);
+		}
+	});
+
+	test('keeps its best effort on grounds without AA when strict is off', () => {
+		const grounds = { card: '#555555', background: '#555555' };
+		expect(() => brandColors('#6366f1', grounds)).toThrow();
+		expect(
+			Object.keys(brandColors('#6366f1', grounds, { strict: false })),
+		).toHaveLength(26);
+	});
+
 	test('refuses a colour that is not #rrggbb', () => {
 		expect(() => brandColors('violet')).toThrow(
 			'brandColors: color must be a colour as #rrggbb',

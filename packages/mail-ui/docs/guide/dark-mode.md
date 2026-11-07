@@ -191,7 +191,17 @@ dark card:
   dark ground over `color-background-dark`.
 - **`color-paper-dark`** is the light brand colour at 5% over the dark
   background, as before.
-- **The dark link** is reached at AA on the dark card and on the dark paper.
+- **The dark link, the dark label and the dark callout text are lifted to 7:1
+  on the dark card** (`color-link-dark`, `color-primary-text-dark`) when the
+  grounds allow it, and to 4.5:1 (AA) otherwise, also on the dark paper and
+  the dark 15% tint. A brand with no usable hue (near-black, grey) is lifted
+  to 11:1, so its link is at least as light as the muted captions
+  (`#cbd5e1`) and not dimmer than them; the inline links are underlined in
+  the presets' fallback URL for the same reason.
+- **`color-primary-text`** (light) is the colour 90% with black, pulled to AA
+  on the card, the paper and the 15% tint it sits on.
+- **An overridden slot token bypasses these lifts**: a `theme` token wins its
+  own slot as set.
 
 ## Overriding a dark token
 

@@ -74,7 +74,10 @@ export function colorPlan(brand: Brand, theme: UiOptions['theme']): ColorPlan {
 	}
 	const overrides = Object.keys(theme ?? {}).some((t) => SLOT_TOKENS.has(t));
 	if (overrides || unknown !== undefined) return { kind: 'legacy' };
-	return { kind: 'fill', colors: brandColors(brand.color, grounds) };
+	return {
+		kind: 'fill',
+		colors: brandColors(brand.color, grounds, { strict: false }),
+	};
 }
 
 /**

@@ -30,7 +30,7 @@ export function brandColorTokens(
 	color: string,
 	grounds: Partial<BrandGrounds> = {},
 ): Record<string, string> {
-	const all = brandColors(color, grounds);
+	const all = brandColors(color, grounds, { strict: false });
 	return Object.fromEntries(LEGACY_TOKENS.map((token) => [token, all[token]]));
 }
 

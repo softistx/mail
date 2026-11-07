@@ -138,9 +138,13 @@ const html = recolor(builtHtml, '#0f766e'); // before the {{ }} values are fille
   in the `#f10d..` family is refused.
 - **The neutral build is unchanged.** Without `brand.color`, the output is
   byte for byte what it was.
+- **Readability.** Dark links, labels and callout text are lifted to 7:1 on
+  the dark card when the grounds allow it (4.5:1 otherwise); a brand with no
+  hue is lifted to 11:1 ([Dark mode](dark-mode.md#the-dark-shades-of-a-brand-colour)).
 - **A literal colour with a slot token overridden** (`theme: { 'color-link': … }`)
-  or a ground that is not `#rrggbb` keeps the tokens of mail-ui 1.4: the
-  theme wins token by token, nothing is slotted.
+  or a ground that is not `#rrggbb` sets six tokens (the button, its text and
+  the links) from the same maths, best effort and never a refusal; the theme
+  wins token by token and nothing is slotted.
 
 ### `brand.url` and `brand.logo.src` are absolute
 

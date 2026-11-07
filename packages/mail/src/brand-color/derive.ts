@@ -82,8 +82,21 @@ const TINTS = [5, 10, 15, 20, 25, 40, 50, 90] as const;
 const DARK_TINTS = [15, 20, 40, 50, 90] as const;
 /** What a dark link is lifted to when the grounds allow it: it must not read as the muted captions. */
 const LINK_DARK_PREFERRED = 7;
+/**
+ * A brand with no usable hue (near-black, grey) has a link that only its
+ * lightness tells from the muted captions (`#cbd5e1`, 11.6:1 on the dark
+ * card): it is lifted to 11:1 on the dark card (`#d4d4d8` is 12:1) when it can.
+ */
+const LINK_DARK_NEUTRAL = 11;
+const NEUTRAL_CHROMA = 24;
 
-/** A text colour on `ground` with the first of `bars` it reaches on every one of `grounds`. */
+/** The spread between the largest and the smallest channel of a `#rrggbb`. */
+const chroma = (hex: string): number => {
+	const ch = [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16));
+	return Math.max(...ch) - Math.min(...ch);
+};
+
+/** Whether `c` reaches the contrast `bar` on every one of `grounds`. */
 const reads = (c: string, grounds: readonly string[], bar: number): boolean =>
 	grounds.every((g) => contrast(c, g) >= bar);
 
@@ -170,19 +183,15 @@ function darkLadder(
 		}
 		return out;
 	};
-	const linkDark = lift(
-		brand,
-		[LINK_DARK_PREFERRED, AA],
-		[g.cardDark, paperDark],
-	);
+	const bars =
+		chroma(brand) < NEUTRAL_CHROMA
+			? [LINK_DARK_NEUTRAL, LINK_DARK_PREFERRED, AA]
+			: [LINK_DARK_PREFERRED, AA];
+	const linkDark = lift(brand, bars, [g.cardDark, paperDark]);
 	const out: Record<string, string> = {
 		'color-primary-dark': primaryDark,
 		'color-primary-foreground-dark': textOn(primaryDark),
-		'color-primary-text-dark': lift(
-			primaryDark,
-			[LINK_DARK_PREFERRED, AA],
-			textGrounds,
-		),
+		'color-primary-text-dark': lift(primaryDark, bars, textGrounds),
 		'color-paper-dark': paperDark,
 		'color-link-dark': linkDark,
 		'color-link-10-dark': mix(g.cardDark, linkDark, 0.1),
@@ -208,12 +217,14 @@ function darkLadder(
  *   the label colour and the link (7:1 on the dark card when the grounds
  *   allow it, AA otherwise), the tints over the dark background, the paper.
  *
- * Throws a `TypeError` for a colour that is not `#rrggbb` and for grounds on
- * which AA cannot be reached.
+ * Throws a `TypeError` for a colour that is not `#rrggbb` and, unless
+ * `options.strict` is `false`, for grounds on which AA cannot be reached (a
+ * build keeps its best effort; `recolor` and the at-send build refuse).
  */
 export function brandColors(
 	color: string,
 	grounds: Partial<BrandGrounds> = {},
+	options: { readonly strict?: boolean } = {},
 ): Readonly<Record<BrandColorToken, string>> {
 	if (!isBrandColor(color)) {
 		throw new TypeError('brandColors: color must be a colour as #rrggbb');
@@ -258,7 +269,7 @@ export function brandColors(
 			AA,
 		),
 	];
-	if (unread || !checks.every(Boolean)) {
+	if (unread || (options.strict !== false && !checks.every(Boolean))) {
 		throw new TypeError(
 			'brandColors: the grounds leave no colour that reads at AA on them',
 		);

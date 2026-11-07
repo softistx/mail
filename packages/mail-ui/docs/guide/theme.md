@@ -56,7 +56,7 @@ Name a token in `theme` without its `--`: `--color-primary` is
 | `color-accent`, `color-accent-foreground` | light grey, near black | `bg-accent` in your markup |
 | `color-error`, `color-success`, `color-info`, `color-warning` | red, teal, blue, orange | The status colours |
 | `color-error-foreground`, … `color-warning-foreground` | near white | Text on a status colour |
-| `color-primary-text` | primary mixed 90% with black | The label of a tonal, outlined or link `NxButton`; `-dark` follows `color-primary-dark` |
+| `color-primary-text` | primary mixed 90% with black, pulled to AA (4.5:1) on the card, the paper and the 15% tint | The label of a tonal, outlined or link `NxButton`; `-dark` is `color-primary-dark` lifted to 7:1 on the dark card (AA when the grounds allow no more) |
 | `color-info-text`, `color-success-text`, `color-warning-text`, `color-error-text` | the tone mixed 90%, 80%, 75% and 80% with black (after material's `toneText`, darkened to 4.5:1 on a 15% tint) | The same label in a tone; `-dark` is the tone's own colour, a lighter red for error (4.5:1 on the dark card); a tonal button keeps the dark label in dark, since its tint does not flip |
 | `color-<colour>-90` | the colour at 90% over the background | An outlined `NxButton`'s line; `color-primary-90-dark` follows `color-primary-dark` |
 | `color-primary-hover` | primary mixed 90% with black | A filled `NxButton` under the pointer |
@@ -159,9 +159,9 @@ The full list of errors is in [The plugin](plugin.md#errors).
 
 | Light | Dark |
 | --- | --- |
-| `color-primary`, `-foreground`, `-text`, `-hover`, `color-paper` | `color-primary-dark`, `-foreground-dark`, `-text-dark`, `color-paper-dark` |
+| `color-primary`, `-foreground`, `-text`, `-hover`, `color-paper` | `color-primary-dark` (lifted to 3:1 on the dark card), `-foreground-dark`, `-text-dark` (7:1), `color-paper-dark` |
 | `color-primary-5`, `-10`, `-15`, `-20`, `-25`, `-40`, `-50`, `-90` | `color-primary-15-dark`, `-20-dark`, `-40-dark`, `-50-dark`, `-90-dark` |
-| `color-link`, `color-link-10` | `color-link-dark`, `color-link-10-dark` |
+| `color-link`, `color-link-10` | `color-link-dark` (7:1 on the dark card, 11:1 for a brand with no hue), `color-link-10-dark` |
 
 `BRAND_COLOR_TOKENS` of `@softistx/mail/brand-color` lists them, and
 `brandColors('#6366f1')` answers their values. With a literal colour the build
@@ -172,9 +172,9 @@ Every slot is a leaf: no CSS in the theme mixes one, so a new token derived
 from a slot would break `recolor` (a spec builds with a second set of
 reserved colours to catch it).
 
-What an override does: in a literal build, a `theme` token that is a slot
-makes the build keep mail-ui 1.4's six tokens with no slots, the theme winning
-token by token; at send time, `color-primary` is refused and any other slot
+What an override does: an overridden slot token bypasses the lifts and pulls above (it is used as set); in a literal build, a `theme` token that is a slot
+makes the build keep six tokens (the button, its text and the links), taken
+from the same maths, with no slots, the theme winning token by token; at send time, `color-primary` is refused and any other slot
 token stays as set, fixed.
 
 ## Light and dark

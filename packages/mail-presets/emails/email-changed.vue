@@ -8,7 +8,7 @@
     <Spacer class="h-6" />
     <NxTypography variant="body-small" class="text-muted-foreground nx-dark-text-muted-foreground">
       {{ t('presets.link-fallback') }}
-      <NxLink :href="placeholder('link')">{{ placeholder('link') }}</NxLink>
+      <NxLink :href="placeholder('link')" underline>{{ placeholder('link') }}</NxLink>
     </NxTypography>
   </NxLayout>
 </template>
