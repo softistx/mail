@@ -89,15 +89,20 @@ files, unless given `empty`, `common.file-list.download` its link, and
 `<NxRating>` reads a star and its row, `4 of 5`. The other two,
 `common.greeting` and `common.footer.ignore`, are for your templates.
 
-## The footer's three new keys
+## The footer's three optional keys
+
+These three are in `uiFooterCatalogues`, not in `uiCatalogues`: list it beside
+`uiCatalogues` to opt in (`catalogues: [uiCatalogues, uiFooterCatalogues]`).
+Without them a project with its own `de.json` would be asked for three more
+keys, so they stay out of the fallback catalogue.
 
 `common.footer.sent-by` is the line under the reason, with the brand linked
 when `brand.url` is set. `<NxLayout>` writes it when your catalogues have the
 key, and shows the bare name when they do not; `<NxLayout sentBy>` fails the
 build without the key.
-`common.footer.help` and `common.footer.help-text` are called only when
-`brand.supportUrl` is set — in every locale of the project, since a missing
-key fails the build. `help-text` is the one line of the `.txt` that carries
+`common.footer.help` and `common.footer.help-text` are read only when
+`brand.supportUrl` is set, each behind `has`: a project that lacks one gets no
+help line (HTML or `.txt`), never a failed build. `help-text` is the one line of the `.txt` that carries
 the URL.
 
 ## `<NxLayout>` needs `common.footer.why`

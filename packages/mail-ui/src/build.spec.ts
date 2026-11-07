@@ -67,12 +67,12 @@ describe('a project built with the ui plugin', () => {
 
 	test('mixes a tint over the background, where a client would drop an alpha', async () => {
 		const html = await read('dist/en/welcome.html');
-		// material-vue's bg-primary/15, and border-error/50.
+		// material-vue's bg-primary/15, and the outlined button's line at 90%.
 		expect(styleOf(html, 'Tonal', 'a ')).toContain(
 			'background-color: #e4e5ef;',
 		);
 		expect(styleOf(html, 'Outlined', 'a ')).toContain(
-			'border: 1px solid #f27f8a;',
+			'border: 1px solid #e71a2c;',
 		);
 	});
 
@@ -115,7 +115,9 @@ describe('a project built with the ui plugin', () => {
 		const html = await read('dist/en/welcome.html');
 		expect(html).toContain('>Trial</td>');
 		expect(html).not.toContain('>Coupon</td>');
-		expect(styleOf(html, 'Seats')).toContain('border-bottom-width: 1px; border-bottom-style: solid;');
+		expect(styleOf(html, 'Seats')).toContain(
+			'border-bottom-width: 1px; border-bottom-style: solid;',
+		);
 	});
 
 	test('an overridden token wins, and its tints follow it', async () => {
@@ -616,7 +618,7 @@ describe('a project built with the ui plugin', () => {
 		);
 		// A button that says its variant keeps it.
 		expect(html).toContain(
-			'<a aria-label="Settings" style="display: inline-block; border-radius: 4px; border: 1px solid #81848b;',
+			'<a aria-label="Settings" style="display: inline-block; border-radius: 4px; border: 1px solid #1c212f;',
 		);
 	});
 
@@ -648,9 +650,9 @@ describe('a project built with the ui plugin', () => {
 		expect(html).toContain(
 			'href="https://acme.example/preferences" class="nx-dark-text-primary-text hover-underline">Manage your preferences</a>',
 		);
-		expect(styleOf(html, 'Unsubscribe', 'span')).toBe('mso-text-raise: 6px;');
+		expect(styleOf(html, 'Unsubscribe', 'span')).toBe('mso-text-raise: 5px;');
 		expect(html).toMatch(
-			/border: 1px solid #f27f8a;[^>]*href="https:\/\/acme\.example\/unsubscribe"/,
+			/border: 1px solid #e71a2c;[^>]*href="https:\/\/acme\.example\/unsubscribe"/,
 		);
 	});
 

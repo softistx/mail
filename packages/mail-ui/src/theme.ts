@@ -16,14 +16,14 @@ const TOKEN = /^[a-z][a-z0-9-]*$/;
 const VALUE = /^(?!.*(?:\/\*|\*\/))[^;{}<>"'\\\r\n]+$/;
 
 /**
- * The primary tints that carry a chip's or a button's text, or its border, at
+ * The primary tints that carry a chip's or a button's text, or its border (an outlined button's at 90%), at
  * partial strength: `theme.css` aliases each `-dark` twin to its own light
  * tint by default. A project that sets `color-primary-dark` wants these to
  * follow it instead — the same percentages, now mixed over the dark
  * background rather than the light one — so a tonal chip's near-white text
  * is not painted over a tint still mixed from the *light* primary.
  */
-const PRIMARY_TINTS = [15, 20, 40, 50] as const;
+const PRIMARY_TINTS = [15, 20, 40, 50, 90] as const;
 
 /** The tokens `css` declares, without their `--`: `color-primary`, … */
 export function declaredTokens(css: string): ReadonlySet<string> {

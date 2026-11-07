@@ -1,0 +1,53 @@
+{
+	"verify-email": {
+		"reason": "Vous recevez cet e-mail car cette adresse a été utilisée pour créer un compte {brand}."
+	},
+	"reset-password": {
+		"reason": "Vous recevez cet e-mail car une réinitialisation du mot de passe de votre compte {brand} a été demandée."
+	},
+	"password-changed": {
+		"reason": "Vous recevez cet e-mail car le mot de passe de votre compte {brand} a été modifié."
+	},
+	"email-changed": {
+		"reason": "Vous recevez cet e-mail car l'adresse e-mail de votre compte {brand} a été modifiée."
+	},
+	"confirm-new-email": {
+		"reason": "Vous recevez cet e-mail car cette adresse a été indiquée pour un compte {brand}."
+	},
+	"account-deleted": {
+		"reason": "Vous recevez cet e-mail car votre compte {brand} a été supprimé."
+	},
+	"sign-in-code": {
+		"reason": "Vous recevez cet e-mail car une connexion à {brand} a été demandée avec cette adresse."
+	},
+	"magic-link": {
+		"reason": "Vous recevez cet e-mail car une connexion à {brand} a été demandée avec cette adresse."
+	},
+	"new-sign-in": {
+		"reason": "Vous recevez cet e-mail car une connexion a eu lieu sur votre compte {brand}."
+	},
+	"sign-up-attempted": {
+		"reason": "Vous recevez cet e-mail car quelqu'un a tenté de s'inscrire à {brand} avec votre adresse."
+	},
+	"two-factor-enabled": {
+		"reason": "Vous recevez cet e-mail car l'authentification à deux facteurs a été activée sur votre compte {brand}."
+	},
+	"two-factor-disabled": {
+		"reason": "Vous recevez cet e-mail car l'authentification à deux facteurs a été désactivée sur votre compte {brand}."
+	},
+	"recovery-code-used": {
+		"reason": "Vous recevez cet e-mail car un code de récupération a été utilisé sur votre compte {brand}."
+	},
+	"confirm-action": {
+		"reason": "Vous recevez cet e-mail car une action sensible a été demandée sur votre compte {brand}."
+	},
+	"welcome": {
+		"reason": "Vous recevez cet e-mail car vous avez créé un compte {brand}."
+	},
+	"invitation": {
+		"reason": "Vous recevez cet e-mail car vous avez été invité à rejoindre {organization} sur {brand}."
+	},
+	"invitation-accepted": {
+		"reason": "Vous recevez cet e-mail car {invitee} a accepté votre invitation à {organization}."
+	}
+}

@@ -1,7 +1,7 @@
 import { defineMailConfig } from '@softistx/mail-config';
 import { i18n } from '@softistx/mail-i18n';
-import { presets } from '@softistx/mail-presets';
-import { ui, uiCatalogues } from '@softistx/mail-ui';
+import { presetReasons, presets } from '@softistx/mail-presets';
+import { ui, uiCatalogues, uiFooterCatalogues } from '@softistx/mail-ui';
 
 // The fixture's config, with @softistx/mail-ui and @softistx/mail-presets installed
 // in node_modules/ — the build spec copies them there — as a project has them.
@@ -12,7 +12,12 @@ export default defineMailConfig({
 		ui({ brand: { name: 'Acme', url: 'https://acme.example' } }),
 		i18n({
 			locales: ['en', 'fr'],
-			catalogues: [uiCatalogues, mails.catalogues],
+			catalogues: [
+				uiCatalogues,
+				uiFooterCatalogues,
+				mails.catalogues,
+				presetReasons,
+			],
 			templates: [mails.templates],
 		}),
 	],

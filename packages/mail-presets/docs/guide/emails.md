@@ -115,6 +115,9 @@ typography does, so a line never starts with `:`. Keep it in a `fr` override.
 The `common` keys come from `@softistx/mail-ui`'s `uiCatalogues`; see its
 [Shared messages](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-ui/docs/guide/messages.md).
 The `presets` keys come with every `presets()` answer, whatever `only` holds.
+The `<name>.reason` rows below are in `presetReasons`, which you list beside
+`mails.catalogues` to opt in: they are not in `presetCatalogues`, so a project
+with its own `de.json` is not asked for them.
 
 Each preset below has its own group, named after its file: `verify-email`'s
 messages are under `verify-email`. `subject` is its subject; `preheader` is the line a mail

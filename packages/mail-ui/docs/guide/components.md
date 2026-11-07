@@ -173,7 +173,7 @@ in its `<style>`.
 | `preheader` | `string` | none | The text a client shows beside the subject, before the e-mail is opened (Maizzle's `<Preheader>`) |
 | `kind` | `'security' \| 'success' \| 'action'` | none | A round [`NxKindBadge`](#nxkindbadge) at the top of the card, above the content |
 | `reason` | `string` | `t('common.footer.why')` with `@softistx/mail-i18n`, else none | The footer's first line, why the e-mail came |
-| `sentBy` | `boolean` | on when the catalogues have `common.footer.sent-by` (without i18n: `en` only) | The line "Sent by {brand}", the name linked to `brand.url`; `true` fails the build when the key is missing, `false` shows the bare name |
+| `sentBy` | `boolean` | on when the catalogues have `common.footer.sent-by`, which `uiFooterCatalogues` brings (without i18n: `en` only) | The line "Sent by {brand}", the name linked to `brand.url`; `true` fails the build when the key is missing, `false` shows the bare name |
 | `width` | `number` | `600` | The card's maximum width, in pixels — and the fixed width of the table Outlook on Windows draws, since it ignores a maximum width |
 
 | Slot | Default content |
@@ -183,8 +183,9 @@ in its `<style>`.
 
 Under the footer slot come "Sent by {brand}" (the name linked to `brand.url`
 when there is one; the bare name when `sentBy` is off) and, when
-`brand.supportUrl` is set, the help link `common.footer.help`, with its
-plain-text line `common.footer.help-text`. See
+`brand.supportUrl` is set and the catalogues have them, the help link
+`common.footer.help`, with its plain-text line `common.footer.help-text`
+(`uiFooterCatalogues`). See
 [The plugin](plugin.md#the-header-and-the-footer).
 
 The page behind the card is `paper` (5% of the primary colour over the
@@ -262,20 +263,22 @@ Maizzle's `<Button>`, which pads it for Outlook.
 | --- | --- |
 | `filled` | The colour, with its `-foreground` text (`default`: foreground on background) |
 | `tonal` | The colour at 15% over the background, with the colour as text |
-| `outlined` | Transparent, a 1px border of the colour at 50%, the colour as text |
+| `outlined` | Transparent, a 1px border of the colour at 90% (3:1 or better on the card, as material's inset line), the colour as text; 1px less vertical padding, so it is as high as a filled one |
 | `ghost` | Transparent, foreground text; `color` is ignored |
 | `link` | No background: the colour as text, not underlined at rest and underlined on hover (4px offset) |
 
 `tonal`, `outlined` and `link` write their label in `color-primary-text`
-(the primary mixed 90% with black), as material does; a `filled` button
+(the primary mixed 90% with black), as material does, and for the four tones in
+`color-info-text`, `color-success-text` (90% black), `color-warning-text` (85%)
+and `color-error-text` (80%), each with a dark twin; a `filled` button
 darkens to `color-primary-hover` on hover, in the clients that support it.
 
 | `size` | Height | Padding | Text | Weight | Radius |
 | --- | --- | --- | --- | --- | --- |
-| `xs` | 24px | `4px 12px` | 12px on 16px | 560 | 12px |
-| `sm` | 32px | `6px 16px` | 14px on 20px | 580 | 16px |
-| `default` | 36px | `8px 18px` | 14px on 20px | 600 | 18px |
-| `lg` | 40px | `8px 24px` | 16px on 24px | 620 | 20px |
+| `xs` | 24px | `4px 12px` (`3px` outlined) | 12px on 16px | 560 | 12px |
+| `sm` | 32px | `6px 16px` (`5px` outlined) | 14px on 20px | 580 | 16px |
+| `default` | 36px | `8px 18px` (`7px` outlined) | 14px on 20px | 600 | 18px |
+| `lg` | 40px | `8px 24px` (`7px` outlined) | 16px on 24px | 620 | 20px |
 
 These are material's button sizes: the padding plus the line height make the
 height (a client ignores `height` on a link) and the radius is half of it, so

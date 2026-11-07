@@ -1,7 +1,7 @@
 import { defineMailConfig } from '@softistx/mail-config';
 import { i18n } from '@softistx/mail-i18n';
-import { ui, uiCatalogues } from '@softistx/mail-ui';
-import { presets } from '../../src/index';
+import { ui, uiCatalogues, uiFooterCatalogues } from '@softistx/mail-ui';
+import { presetReasons, presets } from '../../src/index';
 
 // Two presets, the project's own welcome.vue in override/, and one message
 // of a preset overridden in override-locales/.
@@ -14,7 +14,12 @@ export default defineMailConfig({
 			locales: ['en', 'fr'],
 			dir: 'override-locales',
 			emails: 'override',
-			catalogues: [uiCatalogues, mails.catalogues],
+			catalogues: [
+				uiCatalogues,
+				uiFooterCatalogues,
+				mails.catalogues,
+				presetReasons,
+			],
 			templates: [mails.templates],
 		}),
 	],

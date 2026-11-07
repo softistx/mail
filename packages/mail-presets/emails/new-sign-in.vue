@@ -1,5 +1,5 @@
 <template>
-  <NxLayout kind="security" :preheader="t('new-sign-in.preheader')" :reason="t('new-sign-in.reason', { brand: brand.name })">
+  <NxLayout kind="security" :preheader="t('new-sign-in.preheader')" :reason="has('new-sign-in.reason') ? t('new-sign-in.reason', { brand: brand.name }) : undefined">
     <NxTypography variant="headline-small">{{ t('new-sign-in.title') }}</NxTypography>
     <NxTypography>{{ t('common.greeting', { name: placeholder('name') }) }}</NxTypography>
     <NxAlert variant="security" :title="t('new-sign-in.banner')" />

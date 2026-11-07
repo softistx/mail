@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { getCurrentInstance } from 'vue';
-import { dirOf, hasPlaceholder, KIND_LOOK, type MailKind } from './ui';
+import { KIND_LOOK, type MailKind } from './kind';
+import { dirOf, hasPlaceholder } from './ui';
 
 /**
  * What an e-mail is about, as a 44px round badge with a glyph above its

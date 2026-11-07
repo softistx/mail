@@ -43,7 +43,8 @@ const inGroup = inject(BUTTON_GROUP, false);
 const classes = computed(() =>
 	twMerge(
 		inGroup ? '' : 'rounded-full',
-		'p-2.5 leading-4',
+		// An outlined one takes 1px off for its line: 36 across, as the others.
+		props.variant === 'outlined' ? 'p-[9px] leading-4' : 'p-2.5 leading-4',
 		attrs.class as string,
 	),
 );

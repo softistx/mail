@@ -1,5 +1,5 @@
 <template>
-  <NxLayout kind="success" :preheader="t('welcome.preheader')" :reason="t('welcome.reason', { brand: brand.name })">
+  <NxLayout kind="success" :preheader="t('welcome.preheader')" :reason="has('welcome.reason') ? t('welcome.reason', { brand: brand.name }) : undefined">
     <NxTypography variant="headline-small">{{ t('welcome.title', { brand: brand.name }) }}</NxTypography>
     <NxTypography>{{ t('common.greeting', { name: placeholder('name') }) }}</NxTypography>
     <NxTypography>{{ t('welcome.body') }}</NxTypography>

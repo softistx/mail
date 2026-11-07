@@ -423,8 +423,7 @@ The message names your locale and template; the key starts `common.`.
 
 **When:** `maizzle build`, on the first template that uses `<NxLayout>` (its
 footer calls `t('common.footer.why')`, and, with `sentBy`,
-`t('common.footer.sent-by')`; with `brand.supportUrl`, in every locale,
-`t('common.footer.help')` and `t('common.footer.help-text')`), or an `<NxAvatarGroup>` hiding avatars
+`t('common.footer.sent-by')`), or an `<NxAvatarGroup>` hiding avatars
 past its `max` (its `+N` calls `t('common.avatar-group.more')`), an
 `<NxTimeline>` with no events and no `empty`
 (`t('common.timeline.empty')`), an `<NxGoalCard>`
@@ -472,7 +471,7 @@ where the key is missing.
 **Why:** `@softistx/mail-i18n` compares every locale with the fallback
 locale's keys. Without `sentBy`, the footer shows "Sent by" only where the
 key exists; with `sentBy`, it needs `common.footer.sent-by`;
-the help keys are needed in every locale as soon as `brand.supportUrl` is set.
+the help keys are read behind `has`, so a project without them just has no help line; one that lists `uiFooterCatalogues` and builds another locale writes the three keys there too.
 **Fix:** write the key in the locale named, or take it out of the others:
 
 ```json

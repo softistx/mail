@@ -3,6 +3,9 @@
  * components that import it.
  */
 import { Fragment, inject, isVNode, type VNode } from 'vue';
+import { hasPlaceholder, PLACEHOLDER } from '../src/placeholder';
+
+export { hasPlaceholder };
 
 /** material-vue's colours; `default` is the foreground. */
 export type Color =
@@ -79,15 +82,48 @@ export type ColourVariant = 'filled' | 'tonal' | 'outlined' | 'ghost' | 'link';
 /** The token of a colour: `default` is the foreground. */
 const token = (color: Color) => (color === 'default' ? 'foreground' : color);
 
+/** The colours whose text is darkened, as material's `toneText`: `color-<tone>-text`. */
+const TEXT_TONES: ReadonlySet<Color> = new Set([
+	'info',
+	'success',
+	'warning',
+	'error',
+]);
+
+/**
+ * The classes of a label written in `color`, with its dark twin. `primary`
+ * and the four tones have a text token of their own (`color-primary-text`,
+ * `color-info-text`, …: the colour darkened as material's `toneText`, so a
+ * label passes AA on a tint); `secondary` and `default` keep the plain colour.
+ */
+function labelClass(color: Color): string {
+	if (color === 'primary' || TEXT_TONES.has(color)) {
+		return `text-${color}-text nx-dark-text-${color}-text`;
+	}
+	return `text-${token(color)}`;
+}
+
+/** The strength of an outlined border: `50` for a chip, `90` for a button. */
+export interface ColourVariantOptions {
+	readonly outline?: 50 | 90;
+}
+
 /**
  * The classes of a `variant` in a `color`, as material-vue's Button colours
  * them: `NxButton`'s and `NxChip`'s, which each add their own. `primary` is
  * the one colour with an optional dark value (`color-primary-dark`,
  * `color-primary-foreground-dark`; see theme.css and
  * docs/guide/dark-mode.md), so it is the one that carries a `nx-dark-*`
- * twin alongside its light class.
+ * twin alongside its light class; the four tones carry one for their label.
+ * An outlined button draws its line at 90% (`options.outline`, material's
+ * inset line, 3:1 or better on the card), a chip at 50%.
  */
-export function colourVariant(variant: ColourVariant, color: Color): string {
+export function colourVariant(
+	variant: ColourVariant,
+	color: Color,
+	options: ColourVariantOptions = {},
+): string {
+	const outline = options.outline ?? 50;
 	switch (variant) {
 		case 'filled':
 			if (color === 'default') return 'bg-foreground text-background';
@@ -96,50 +132,18 @@ export function colourVariant(variant: ColourVariant, color: Color): string {
 				: `bg-${color} text-${color}-foreground`;
 		case 'tonal':
 			return color === 'primary'
-				? 'bg-primary-15 nx-dark-bg-primary-15 text-primary-text nx-dark-text-primary-text'
-				: `bg-${token(color)}-15 text-${token(color)}`;
+				? `bg-primary-15 nx-dark-bg-primary-15 ${labelClass(color)}`
+				: `bg-${token(color)}-15 ${labelClass(color)}`;
 		case 'outlined':
 			return color === 'primary'
-				? 'border border-solid border-primary-50 nx-dark-border-primary-50 text-primary-text nx-dark-text-primary-text'
-				: `border border-solid border-${token(color)}-50 text-${token(color)}`;
+				? `border border-solid border-primary-${outline} nx-dark-border-primary-${outline} ${labelClass(color)}`
+				: `border border-solid border-${token(color)}-${outline} ${labelClass(color)}`;
 		case 'ghost':
 			return 'text-foreground';
 		case 'link':
-			return color === 'primary'
-				? 'text-primary-text nx-dark-text-primary-text'
-				: `text-${token(color)}`;
+			return labelClass(color);
 	}
 }
-
-/** What an e-mail is about, as `NxKindBadge` and `NxLayout`'s `kind` say. */
-export type MailKind = 'security' | 'success' | 'action';
-
-/**
- * The look of each kind: its ground and glyph colours (light, with the dark
- * twin class), and the glyph, which reads `←` instead of `→` in a
- * right-to-left e-mail.
- */
-export const KIND_LOOK: Record<
-	MailKind,
-	{ class: string; glyph: string; rtlGlyph?: string }
-> = {
-	security: {
-		class:
-			'bg-kind-security nx-dark-bg-kind-security text-kind-security-foreground nx-dark-text-kind-security',
-		glyph: '\u26A0\uFE0E',
-	},
-	success: {
-		class:
-			'bg-kind-success nx-dark-bg-kind-success text-kind-success-foreground nx-dark-text-kind-success',
-		glyph: '\u2713',
-	},
-	action: {
-		class:
-			'bg-kind-action nx-dark-bg-kind-action text-kind-action-foreground nx-dark-text-kind-action',
-		glyph: '\u2192',
-		rtlGlyph: '\u2190',
-	},
-};
 
 /**
  * The components a slot holds, out of any `v-for` fragment, without its text
@@ -213,16 +217,6 @@ export interface SeeAlsoItem {
 
 /** Whether a component is inside an `NxButtonGroup`, which restyles its buttons. */
 export const BUTTON_GROUP = 'nxgt:mail-ui:button-group';
-
-/**
- * A `{{ name }}` placeholder of `@softistx/mail-i18n`, as the renderer finds one:
- * copied from packages/mail/src/renderer.ts (PLACEHOLDER), change them together.
- */
-const PLACEHOLDER = /\{\{\s*[a-z][a-zA-Z0-9]*\s*\}\}/;
-
-/** Whether `value` holds a placeholder, filled only when the e-mail is sent. */
-export const hasPlaceholder = (value: string): boolean =>
-	PLACEHOLDER.test(value);
 
 /** A part of a text, and whether it matches the query: what `NxHighlightText` marks. */
 export interface MatchPart {

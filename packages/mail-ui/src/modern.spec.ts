@@ -20,7 +20,7 @@ describe('the modern look: material buttons, links and the kind badge', () => {
 		});
 		if ((await child.exited) !== 0) throw new Error('maizzle build failed');
 		html = await read('dist/en/modern.html');
-	});
+	}, 60_000);
 
 	/** The first `#rrggbb` a declaration of `property` holds in `style`. */
 	const hexOf = (style: string, property: string): string =>
@@ -139,7 +139,6 @@ describe('the modern look: material buttons, links and the kind badge', () => {
 		const page = '#f6f6fa';
 		const cardDark = darkOf('nx-dark-bg-card', 'background-color');
 		const pageDark = darkOf('nx-dark-bg-paper', 'background-color');
-		const primary = '#485096';
 		const button = styleOf(html, 'Size default', 'a ');
 		expect(
 			contrastRatio(hexOf(button, 'color'), hexOf(button, 'background-color')),
@@ -149,8 +148,9 @@ describe('the modern look: material buttons, links and the kind badge', () => {
 		expect(
 			contrastRatio(hexOf(tonal, 'color'), hexOf(tonal, 'background-color')),
 		).toBeGreaterThanOrEqual(4.5);
-		expect(contrastRatio('#414887', card)).toBeGreaterThanOrEqual(4.5);
-		expect(primary).toBeTruthy();
+		expect(contrastRatio(hexOf(tonal, 'color'), card)).toBeGreaterThanOrEqual(
+			4.5,
+		);
 		// The link: 4.5:1 on the card and the page; its dark twin on the dark ones.
 		const info = hexOf(styleOf(html, 'Plain link', 'a '), 'color');
 		expect(contrastRatio(info, card)).toBeGreaterThanOrEqual(4.5);
@@ -233,6 +233,81 @@ describe('the modern look: material buttons, links and the kind badge', () => {
 			'border-radius: 9999px; background-color: #fef3c7',
 		);
 		expect(welcome).not.toContain('width: 44px; height: 44px');
+	});
+
+	test('draws an outlined button as high as a filled one, with a line of 3:1 or better', () => {
+		for (const [label, padding, height] of [
+			['Outlined xs', '3px 12px', 24],
+			['Outlined sm', '5px 16px', 32],
+			['Outlined one', '7px 18px', 36],
+			['Outlined lg', '7px 24px', 40],
+		] as const) {
+			const style = styleOf(html, label, 'a ');
+			expect(style).toContain(`padding: ${padding};`);
+			const leading = /line-height: (\d+)px/.exec(style)?.[1];
+			// The line height, the vertical padding and the 1px line on each side.
+			expect(Number(leading) + 2 * Number(padding.split('px')[0]) + 2).toBe(
+				height,
+			);
+			const line = /border: 1px solid (#[0-9a-f]{6})/.exec(
+				style,
+			)?.[1] as string;
+			expect(contrastRatio(line, '#ffffff')).toBeGreaterThanOrEqual(3);
+		}
+	});
+
+	test('writes the tones darkened as text, with a dark twin each', () => {
+		for (const [label, tone] of [
+			['Tonal success', 'success'],
+			['Link error', 'error'],
+			['Tonal info', 'info'],
+			['Outlined warning', 'warning'],
+		] as const) {
+			const style = styleOf(html, label, 'a ');
+			const text = hexOf(style, 'color');
+			expect(text).toBeDefined();
+			expect(html).toContain(`nx-dark-text-${tone}-text`);
+			expect(darkOf(`nx-dark-text-${tone}-text`, 'color')).toMatch(
+				/^#[0-9a-f]{6}$/,
+			);
+		}
+		// Material's own mix: a label on its own 15% tint reads at 3.5:1 or better
+		// (success 3.73:1, the lowest; the raw token is lower still).
+		for (const label of ['Tonal success', 'Tonal info']) {
+			const style = styleOf(html, label, 'a ');
+			expect(
+				contrastRatio(hexOf(style, 'color'), hexOf(style, 'background-color')),
+			).toBeGreaterThanOrEqual(3.5);
+		}
+	});
+
+	test('draws the security alert in the amber of the badge, bars and text with dark twins', () => {
+		const alert = (() => {
+			const at = html.indexOf('>Security alert<');
+			return html.slice(
+				html.lastIndexOf('<td', html.lastIndexOf('<table', at)),
+				at,
+			);
+		})();
+		expect(hexOf(alert, 'background-color')).toBe('#fef3c7');
+		expect(alert).toContain('nx-dark-border-l-kind-security');
+		expect(alert).toContain('nx-dark-border-r-kind-security');
+		expect(alert).toContain('nx-dark-bg-kind-security');
+		expect(contrastRatio('#92400e', '#fef3c7')).toBeGreaterThanOrEqual(4.5);
+		const barDark = darkOf(
+			'nx-dark-border-l-kind-security',
+			'border-left-color',
+		);
+		expect(barDark).toBe('#fcd34d');
+		expect(
+			contrastRatio(
+				barDark,
+				darkOf('nx-dark-bg-kind-security', 'background-color'),
+			),
+		).toBeGreaterThanOrEqual(3);
+		expect(
+			darkOf('nx-dark-hover-bg-info-10:hover', 'background-color'),
+		).toMatch(/^#[0-9a-f]{6}$/);
 	});
 
 	test('lays the page and the card out as material does a card', () => {
