@@ -36,7 +36,7 @@ const VARIANT: Record<Variant, string> = {
 	// bar's colour is set per side: an all-sides colour that is a plain hex
 	// value is inlined as the `border` shorthand, which wipes the bar's width.
 	security:
-		'border-l-kind-security-foreground border-r-kind-security-foreground bg-kind-security nx-dark-bg-kind-security',
+		'border-l-kind-security-foreground border-r-kind-security-foreground nx-dark-border-l-kind-security nx-dark-border-r-kind-security bg-kind-security nx-dark-bg-kind-security',
 	foreground: 'border-foreground bg-muted nx-dark-bg-muted',
 };
 

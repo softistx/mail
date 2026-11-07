@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { getCurrentInstance } from 'vue';
-import { dirOf, localeOf, type MailKind, sharedMessage, useUi } from './ui';
+import type { MailKind } from './kind';
+import { dirOf, localeOf, sharedMessage, useUi } from './ui';
 
 /**
  * The page of an e-mail: the brand's header, the content on a card, and a
@@ -85,16 +86,41 @@ const sentByText =
 			? sharedMessage(globals, 'common.footer.sent-by', sentByFallback, sentByArgs)
 			: null;
 const sentByParts = sentByText === null ? null : sentByText.split(BRAND);
+/**
+ * An optional footer line: written when the project's catalogues have `key`
+ * (`has` of `@softistx/mail-i18n`), else left out. Without the i18n plugin,
+ * the English fallback in an `en` e-mail.
+ */
+function optionalMessage(
+	key: string,
+	fallback: string,
+	args?: Record<string, unknown>,
+): string | null {
+	if (!hasT) {
+		return (lang.split('-')[0]?.toLowerCase() ?? '') === 'en' ? fallback : null;
+	}
+	const has = globals.has;
+	return typeof has === 'function' && has(key)
+		? (globals.t as (key: string, args?: object) => string)(key, args)
+		: null;
+}
 const helpLabel = brand.supportUrl
-	? sharedMessage(globals, 'common.footer.help', 'Need help? Contact us')
-	: '';
+	? optionalMessage('common.footer.help', 'Need help? Contact us')
+	: null;
 const helpText = brand.supportUrl
-	? sharedMessage(globals, 'common.footer.help-text', `Need help? ${brand.supportUrl}`, {
+	? optionalMessage('common.footer.help-text', `Need help? ${brand.supportUrl}`, {
 			url: brand.supportUrl,
 		})
-	: '';
-const logoHeight = brand.logo?.height ?? 32;
-const logoStyle = `height:${logoHeight}px;max-height:${logoHeight}px;border:0`;
+	: null;
+// Neither width nor height given: the old 120px width, proportional (classic
+// Outlook reads the attribute, not the style). Otherwise `height` (default
+// 32) is the logo's height, and `width` the image's own unless given.
+const sized = brand.logo?.width !== undefined || brand.logo?.height !== undefined;
+const logoWidth = brand.logo?.width ?? (sized ? undefined : 120);
+const logoHeight = sized ? (brand.logo?.height ?? 32) : undefined;
+const logoStyle = sized
+  ? `height:${logoHeight}px;max-height:${logoHeight}px;border:0`
+  : 'width:120px;height:auto;border:0';
 </script>
 
 <template>
@@ -115,9 +141,9 @@ const logoStyle = `height:${logoHeight}px;max-height:${logoHeight}px;border:0`;
                 <td class="pb-6 text-center">
                   <component :is="brand.url ? 'a' : 'span'" :href="brand.url" class="text-lg font-semibold text-foreground nx-dark-text-foreground no-underline">
                     <NxOptional v-if="brand.logo" :value="brand.logo.src">
-                      <img v-if="brand.logo.darkSrc" :src="brand.logo.src" :width="brand.logo.width" :height="logoHeight" :style="logoStyle" :alt="brand.logo.alt ?? brand.name" class="max-w-full align-middle nx-light-only">
-                      <img v-else :src="brand.logo.src" :width="brand.logo.width" :height="logoHeight" :style="logoStyle" :alt="brand.logo.alt ?? brand.name" class="max-w-full align-middle">
-                      <img v-if="brand.logo.darkSrc" :src="brand.logo.darkSrc" :width="brand.logo.width" :height="logoHeight" :style="logoStyle" :alt="brand.logo.alt ?? brand.name" class="max-w-full align-middle nx-dark-only">
+                      <img v-if="brand.logo.darkSrc" :src="brand.logo.src" :width="logoWidth" :height="logoHeight" :style="logoStyle" :alt="brand.logo.alt ?? brand.name" class="max-w-full align-middle nx-light-only">
+                      <img v-else :src="brand.logo.src" :width="logoWidth" :height="logoHeight" :style="logoStyle" :alt="brand.logo.alt ?? brand.name" class="max-w-full align-middle">
+                      <img v-if="brand.logo.darkSrc" :src="brand.logo.darkSrc" :width="logoWidth" :height="logoHeight" :style="logoStyle" :alt="brand.logo.alt ?? brand.name" class="max-w-full align-middle nx-dark-only">
                     </NxOptional><NxOptional :value="brand.logo?.src ?? ''" negate>{{ brand.name }}</NxOptional>
                   </component>
                 </td>
@@ -140,11 +166,11 @@ const logoStyle = `height:${logoHeight}px;max-height:${logoHeight}px;border:0`;
                     <a v-else-if="brand.url" :href="brand.url" class="text-muted-foreground nx-dark-text-muted-foreground underline">{{ brand.name }}</a>
                     <template v-else>{{ brand.name }}</template>
                   </p>
-                  <NxOptional v-if="brand.supportUrl" :value="brand.supportUrl">
-                    <NotPlaintext>
+                  <NxOptional v-if="brand.supportUrl && (helpLabel !== null || helpText !== null)" :value="brand.supportUrl">
+                    <NotPlaintext v-if="helpLabel !== null">
                       <p class="m-0 mt-2"><NxLink :href="brand.supportUrl" underline>{{ helpLabel }}</NxLink></p>
                     </NotPlaintext>
-                    <Plaintext>
+                    <Plaintext v-if="helpText !== null">
                       <p>{{ helpText }}</p>
                     </Plaintext>
                   </NxOptional>

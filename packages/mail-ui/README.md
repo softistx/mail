@@ -99,6 +99,7 @@ in the starter's `.gitignore`. See
 | --- | --- |
 | `ui(options)` | The plugin, for `defineMailConfig({ plugins })`: the `Nx*` components, `brand` in every template, the theme |
 | `uiCatalogues` | The shared messages in `en` and `fr`, for `i18n({ catalogues: [uiCatalogues] })` |
+| `uiFooterCatalogues` | The footer's optional lines in `en` and `fr` (`common.footer.sent-by`, `help`, `help-text`), for `i18n({ catalogues: [uiCatalogues, uiFooterCatalogues] })`; opt in |
 | `UI_CONTEXT` | `'nxgt:mail-ui'`, the Vue `provide` key a component reads the brand and the theme's CSS from |
 | `COMPONENTS_DIR` | The absolute path of the package's `components/` folder |
 | `THEME_FILE` | The absolute path of the package's `theme.css` |
@@ -228,7 +229,7 @@ ui({
 | `brand.name` | `string` | — (required) | Shown in the header without a logo, and in the footer always |
 | `brand.url` | `string` | none | An absolute `http(s)` URL the header and the footer link to |
 | `brand.supportUrl` | `string` | none | The footer's "Need help? Contact us" link: an absolute `http(s)` URL, a `mailto:` address, or one `{{ placeholder }}` |
-| `brand.logo` | `{ src, width?, height?, alt?, darkSrc? }` | none | The header's image: `src` an absolute `http(s)` URL or one `{{ placeholder }}`, `width` in pixels (the image's own), `height` from 1 to 32 (32), `alt` (the brand's name), `darkSrc` shown instead of `src` under dark mode |
+| `brand.logo` | `{ src, width?, height?, alt?, darkSrc? }` | none | The header's image: `src` an absolute `http(s)` URL or one `{{ placeholder }}`, `width` in pixels (the image's own, or 120 when no `height` is given either), `height` from 1 to 32 (32; with neither `width` nor `height`, the logo is 120px wide), `alt` (the brand's name), `darkSrc` shown instead of `src` under dark mode |
 | `theme` | `Record<string, string>` | `{}` | Tokens of `theme.css` to override, named without their `--` |
 
 A wrong option is a bare `TypeError` when the config loads:
@@ -348,8 +349,7 @@ i18n({ locales: ['en', 'fr'], catalogues: [uiCatalogues] });
 ```
 
 `common.greeting` (`Hello {name},`), `common.footer.why`,
-`common.footer.ignore`, `common.footer.sent-by`, `common.footer.help`,
-`common.footer.help-text`, `common.avatar-group.more`, `common.timeline.empty`,
+`common.footer.ignore`, `common.avatar-group.more`, `common.timeline.empty`,
 `common.metrics.of-target`, `common.metrics.this-period`,
 `common.metrics.last-period`, `common.see-also`, `common.count-badge.label`,
 and the words of the details components (`common.attributes`,
@@ -430,9 +430,13 @@ theme). Pass `underline` to `NxLink` where colour alone must not carry it.
 its `glyph`, if you give one, must be known when the e-mail is built: a
 placeholder there fails the build.
 
-**"Sent by {brand}" shows only when the catalogues have `common.footer.sent-by`**
-(`uiCatalogues` does, in `en` and `fr`): a project without the key keeps
-building, with the bare name. `<NxLayout sentBy>` demands it.
+**"Sent by {brand}" and the help link show only when the catalogues have their
+keys** (`common.footer.sent-by`, `common.footer.help`, `common.footer.help-text`).
+They are in `uiFooterCatalogues`, not in `uiCatalogues`: list it to opt in
+(`catalogues: [uiCatalogues, uiFooterCatalogues]`). A project without them keeps
+building, with the bare name and no help line, and a project with its own
+`de.json` is not asked for three more keys. `<NxLayout sentBy>` demands the
+first.
 
 **A send-time logo or help link is an optional section: resolve it, or pass
 the value.** With `logo.src: '{{ logoUrl }}'` (or `supportUrl: '{{ supportUrl }}'`)
@@ -445,8 +449,8 @@ See [The plugin](docs/guide/plugin.md#optional-sections).
 
 **Classic Outlook needs `brand.logo.width`, with `height`.** It ignores
 `height` and `max-height` on an image and draws it at its own size, so give
-both for the logo to keep its proportions there. The old 120px default width
-is gone.
+both for the logo to keep its proportions there. With neither, the logo is
+120px wide, as before.
 
 **With `@softistx/mail-i18n`, give it the shared messages.** `<NxLayout>` calls
 `t('common.footer.why')` once the i18n plugin is listed, and the build fails
@@ -493,7 +497,7 @@ the theme or a hex one): write a rating known only at send time as text.
 
 ## Type safety, counted
 
-**9 plausible mistakes, 9 refused** at compile time, each measured by a
+**11 plausible mistakes, 11 refused** at compile time, each measured by a
 `@ts-expect-error` in
 [`test/types/refusals.ts`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-ui/test/types/refusals.ts)
 that fails the typecheck the moment it stops holding:
@@ -507,6 +511,8 @@ that fails the typecheck the moment it stops holding:
 7. A `logo` without its `src`.
 8. A `brand.url` that is not a string.
 9. A logo `darkSrc` that is not a string.
+10. A logo `height` that is not a number of pixels (`'32'`).
+11. A `brand.supportUrl` that is not a string (`1`).
 
 The same file holds the calls that must keep compiling: a refusal that refuses
 the correct call is a bug.

@@ -7,6 +7,8 @@ import {
 } from '@softistx/mail-i18n';
 import en from './locales/en.json';
 import fr from './locales/fr.json';
+import reasonsEn from './locales/reasons-en.json';
+import reasonsFr from './locales/reasons-fr.json';
 
 /** Every preset, by the name of its template and of its built file. */
 export const PRESETS = [
@@ -48,6 +50,26 @@ function freeze(catalogue: Catalogue): Catalogue {
 export const presetCatalogues: Catalogues = Object.freeze({
 	en: freeze(en),
 	fr: freeze(fr),
+});
+
+/**
+ * The footer sentence of each preset, `<name>.reason`, in `en` and `fr`: why
+ * the e-mail came. Kept out of {@link presetCatalogues} on purpose: a key added
+ * to a fallback catalogue is a key every other locale of a project must have,
+ * so it would break the build of a project with its own `de.json`. Opt in by
+ * listing it beside `mails.catalogues`; a preset reads its reason behind
+ * `has`, so a project without it shows the shared `common.footer.why`.
+ *
+ * ```ts
+ * catalogues: [uiCatalogues, mails.catalogues, presetReasons]
+ * ```
+ *
+ * A project that lists it and builds another locale writes the reason of each
+ * preset it builds in that locale too.
+ */
+export const presetReasons: Catalogues = Object.freeze({
+	en: freeze(reasonsEn),
+	fr: freeze(reasonsFr),
 });
 
 export interface PresetsOptions {

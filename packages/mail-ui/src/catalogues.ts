@@ -58,9 +58,6 @@ export const uiCatalogues = {
 			footer: {
 				why: 'You received this e-mail because you have an account with {brand}.',
 				ignore: 'If you did not ask for this, you can ignore this e-mail.',
-				'sent-by': 'Sent by {brand}',
-				help: 'Need help? Contact us',
-				'help-text': 'Need help? {url}',
 			},
 		},
 	},
@@ -115,6 +112,40 @@ export const uiCatalogues = {
 				why: 'Vous recevez cet e-mail parce que vous avez un compte chez {brand}.',
 				ignore:
 					"Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet e-mail.",
+			},
+		},
+	},
+} as const;
+
+/**
+ * The footer's optional lines, in `en` and `fr`: "Sent by {brand}"
+ * (`common.footer.sent-by`), the help link (`common.footer.help`) and its
+ * plain-text line (`common.footer.help-text`). Kept out of {@link uiCatalogues}
+ * on purpose: a key added to a fallback catalogue is a key every other locale
+ * of a project must have, so it would break the build of a project with its
+ * own `de.json`. Opt in by listing it beside `uiCatalogues`; `NxLayout` reads
+ * each key behind `has`, so a project without it just leaves the line out.
+ *
+ * ```ts
+ * i18n({ locales: ['en', 'fr'], catalogues: [uiCatalogues, uiFooterCatalogues] })
+ * ```
+ *
+ * A project that lists it and builds another locale writes these three keys
+ * in that locale too.
+ */
+export const uiFooterCatalogues = {
+	en: {
+		common: {
+			footer: {
+				'sent-by': 'Sent by {brand}',
+				help: 'Need help? Contact us',
+				'help-text': 'Need help? {url}',
+			},
+		},
+	},
+	fr: {
+		common: {
+			footer: {
 				'sent-by': 'Envoyé par {brand}',
 				help: "Besoin d'aide ? Contactez-nous",
 				'help-text': "Besoin d'aide ? {url}",

@@ -5,19 +5,7 @@ no dates here, and the version something shipped in is the only number.
 
 ## Now
 
-- **Modern look** ([#127](https://github.com/softistx/nxgt-mail/issues/127)) —
-  buttons, links and the OTP code drawn as `@softistx/material` draws them
-  (its sizes, weights, pill radius, hover and link underline), a card with
-  material's radius, border and shadow, and a round `NxKindBadge` (`security`,
-  `success`, `action`) at the top of the card through `NxLayout`'s `kind`.
-  First slice, [#128](https://github.com/softistx/nxgt-mail/issues/128).
-  Second slice, [#129](https://github.com/softistx/nxgt-mail/issues/129): the
-  header's logo (32px tall) or wordmark, a footer with the reason, "Sent by
-  {brand}" and a help link (`brand.supportUrl`), and `NxOptional`, the markers
-  of a logo or link only known when the e-mail is sent.
-  Third slice, [#130](https://github.com/softistx/nxgt-mail/issues/130): the
-  `security` variant of `NxAlert` (the amber of the security badge, with a dark
-  twin) and `NxSummaryData`'s lines in the neutral `border` colour.
+Nothing yet.
 
 ## Next
 
@@ -69,6 +57,20 @@ Nothing yet. A request is welcome as an
 
 The last ten, newest first, each with the version it came in. Everything
 before is in the [CHANGELOG](../CHANGELOG.md).
+
+- **Modern look** ([#127](https://github.com/softistx/nxgt-mail/issues/127)) —
+  buttons, links and the OTP code drawn as `@softistx/material` draws them
+  (its sizes, weights, pill radius, hover and link underline), a card with
+  material's radius, border and shadow, and a round `NxKindBadge` (`security`,
+  `success`, `action`) at the top of the card through `NxLayout`'s `kind`.
+  First slice, [#128](https://github.com/softistx/nxgt-mail/issues/128).
+  Second slice, [#129](https://github.com/softistx/nxgt-mail/issues/129): the
+  header's logo (120px wide, or 32px tall when `width` or `height` is given) or wordmark, a footer with the reason, "Sent by
+  {brand}" and a help link (`brand.supportUrl`), and `NxOptional`, the markers
+  of a logo or link only known when the e-mail is sent.
+  Third slice, [#130](https://github.com/softistx/nxgt-mail/issues/130): the
+  `security` variant of `NxAlert` (the amber of the security badge, with a dark
+  twin) and `NxSummaryData`'s lines in the neutral `border` colour.
 
 - **A stable surface, v1.0.0** — semantic versioning from here: a breaking
   change waits for the next major; a new default for a theme token is a

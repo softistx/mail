@@ -1,3 +1,4 @@
+import { isWholePlaceholder } from './placeholder';
 import type { Brand } from './plugin';
 
 /** The checks `ui()` makes of its `brand` option: a bad one is a `TypeError`. */
@@ -7,9 +8,7 @@ export const isObject = (value: unknown): value is Record<string, unknown> =>
 const isAbsoluteUrl = (value: unknown): value is string =>
 	typeof value === 'string' && /^https?:\/\/\S+$/.test(value);
 
-/** One whole `{{ name }}` placeholder, as the renderer finds one. */
-const isPlaceholder = (value: unknown): value is string =>
-	typeof value === 'string' && /^\{\{\s*[a-z][a-zA-Z0-9]*\s*\}\}$/.test(value);
+const isPlaceholder = isWholePlaceholder;
 
 const isMailto = (value: unknown): value is string =>
 	typeof value === 'string' && /^mailto:\S+$/.test(value);

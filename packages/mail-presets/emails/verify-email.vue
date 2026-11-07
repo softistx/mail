@@ -1,5 +1,5 @@
 <template>
-  <NxLayout kind="action" :preheader="t('verify-email.preheader')" :reason="t('verify-email.reason', { brand: brand.name })">
+  <NxLayout kind="action" :preheader="t('verify-email.preheader')" :reason="has('verify-email.reason') ? t('verify-email.reason', { brand: brand.name }) : undefined">
     <NxTypography variant="headline-small">{{ t('verify-email.title') }}</NxTypography>
     <NxTypography>{{ t('common.greeting', { name: placeholder('name') }) }}</NxTypography>
     <NxTypography>{{ t('verify-email.body', { brand: brand.name }) }}</NxTypography>

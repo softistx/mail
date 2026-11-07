@@ -10,32 +10,28 @@
 		"preheader": "Un clic pour confirmer votre adresse.",
 		"title": "Confirmez votre adresse e-mail",
 		"body": "Confirmez cette adresse pour finir de créer votre compte {brand}.",
-		"action": "Confirmer mon adresse",
-		"reason": "Vous recevez cet e-mail car cette adresse a été utilisée pour créer un compte {brand}."
+		"action": "Confirmer mon adresse"
 	},
 	"reset-password": {
 		"subject": "Réinitialisez votre mot de passe",
 		"preheader": "Choisissez un nouveau mot de passe pour votre compte.",
 		"title": "Réinitialisez votre mot de passe",
 		"body": "Quelqu'un a demandé à réinitialiser votre mot de passe {brand}. Choisissez-en un nouveau ci-dessous.",
-		"action": "Choisir un nouveau mot de passe",
-		"reason": "Vous recevez cet e-mail car une réinitialisation du mot de passe de votre compte {brand} a été demandée."
+		"action": "Choisir un nouveau mot de passe"
 	},
 	"password-changed": {
 		"subject": "Votre mot de passe a été modifié",
 		"preheader": "Le mot de passe de votre compte vient d'être modifié.",
 		"title": "Votre mot de passe a changé",
 		"body": "Votre mot de passe {brand} vient d'être modifié.",
-		"action": "Sécuriser mon compte",
-		"reason": "Vous recevez cet e-mail car le mot de passe de votre compte {brand} a été modifié."
+		"action": "Sécuriser mon compte"
 	},
 	"email-changed": {
 		"subject": "Votre adresse e-mail a été modifiée",
 		"preheader": "Votre compte utilise désormais une nouvelle adresse.",
 		"title": "Votre adresse e-mail a été modifiée",
 		"body": "Votre compte {brand} utilise désormais {newEmail}. Cet avis est envoyé à votre ancienne adresse.",
-		"action": "Annuler ce changement",
-		"reason": "Vous recevez cet e-mail car l'adresse e-mail de votre compte {brand} a été modifiée."
+		"action": "Annuler ce changement"
 	},
 	"confirm-new-email": {
 		"subject": "Confirmez votre nouvelle adresse e-mail",
@@ -43,8 +39,7 @@
 		"title": "Confirmez votre nouvelle adresse e-mail",
 		"body": "Confirmez cette adresse pour l'utiliser comme adresse de connexion de votre compte {brand}.",
 		"action": "Confirmer ma nouvelle adresse",
-		"ignore": "Si ce n'était pas vous, ignorez cet e-mail. Rien ne change.",
-		"reason": "Vous recevez cet e-mail car cette adresse a été indiquée pour un compte {brand}."
+		"ignore": "Si ce n'était pas vous, ignorez cet e-mail. Rien ne change."
 	},
 	"account-deleted": {
 		"subject": "Votre compte a été supprimé",
@@ -52,24 +47,21 @@
 		"title": "Votre compte a été supprimé",
 		"body": "Votre compte {brand} et ses données ont été supprimés.",
 		"action": "Restaurer mon compte",
-		"expires": "Ce lien de restauration expire dans {expiresIn}.",
-		"reason": "Vous recevez cet e-mail car votre compte {brand} a été supprimé."
+		"expires": "Ce lien de restauration expire dans {expiresIn}."
 	},
 	"sign-in-code": {
 		"subject": "Votre code de connexion : {code}",
 		"preheader": "Saisissez ce code pour vous connecter.",
 		"title": "Votre code de connexion",
 		"body": "Saisissez ce code pour vous connecter à {brand}. Il ne fonctionne qu'une fois.",
-		"ignore": "Si vous n'avez pas essayé de vous connecter, ignorez cet e-mail. Personne ne peut se connecter sans ce code.",
-		"reason": "Vous recevez cet e-mail car une connexion à {brand} a été demandée avec cette adresse."
+		"ignore": "Si vous n'avez pas essayé de vous connecter, ignorez cet e-mail. Personne ne peut se connecter sans ce code."
 	},
 	"magic-link": {
 		"subject": "Votre lien de connexion",
 		"preheader": "Un clic pour vous connecter.",
 		"title": "Connectez-vous à {brand}",
 		"body": "Cliquez sur le bouton pour vous connecter. Le lien ne fonctionne qu'une fois.",
-		"action": "Me connecter",
-		"reason": "Vous recevez cet e-mail car une connexion à {brand} a été demandée avec cette adresse."
+		"action": "Me connecter"
 	},
 	"new-sign-in": {
 		"subject": "Nouvelle connexion à votre compte",
@@ -80,8 +72,7 @@
 		"location": "Lieu",
 		"time": "Heure",
 		"body": "Si c'était vous, vous n'avez rien à faire.",
-		"action": "Sécuriser mon compte",
-		"reason": "Vous recevez cet e-mail car une connexion a eu lieu sur votre compte {brand}."
+		"action": "Sécuriser mon compte"
 	},
 	"sign-up-attempted": {
 		"subject": "Quelqu'un a tenté de s'inscrire avec votre adresse e-mail",
@@ -92,24 +83,21 @@
 		"time": "Heure",
 		"body": "Si c'était vous, connectez-vous ou réinitialisez votre mot de passe ci-dessous.",
 		"action": "Me connecter ou réinitialiser mon mot de passe",
-		"ignore": "Si ce n'était pas vous, ignorez cet e-mail. Rien n'a changé.",
-		"reason": "Vous recevez cet e-mail car quelqu'un a tenté de s'inscrire à {brand} avec votre adresse."
+		"ignore": "Si ce n'était pas vous, ignorez cet e-mail. Rien n'a changé."
 	},
 	"two-factor-enabled": {
 		"subject": "L'authentification à deux facteurs a été activée",
 		"preheader": "Votre compte demande désormais un second facteur à la connexion.",
 		"title": "Authentification à deux facteurs activée",
 		"body": "Votre compte {brand} demande désormais un second facteur à la connexion.",
-		"action": "Sécuriser mon compte",
-		"reason": "Vous recevez cet e-mail car l'authentification à deux facteurs a été activée sur votre compte {brand}."
+		"action": "Sécuriser mon compte"
 	},
 	"two-factor-disabled": {
 		"subject": "L'authentification à deux facteurs a été désactivée",
 		"preheader": "Votre compte ne demande plus de second facteur à la connexion.",
 		"title": "Authentification à deux facteurs désactivée",
 		"body": "Votre compte {brand} ne demande plus de second facteur : toute personne connaissant votre mot de passe peut se connecter.",
-		"action": "Sécuriser mon compte",
-		"reason": "Vous recevez cet e-mail car l'authentification à deux facteurs a été désactivée sur votre compte {brand}."
+		"action": "Sécuriser mon compte"
 	},
 	"recovery-code-used": {
 		"subject": "Un code de récupération a été utilisé sur votre compte",
@@ -118,8 +106,7 @@
 		"banner": "Un code de récupération a été utilisé le {when}.",
 		"codes-left": "{recoveryCodesLeft, plural, =0 {Il ne vous reste aucun code de récupération.} one {Il vous reste # code de récupération.} other {Il vous reste # codes de récupération.}}",
 		"body": "Si c'était vous, générez de nouveaux codes depuis votre compte {brand} quand il vous en reste peu.",
-		"action": "Sécuriser mon compte",
-		"reason": "Vous recevez cet e-mail car un code de récupération a été utilisé sur votre compte {brand}."
+		"action": "Sécuriser mon compte"
 	},
 	"confirm-action": {
 		"subject": "Votre code de confirmation",
@@ -127,16 +114,14 @@
 		"title": "Votre code de confirmation",
 		"body": "Une action sensible a été demandée sur votre compte {brand}. Saisissez ce code pour la confirmer.",
 		"warning": "Si ce n'était pas vous, ne communiquez pas ce code. Sécurisez votre compte dès maintenant.",
-		"action": "Sécuriser mon compte",
-		"reason": "Vous recevez cet e-mail car une action sensible a été demandée sur votre compte {brand}."
+		"action": "Sécuriser mon compte"
 	},
 	"welcome": {
 		"subject": "Bienvenue, {name}",
 		"preheader": "Votre compte est prêt.",
 		"title": "Bienvenue chez {brand}",
 		"body": "Votre compte est prêt. Tout est à portée de clic.",
-		"action": "Commencer",
-		"reason": "Vous recevez cet e-mail car vous avez créé un compte {brand}."
+		"action": "Commencer"
 	},
 	"invitation": {
 		"subject": "{inviter} vous invite à rejoindre {organization}",
@@ -144,15 +129,13 @@
 		"title": "Rejoignez {organization}",
 		"body": "{inviter} vous invite à rejoindre {organization} sur {brand}.",
 		"action": "Accepter l'invitation",
-		"expires": "Cette invitation expire dans {expiresIn}.",
-		"reason": "Vous recevez cet e-mail car vous avez été invité à rejoindre {organization} sur {brand}."
+		"expires": "Cette invitation expire dans {expiresIn}."
 	},
 	"invitation-accepted": {
 		"subject": "{invitee} a accepté votre invitation à rejoindre {organization}",
 		"preheader": "{invitee} a rejoint {organization}.",
 		"title": "{invitee} a rejoint {organization}",
 		"body": "{invitee} a accepté votre invitation à {organization} sur {brand}.",
-		"action": "Voir l'équipe",
-		"reason": "Vous recevez cet e-mail car {invitee} a accepté votre invitation à {organization}."
+		"action": "Voir l'équipe"
 	}
 }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { createStaticVNode } from 'vue';
+import { hasPlaceholder, wholePlaceholderName } from '../src/placeholder';
 
 /**
  * A section that exists only when a value does. A literal value is decided
@@ -22,14 +23,13 @@ const props = withDefaults(
 );
 
 // One whole `{{ name }}` placeholder, as `@softistx/mail`'s renderer reads one.
-const whole = /^\{\{\s*([a-z][a-zA-Z0-9]*)\s*\}\}$/.exec(props.value);
-if (whole === null && /\{\{\s*[a-z][a-zA-Z0-9]*\s*\}\}/.test(props.value)) {
+const name = wholePlaceholderName(props.value);
+if (name === null && hasPlaceholder(props.value)) {
 	throw new Error(
 		'NxOptional: value must be one whole {{ placeholder }} or a literal, not text around a placeholder',
 	);
 }
-const name = whole?.[1];
-const plain = whole === null;
+const plain = name === null;
 const show = props.value.trim() !== '' !== props.negate;
 const open = () =>
 	createStaticVNode(`<!--${props.negate ? 'nx:unless' : 'nx:if'} ${name}-->`, 1);

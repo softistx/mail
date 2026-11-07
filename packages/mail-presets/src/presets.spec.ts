@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { emailKey } from '@softistx/mail-i18n';
-import { PRESETS, presetCatalogues, presets, TEMPLATES_DIR } from './presets';
+import {
+	PRESETS,
+	presetCatalogues,
+	presetReasons,
+	presets,
+	TEMPLATES_DIR,
+} from './presets';
 
 const refuses = (options: unknown, message: string) =>
 	expect(() => presets(options as never)).toThrow(new TypeError(message));
@@ -96,14 +102,33 @@ describe('presets — what it answers', () => {
 			for (const name of names) {
 				const source = await Bun.file(`${TEMPLATES_DIR}/${name}.vue`).text();
 				expect(source).toContain(`<NxLayout kind="${kind}"`);
-				expect(source).toContain(`:reason="t('${name}.reason'`);
-				for (const catalogue of Object.values(presetCatalogues)) {
+				// Read behind `has`: a project that does not list presetReasons keeps building.
+				expect(source).toContain(
+					`:reason="has('${name}.reason') ? t('${name}.reason'`,
+				);
+				for (const catalogue of Object.values(presetReasons)) {
 					const group = catalogue[emailKey(name)] as Record<string, unknown>;
 					expect(group.reason).toBeString();
 					expect((group.reason as string).length).toBeGreaterThan(0);
 				}
+				// Not in the fallback catalogues: a new key there is a major.
+				for (const catalogue of Object.values(presetCatalogues)) {
+					const group = catalogue[emailKey(name)] as Record<string, unknown>;
+					expect(group.reason).toBeUndefined();
+				}
 			}
 		}
+	});
+
+	test('presetReasons holds only the reasons, one per preset, frozen', () => {
+		expect(Object.isFrozen(presetReasons)).toBe(true);
+		for (const catalogue of Object.values(presetReasons)) {
+			expect(Object.keys(catalogue).sort()).toEqual(
+				PRESETS.map(emailKey).sort(),
+			);
+			expect(Object.isFrozen(catalogue.welcome)).toBe(true);
+		}
+		expect(Object.keys(presetReasons)).toEqual(Object.keys(presetCatalogues));
 	});
 
 	test('a title takes at most six words, in every locale', () => {

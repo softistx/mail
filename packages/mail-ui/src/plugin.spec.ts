@@ -296,7 +296,7 @@ describe('ui — the plugin', () => {
 		).toBe(true);
 	});
 
-	test('defaults info-dark to its own value (6.76:1 on the dark card), and its foreground to info-foreground', () => {
+	test('defaults info-dark to its own value (6.78:1 on the dark card), and its foreground to info-foreground', () => {
 		const provided = new Map<unknown, unknown>();
 		const plugins = ui({ brand }).vue?.plugins as {
 			install(app: unknown): void;

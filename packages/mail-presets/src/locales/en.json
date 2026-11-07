@@ -10,32 +10,28 @@
 		"preheader": "One click to confirm your address.",
 		"title": "Confirm your e-mail address",
 		"body": "Confirm this address to finish setting up your {brand} account.",
-		"action": "Confirm my address",
-		"reason": "You're receiving this because someone used this address to create a {brand} account."
+		"action": "Confirm my address"
 	},
 	"reset-password": {
 		"subject": "Reset your password",
 		"preheader": "Choose a new password for your account.",
 		"title": "Reset your password",
 		"body": "Someone asked to reset your {brand} password. Choose a new one below.",
-		"action": "Choose a new password",
-		"reason": "You're receiving this because a password reset was requested for your {brand} account."
+		"action": "Choose a new password"
 	},
 	"password-changed": {
 		"subject": "Your password was changed",
 		"preheader": "The password of your account was just changed.",
 		"title": "Your password was changed",
 		"body": "Your {brand} password was just changed.",
-		"action": "Secure my account",
-		"reason": "You're receiving this because the password of your {brand} account was changed."
+		"action": "Secure my account"
 	},
 	"email-changed": {
 		"subject": "Your e-mail address was changed",
 		"preheader": "Your account now signs in with a new address.",
 		"title": "Your e-mail address was changed",
 		"body": "Your {brand} account now uses {newEmail}. This notice goes to your former address.",
-		"action": "Undo this change",
-		"reason": "You're receiving this because the e-mail address of your {brand} account was changed."
+		"action": "Undo this change"
 	},
 	"confirm-new-email": {
 		"subject": "Confirm your new e-mail address",
@@ -43,8 +39,7 @@
 		"title": "Confirm your new e-mail address",
 		"body": "Confirm this address to use it to sign in to your {brand} account.",
 		"action": "Confirm my new address",
-		"ignore": "If this was not you, ignore this e-mail. Nothing changes.",
-		"reason": "You're receiving this because this address was given for a {brand} account."
+		"ignore": "If this was not you, ignore this e-mail. Nothing changes."
 	},
 	"account-deleted": {
 		"subject": "Your account was deleted",
@@ -52,24 +47,21 @@
 		"title": "Your account was deleted",
 		"body": "Your {brand} account and its data were deleted.",
 		"action": "Restore my account",
-		"expires": "This restoration link expires in {expiresIn}.",
-		"reason": "You're receiving this because your {brand} account was deleted."
+		"expires": "This restoration link expires in {expiresIn}."
 	},
 	"sign-in-code": {
 		"subject": "Your sign-in code: {code}",
 		"preheader": "Enter this code to sign in.",
 		"title": "Your sign-in code",
 		"body": "Enter this code to sign in to {brand}. It works once.",
-		"ignore": "If you did not try to sign in, ignore this e-mail. No one can sign in without the code.",
-		"reason": "You're receiving this because someone started a sign-in to {brand} with this address."
+		"ignore": "If you did not try to sign in, ignore this e-mail. No one can sign in without the code."
 	},
 	"magic-link": {
 		"subject": "Your sign-in link",
 		"preheader": "One click to sign in.",
 		"title": "Sign in to {brand}",
 		"body": "Click the button to sign in. The link works once.",
-		"action": "Sign in",
-		"reason": "You're receiving this because someone asked to sign in to {brand} with this address."
+		"action": "Sign in"
 	},
 	"new-sign-in": {
 		"subject": "New sign-in to your account",
@@ -80,8 +72,7 @@
 		"location": "Location",
 		"time": "Time",
 		"body": "If this was you, there is nothing to do.",
-		"action": "Secure my account",
-		"reason": "You're receiving this because someone signed in to your {brand} account."
+		"action": "Secure my account"
 	},
 	"sign-up-attempted": {
 		"subject": "Someone tried to sign up with your e-mail address",
@@ -92,24 +83,21 @@
 		"time": "Time",
 		"body": "If this was you, sign in or reset your password below.",
 		"action": "Sign in or reset my password",
-		"ignore": "If this was not you, ignore this e-mail. Nothing changed.",
-		"reason": "You're receiving this because someone tried to sign up to {brand} with your address."
+		"ignore": "If this was not you, ignore this e-mail. Nothing changed."
 	},
 	"two-factor-enabled": {
 		"subject": "Two-factor authentication was turned on",
 		"preheader": "Your account now asks for a second factor at sign-in.",
 		"title": "Two-factor authentication is now on",
 		"body": "Your {brand} account now asks for a second factor at sign-in.",
-		"action": "Secure my account",
-		"reason": "You're receiving this because two-factor authentication was turned on for your {brand} account."
+		"action": "Secure my account"
 	},
 	"two-factor-disabled": {
 		"subject": "Two-factor authentication was turned off",
 		"preheader": "Your account no longer asks for a second factor at sign-in.",
 		"title": "Two-factor authentication is now off",
 		"body": "Your {brand} account no longer asks for a second factor: anyone with your password can sign in.",
-		"action": "Secure my account",
-		"reason": "You're receiving this because two-factor authentication was turned off for your {brand} account."
+		"action": "Secure my account"
 	},
 	"recovery-code-used": {
 		"subject": "A recovery code was used on your account",
@@ -118,8 +106,7 @@
 		"banner": "A recovery code was used at {when}.",
 		"codes-left": "{recoveryCodesLeft, plural, =0 {You have no recovery codes left.} one {You have # recovery code left.} other {You have # recovery codes left.}}",
 		"body": "If this was you, generate new codes from your {brand} account when you run low.",
-		"action": "Secure my account",
-		"reason": "You're receiving this because a recovery code was used on your {brand} account."
+		"action": "Secure my account"
 	},
 	"confirm-action": {
 		"subject": "Your confirmation code",
@@ -127,16 +114,14 @@
 		"title": "Your confirmation code",
 		"body": "A sensitive action was requested on your {brand} account. Enter this code to confirm it.",
 		"warning": "If this was not you, do not share this code. Secure your account now.",
-		"action": "Secure my account",
-		"reason": "You're receiving this because a sensitive action was requested on your {brand} account."
+		"action": "Secure my account"
 	},
 	"welcome": {
 		"subject": "Welcome, {name}",
 		"preheader": "Your account is ready.",
 		"title": "Welcome to {brand}",
 		"body": "Your account is ready. Everything is one click away.",
-		"action": "Get started",
-		"reason": "You're receiving this because you created a {brand} account."
+		"action": "Get started"
 	},
 	"invitation": {
 		"subject": "{inviter} invited you to join {organization}",
@@ -144,15 +129,13 @@
 		"title": "Join {organization}",
 		"body": "{inviter} invited you to join {organization} on {brand}.",
 		"action": "Accept the invitation",
-		"expires": "This invitation expires in {expiresIn}.",
-		"reason": "You're receiving this because you were invited to join {organization} on {brand}."
+		"expires": "This invitation expires in {expiresIn}."
 	},
 	"invitation-accepted": {
 		"subject": "{invitee} accepted your invitation to {organization}",
 		"preheader": "{invitee} joined {organization}.",
 		"title": "{invitee} joined {organization}",
 		"body": "{invitee} accepted your invitation to {organization} on {brand}.",
-		"action": "View the team",
-		"reason": "You're receiving this because {invitee} accepted your invitation to {organization}."
+		"action": "View the team"
 	}
 }

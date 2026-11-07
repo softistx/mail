@@ -110,20 +110,22 @@ with `http://` or `https://`. The header then shows:
 
 ### The header and the footer
 
-The header shows the logo, 32px tall (`height="32"`, `max-height:32px`), or
+The header shows the logo, 32px tall (`height="32"`, `max-height:32px`; 120px wide when neither `width` nor `height` is given), or
 the brand's name as a wordmark (18px, weight 600) when there is no logo. The
 footer holds, in order:
 
 1. the reason (`reason` of `<NxLayout>`, default `common.footer.why`);
 2. "Sent by {brand}" (`common.footer.sent-by`), the name linked when
    `brand.url` is set. `<NxLayout sentBy>` forces it on or off; by default it
-   is on when the project's catalogues have the key (`uiCatalogues` has it for
-   `en` and `fr`), and a project without it keeps building and shows the bare
-   name. `sentBy` set to `true` fails the build when the key is missing;
+   is on when the project's catalogues have the key (`uiFooterCatalogues` has
+   it for `en` and `fr`: list it beside `uiCatalogues`), and a project without
+   it keeps building and shows the bare name. `sentBy` set to `true` fails the build when the key is missing;
 3. the help link, when `brand.supportUrl` is set: "Need help? Contact us"
    (`common.footer.help`) in the HTML, and the line "Need help? {url}"
-   (`common.footer.help-text`) in the `.txt`. Unlike the other two, this one
-   needs its two keys in every locale of the project.
+   (`common.footer.help-text`) in the `.txt`, both in `uiFooterCatalogues`. Each
+   is read behind `has`: a project that does not list them just gets no help
+   line. A project that lists them and builds another locale writes the three
+   footer keys in that locale too.
 
 ### Optional sections
 
@@ -157,21 +159,53 @@ your own templates) writes its slot between two comments:
   `defineMailConfig` joins that list with the project's own entries, and a
   project's `css.purge: true` keeps it.
 - `@softistx/mail` does not read them. The consumer resolves them before it
-  renders: it removes the `nx:if` sections of an absent value and the
-  `nx:unless` sections of a given one, then the markers. Until then, every
-  variable is required, and an empty URL is refused. The `.txt` holds no
-  marker; its rule is to drop every line holding an absent `{{ x }}`.
+  renders, by the contract below.
 - A literal value needs none of this: `<NxOptional value="">` writes nothing,
   `<NxOptional value="x">` writes its slot, and no marker.
 - `logo.darkSrc` cannot go with a placeholder `logo.src`: an optional logo has
   one image.
 
+#### The marker contract
+
+What a consumer that resolves the markers can rely on:
+
+- **Grammar.** Exactly these bytes, with one space between the keyword and the
+  name and none inside the comment otherwise: `<!--nx:if NAME-->`,
+  `<!--nx:unless NAME-->` and `<!--nx:end NAME-->`, where `NAME` matches
+  `[a-z][a-zA-Z0-9]*` (the name of a placeholder, without braces). An
+  `nx:end` closes the section with the same name, matched by name.
+- **Nesting.** A section may hold sections of other names. The same name never
+  nests in itself; it may follow itself in sequence (the logo's `nx:if` and
+  its wordmark's `nx:unless` are two sections of `logoUrl`, one after the
+  other).
+- **Resolving, in order.** For each `NAME` the caller leaves out (absent,
+  `undefined` or empty): remove every `nx:if NAME` section up to its
+  `nx:end NAME`, keep the content of every `nx:unless NAME` section; for a
+  `NAME` the caller gives, the reverse. Then remove the markers themselves.
+  The three kinds are plain HTML comments, so a client that sees one left
+  shows nothing.
+- **The manifest.** Remove an absent `NAME` from the e-mail's `variables`
+  (and `urlVariables`) before checking the values: the build counted it from
+  the content of its `nx:if` section, and it is not required once that section
+  is gone.
+- **The `.txt` holds no marker.** Its rule is to drop every line holding an
+  absent `{{ NAME }}`. That is only safe for a slot whose every line carries
+  `{{ NAME }}`, so an `<NxOptional>` slot for a placeholder is **one line that
+  carries it** in the plain-text part (the layout's help line does:
+  `Need help? {{ supportUrl }}`), written in `<Plaintext>`. A slot of several
+  lines would leave the lines without `{{ NAME }}` behind.
+- **The purge.** `ui()` keeps comments that start `nx:` through the purge
+  step, also with a project's own `css.purge` object; the project's own
+  entries are joined to it, never replace it (a build spec checks it).
+
 ### The logo in classic Outlook
 
 Classic Outlook for Windows ignores `height` and `max-height` on an image and
 draws it at its own pixel size. Give `brand.logo.width` together with
-`height` so it keeps the logo's proportions there. The old default width of
-120px is gone: without `width`, the image keeps its own.
+`height` so it keeps the logo's proportions there. Without `width` and without
+`height`, the image is 120px wide, as it always was, and keeps its
+proportions; as soon as you give one of them, the logo is `height` (default
+32) tall and its width is yours or its own.
 
 ### The brand is fixed when `ui()` is called
 

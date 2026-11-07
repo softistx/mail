@@ -1,5 +1,5 @@
 <template>
-  <NxLayout kind="security" :preheader="t('account-deleted.preheader')" :reason="t('account-deleted.reason', { brand: brand.name })">
+  <NxLayout kind="security" :preheader="t('account-deleted.preheader')" :reason="has('account-deleted.reason') ? t('account-deleted.reason', { brand: brand.name }) : undefined">
     <NxTypography variant="headline-small">{{ t('account-deleted.title') }}</NxTypography>
     <NxTypography>{{ t('common.greeting', { name: placeholder('name') }) }}</NxTypography>
     <NxTypography>{{ t('account-deleted.body', { brand: brand.name }) }}</NxTypography>

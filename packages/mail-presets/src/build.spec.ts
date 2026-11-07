@@ -1,5 +1,12 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
-import { cpSync, mkdirSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
+import {
+	cpSync,
+	mkdirSync,
+	readdirSync,
+	rmSync,
+	symlinkSync,
+	writeFileSync,
+} from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { MailRefused } from '@softistx/mail';
 import {
@@ -7,8 +14,9 @@ import {
 	MANIFEST_FORMAT as READS,
 } from '@softistx/mail/renderer';
 import { MANIFEST_FORMAT as WRITES } from '@softistx/mail-i18n';
+import { uiCatalogues } from '@softistx/mail-ui';
 import { serveMaizzle } from '../test/maizzle-serve';
-import { PRESETS } from './presets';
+import { PRESETS, presetCatalogues } from './presets';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const fixture = `${root}test/fixture`;
@@ -230,6 +238,52 @@ describe('the presets, built by a project', () => {
 			}
 		} finally {
 			await server.stop();
+		}
+	}, 120_000);
+});
+
+describe('a project of the 1.x line: uiCatalogues, presetCatalogues and a de.json without the new keys', () => {
+	const old = `${root}test/.cases/old-de`;
+
+	test('keeps building: the reason and the footer lines are opt-in, not new keys of the fallback catalogues', async () => {
+		rmSync(old, { recursive: true, force: true });
+		mkdirSync(`${old}/locales`, { recursive: true });
+		writeFileSync(
+			`${old}/maizzle.config.ts`,
+			[
+				"import { defineMailConfig } from '@softistx/mail-config';",
+				"import { i18n } from '@softistx/mail-i18n';",
+				"import { ui, uiCatalogues } from '@softistx/mail-ui';",
+				"import { presets } from '../../../src/index';",
+				"const mails = presets({ only: ['sign-in-code'] });",
+				"export default defineMailConfig({ plugins: [ui({ brand: { name: 'Acme', supportUrl: 'https://acme.example/help' } }), i18n({ locales: ['en', 'de'], catalogues: [uiCatalogues, mails.catalogues], templates: [mails.templates] })] });",
+			].join('\n'),
+		);
+		// A de.json written against 1.4: every key the catalogues had then, with
+		// the English text standing in for a translation.
+		const pick = (catalogue: Record<string, unknown> | undefined) =>
+			catalogue ?? {};
+		writeFileSync(
+			`${old}/locales/de.json`,
+			JSON.stringify({
+				...pick(uiCatalogues.en),
+				...Object.fromEntries(
+					Object.entries(pick(presetCatalogues.en)).filter(([key]) =>
+						['presets', 'sign-in-code'].includes(key),
+					),
+				),
+			}),
+		);
+		writeFileSync(`${old}/locales/en.json`, '{}');
+		await buildIn(old);
+		for (const locale of ['en', 'de']) {
+			const html = await Bun.file(
+				`${old}/dist/${locale}/sign-in-code.html`,
+			).text();
+			// The shared reason stands in for the preset's own; no footer line is invented.
+			expect(html).toContain('You received this e-mail because');
+			expect(html).not.toContain('Sent by');
+			expect(html).not.toContain('Need help');
 		}
 	}, 120_000);
 });

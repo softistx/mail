@@ -44,41 +44,36 @@ const EXTRA: Record<ColourVariant, string> = {
 /**
  * material's Button sizes (button.variants.ts): the height is the padding
  * plus an explicit line height, since a client ignores `height` on an `<a>`;
- * the radius is half the height. `msoPt` is the vertical padding, `msoPb`
- * twice that less 1px, and `msoPx` the horizontal padding as a percentage of
- * the font size: what Maizzle's Button derives the same padding from in
- * classic Outlook, which draws a square corner.
+ * the radius is half the height. `py` is the vertical padding in pixels, and
+ * `msoPx` the horizontal padding as a percentage of the font size: what
+ * Maizzle's Button derives the same padding from in classic Outlook, which
+ * draws a square corner. An outlined button takes 1px off its vertical
+ * padding (`py - 1`, the MSO top and bottom too), since its 1px border adds
+ * 2px: it is exactly as high as a filled one (24, 32, 36 and 40px).
  */
-const SIZE: Record<
-	Size,
-	{ class: string; msoPt: string; msoPb: string; msoPx: number }
-> = {
+const SIZE: Record<Size, { class: string; py: number; msoPx: number }> = {
 	xs: {
 		class:
-			'rounded-[12px] px-3 py-1 text-[12px] leading-[16px] tracking-[0.0417em] font-[560]',
-		msoPt: '4px',
-		msoPb: '7px',
+			'rounded-[12px] px-3 text-[12px] leading-[16px] tracking-[0.0417em] font-[560]',
+		py: 4,
 		msoPx: 100,
 	},
 	sm: {
 		class:
-			'rounded-[16px] px-4 py-1.5 text-[14px] leading-[20px] tracking-[0.0071em] font-[580]',
-		msoPt: '6px',
-		msoPb: '11px',
+			'rounded-[16px] px-4 text-[14px] leading-[20px] tracking-[0.0071em] font-[580]',
+		py: 6,
 		msoPx: 114,
 	},
 	default: {
 		class:
-			'rounded-[18px] px-[18px] py-2 text-[14px] leading-[20px] tracking-[0.0071em] font-[600]',
-		msoPt: '8px',
-		msoPb: '15px',
+			'rounded-[18px] px-[18px] text-[14px] leading-[20px] tracking-[0.0071em] font-[600]',
+		py: 8,
 		msoPx: 129,
 	},
 	lg: {
 		class:
-			'rounded-[20px] px-6 py-2 text-[16px] leading-[24px] tracking-[0.0094em] font-[620]',
-		msoPt: '8px',
-		msoPb: '15px',
+			'rounded-[20px] px-6 text-[16px] leading-[24px] tracking-[0.0094em] font-[620]',
+		py: 8,
 		msoPx: 150,
 	},
 };
@@ -94,12 +89,17 @@ const resolved = computed<ColourVariant>(
 				: 'tonal'
 			: 'filled'),
 );
-const size = computed(() => SIZE[props.size]);
+const size = computed(() => {
+	const { class: sizeClass, py, msoPx } = SIZE[props.size];
+	// The vertical padding (and MSO's top; its bottom is twice that less 1px).
+	const pt = resolved.value === 'outlined' ? py - 1 : py;
+	return { class: `${sizeClass} py-[${pt}px]`, msoPt: `${pt}px`, msoPb: `${2 * pt - 1}px`, msoPx };
+});
 const classes = computed(() =>
 	twMerge(
 		`inline-block font-sans ${size.value.class}`,
 		inGroup && resolved.value !== 'link' ? 'rounded' : '',
-		colourVariant(resolved.value, props.color),
+		colourVariant(resolved.value, props.color, { outline: 90 }),
 		EXTRA[resolved.value],
 		attrs.class as string,
 	),

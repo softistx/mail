@@ -15,10 +15,10 @@ describe('a brand whose logo and help link are known at send time', () => {
 			'maizzle.config.ts': [
 				"import { defineMailConfig } from '@softistx/mail-config';",
 				"import { i18n } from '@softistx/mail-i18n';",
-				"import { ui, uiCatalogues } from '../../../src/index';",
+				"import { ui, uiCatalogues, uiFooterCatalogues } from '../../../src/index';",
 				'export default defineMailConfig({ plugins: [',
 				"  ui({ brand: { name: '{{ brand }}', url: 'https://acme.example', supportUrl: '{{ supportUrl }}', logo: { src: '{{ logoUrl }}' } } }),",
-				"  i18n({ locales: ['en', 'fr'], catalogues: [uiCatalogues] }),",
+				"  i18n({ locales: ['en', 'fr'], catalogues: [uiCatalogues, uiFooterCatalogues] }),",
 				'] });',
 			].join('\n'),
 			'maizzle.config.production.ts': [
@@ -26,10 +26,21 @@ describe('a brand whose logo and help link are known at send time', () => {
 				"import config from './maizzle.config';",
 				"export default productionConfig(config, { output: { path: 'dist-production' } });",
 			].join('\n'),
+			// The project's own css.purge object, with a comment of its own to keep.
+			'maizzle.config.purge.ts': [
+				"import { defineMailConfig, productionConfig } from '@softistx/mail-config';",
+				"import { i18n } from '@softistx/mail-i18n';",
+				"import { ui, uiCatalogues, uiFooterCatalogues } from '../../../src/index';",
+				'const config = defineMailConfig({ plugins: [',
+				"  ui({ brand: { name: '{{ brand }}', supportUrl: '{{ supportUrl }}', logo: { src: '{{ logoUrl }}' } } }),",
+				"  i18n({ locales: ['en', 'fr'], catalogues: [uiCatalogues, uiFooterCatalogues] }),",
+				"], css: { purge: { doNotRemoveHTMLCommentsWhoseOpeningTagContains: ['keep-me'] } } });",
+				"export default productionConfig(config, { output: { path: 'dist-purge' } });",
+			].join('\n'),
 			'locales/en.json': JSON.stringify({ welcome: { subject: 'Welcome' } }),
 			'locales/fr.json': JSON.stringify({ welcome: { subject: 'Bienvenue' } }),
 			'emails/welcome.vue':
-				'<template><NxLayout><NxTypography>Hello</NxTypography></NxLayout></template>',
+				'<template><NxLayout><!--keep-me--><NxTypography>Hello</NxTypography></NxLayout></template>',
 		};
 		for (const [path, content] of Object.entries(files)) {
 			mkdirSync(dirname(`${root}/${path}`), { recursive: true });
@@ -37,10 +48,17 @@ describe('a brand whose logo and help link are known at send time', () => {
 		}
 		await build(root);
 		await build(root, '-c', 'maizzle.config.production.ts');
+		await build(root, '-c', 'maizzle.config.purge.ts');
 	}, 90_000);
 
 	const html = (locale: string) =>
 		Bun.file(`${root}/dist/${locale}/welcome.html`).text();
+
+	test('keeps the logo 120px wide when neither width nor height is given', async () => {
+		const en = await html('en');
+		expect(en).toMatch(/<img src="{{ logoUrl }}"[^>]*width="120"/);
+		expect(en).not.toMatch(/<img src="{{ logoUrl }}"[^>]*height="32"/);
+	});
 
 	test('wraps the logo and the wordmark in markers that survive minification', async () => {
 		const en = await html('en');
@@ -63,6 +81,19 @@ describe('a brand whose logo and help link are known at send time', () => {
 			'<!--nx:end logoUrl-->',
 			'<!--nx:if supportUrl-->',
 			'<!--nx:end supportUrl-->',
+		]) {
+			expect(en).toContain(marker);
+		}
+	});
+
+	test("keeps the markers and the project's own kept comment with a css.purge object", async () => {
+		const en = await Bun.file(`${root}/dist-purge/en/welcome.html`).text();
+		expect(en).toContain('<!--keep-me-->');
+		for (const marker of [
+			'<!--nx:if logoUrl-->',
+			'<!--nx:unless logoUrl-->',
+			'<!--nx:end logoUrl-->',
+			'<!--nx:if supportUrl-->',
 		]) {
 			expect(en).toContain(marker);
 		}
@@ -110,10 +141,10 @@ describe('a brand with a literal logo and help link', () => {
 			'maizzle.config.ts': [
 				"import { defineMailConfig } from '@softistx/mail-config';",
 				"import { i18n } from '@softistx/mail-i18n';",
-				"import { ui, uiCatalogues } from '../../../src/index';",
+				"import { ui, uiCatalogues, uiFooterCatalogues } from '../../../src/index';",
 				'export default defineMailConfig({ plugins: [',
 				"  ui({ brand: { name: 'Acme', supportUrl: 'mailto:help@acme.example', logo: { src: 'https://acme.example/l.png', width: 96 } } }),",
-				"  i18n({ locales: ['en'], catalogues: [uiCatalogues] }),",
+				"  i18n({ locales: ['en'], catalogues: [uiCatalogues, uiFooterCatalogues] }),",
 				'] });',
 			].join('\n'),
 			'locales/en.json': JSON.stringify({ welcome: { subject: 'Welcome' } }),
@@ -212,6 +243,91 @@ describe('an en project whose own catalogues lack common.footer.sent-by', () => 
 		expect(output).toContain(
 			"calls t('common.footer.sent-by'), which is not a key of the catalogues",
 		);
+	}, 60_000);
+});
+
+describe('a project that lists uiCatalogues and not uiFooterCatalogues, with a support URL', () => {
+	const root = `${cases}/brand-no-footer-keys`;
+	afterAll(
+		() => process.env.KEEP || rmSync(root, { recursive: true, force: true }),
+	);
+
+	test('builds in en and de, with no "Sent by" and no help line', async () => {
+		rmSync(root, { recursive: true, force: true });
+		const files: Record<string, string> = {
+			'maizzle.config.ts': [
+				"import { defineMailConfig } from '@softistx/mail-config';",
+				"import { i18n } from '@softistx/mail-i18n';",
+				"import { ui, uiCatalogues } from '../../../src/index';",
+				"export default defineMailConfig({ plugins: [ui({ brand: { name: 'Acme', supportUrl: 'https://acme.example/help' } }), i18n({ locales: ['en', 'de'], catalogues: [uiCatalogues] })] });",
+			].join('\n'),
+			// A 1.4-era de.json: the keys of uiCatalogues, none of the footer's new ones.
+			'locales/de.json': JSON.stringify({
+				welcome: { subject: 'Willkommen' },
+				common: {
+					greeting: 'Hallo {name},',
+					footer: { why: 'Konto bei {brand}.', ignore: 'Ignorieren.' },
+					'avatar-group': { more: '{count, plural, other {# weitere}}' },
+					timeline: { empty: 'Keine Aktivität' },
+					metrics: {
+						'of-target': 'von {target}',
+						'this-period': 'Diese Periode',
+						'last-period': 'Letzte Periode',
+					},
+					'see-also': 'Siehe auch',
+					'count-badge': {
+						label: '{count, plural, other {# Benachrichtigungen}}',
+					},
+					attributes: 'Attribute',
+					'file-list': {
+						empty: 'Keine Dateien',
+						download: 'Laden',
+						size: '{size} {unit, select, other {B}}',
+					},
+					'postal-address': 'Adresse',
+					'opening-hours': {
+						label: 'Öffnungszeiten',
+						closed: 'Geschlossen',
+						days: {
+							sunday: 'So',
+							monday: 'Mo',
+							tuesday: 'Di',
+							wednesday: 'Mi',
+							thursday: 'Do',
+							friday: 'Fr',
+							saturday: 'Sa',
+						},
+					},
+					contacts: {
+						label: 'Kontakte',
+						types: {
+							email: 'E-Mail',
+							fax: 'Fax',
+							mobile: 'Mobil',
+							phone: 'Telefon',
+							website: 'Web',
+						},
+					},
+					rating: { star: '{value} von {max}' },
+				},
+			}),
+			'locales/en.json': JSON.stringify({ welcome: { subject: 'Welcome' } }),
+			'emails/welcome.vue':
+				'<template><NxLayout><NxTypography>Hi</NxTypography></NxLayout></template>',
+		};
+		for (const [path, content] of Object.entries(files)) {
+			mkdirSync(dirname(`${root}/${path}`), { recursive: true });
+			writeFileSync(`${root}/${path}`, content);
+		}
+		await build(root);
+		for (const locale of ['en', 'de']) {
+			const html = await Bun.file(`${root}/dist/${locale}/welcome.html`).text();
+			expect(html).not.toContain('Sent by');
+			expect(html).not.toContain('Need help');
+			expect(html).not.toContain('nx:');
+			const text = await Bun.file(`${root}/dist/${locale}/welcome.txt`).text();
+			expect(text).not.toContain('Need help');
+		}
 	}, 60_000);
 });
 
