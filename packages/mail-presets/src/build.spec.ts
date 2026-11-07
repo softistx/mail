@@ -98,15 +98,19 @@ describe('the presets, built by a project', () => {
 			// became "Apparei" / "l"). A label cell must not wrap or break.
 			for (const preset of ['new-sign-in', 'sign-up-attempted']) {
 				const html = await read(`dist/${locale}/${preset}.html`);
-				for (const label of labels) {
+				// sign-up-attempted has no Location row (the second label).
+				const rows =
+					preset === 'sign-up-attempted'
+						? labels.filter((_, i) => i !== 1)
+						: labels;
+				for (const label of rows) {
 					const cell = new RegExp(
 						`<td[^>]*style="([^"]*)"[^>]*>${label}</td>`,
 					).exec(html);
-					if (!cell) continue; // sign-up-attempted has no Location row
-					expect(cell[1]).toContain('white-space: nowrap');
-					expect(cell[1]).toContain('word-break: normal');
+					expect(cell, `${preset} ${label}`).not.toBeNull();
+					expect(cell?.[1]).toContain('white-space: nowrap');
+					expect(cell?.[1]).toContain('word-break: normal');
 				}
-				expect(html).toContain(`>${labels[0]}</td>`);
 			}
 		},
 	);
