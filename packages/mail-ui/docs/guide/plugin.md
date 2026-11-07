@@ -36,10 +36,13 @@ import type { MailPlugin } from '@softistx/mail-config';
 interface Brand {
 	readonly name: string;
 	readonly url?: string;
+	readonly supportUrl?: string; // http(s), mailto: or one {{ placeholder }}
 	readonly logo?: {
-		readonly src: string;
-		readonly width?: number; // pixels, default 120
+		readonly src: string; // absolute URL or one {{ placeholder }}
+		readonly width?: number; // pixels, default the image's own
+		readonly height?: number; // pixels, 1 to 32, default 32
 		readonly alt?: string; // default the brand's name
+		readonly darkSrc?: string;
 	};
 }
 
@@ -51,7 +54,8 @@ interface UiOptions {
 function ui(options: UiOptions): MailPlugin;
 ```
 
-The plugin it answers, named `ui`, does four things:
+The plugin it answers, named `ui`, does four things (and sets `css.purge`'s
+list of kept comments, see [Optional sections](#optional-sections)):
 
 - registers every component of the package's `components/` folder under the
   prefix `Nx` (`card-header.vue` is `<NxCardHeader>`); Maizzle's own stay
@@ -76,8 +80,10 @@ for how plugins merge.
 | `brand` | `Brand` | — (required) | Who sends the e-mail: `<NxLayout>`'s header and footer, and `brand` in templates |
 | `brand.name` | `string` | — (required) | The header's text when there is no logo; the footer's, always |
 | `brand.url` | `string` | none | Where the header and the footer's name link to. Without it, neither is a link |
-| `brand.logo.src` | `string` | — (required in `logo`) | The header's image, instead of the name |
-| `brand.logo.width` | `number` | `120` | The image's `width` attribute, in pixels |
+| `brand.supportUrl` | `string` | none | The footer's help link, "Need help? Contact us": an absolute `http(s)` URL, a `mailto:` address, or one whole `{{ placeholder }}` — see [Optional sections](#optional-sections) |
+| `brand.logo.src` | `string` | — (required in `logo`) | The header's image, instead of the name: an absolute URL, or one whole `{{ placeholder }}` known at send time — see [Optional sections](#optional-sections) |
+| `brand.logo.width` | `number` | the image's own | The image's `width` attribute, in pixels |
+| `brand.logo.height` | `number` | `32` | The image's height, a whole number from 1 to 32: the header is 32px tall at most |
 | `brand.logo.alt` | `string` | `brand.name` | The image's `alt` |
 | `brand.logo.darkSrc` | `string` | none | Shown instead of `src` under dark mode — see [Dark mode](dark-mode.md) |
 | `theme` | `Record<string, string>` | `{}` | Tokens of `theme.css` to override, including a `-dark` one — see [The theme](theme.md) and [Dark mode](dark-mode.md) |
@@ -99,8 +105,66 @@ URL, and `/logo.png` would show nothing. Both are refused unless they start
 with `http://` or `https://`. The header then shows:
 
 ```html
-<a href="https://acme.example" …><img src="https://acme.example/logo.png" width="96" alt="Acme" …></a>
+<a href="https://acme.example" …><img src="https://acme.example/logo.png" width="96" height="32" alt="Acme" …></a>
 ```
+
+### The header and the footer
+
+The header shows the logo, 32px tall (`height="32"`, `max-height:32px`), or
+the brand's name as a wordmark (18px, weight 600) when there is no logo. The
+footer holds, in order:
+
+1. the reason (`reason` of `<NxLayout>`, default `common.footer.why`);
+2. "Sent by {brand}" (`common.footer.sent-by`), the name linked when
+   `brand.url` is set. `<NxLayout sentBy>` forces it on or off; by default it
+   is on for `en` and `fr` only, whose messages `uiCatalogues` ships, so a
+   project in another locale builds without the key and shows the bare name;
+3. the help link, when `brand.supportUrl` is set: "Need help? Contact us"
+   (`common.footer.help`) in the HTML, and the line "Need help? {url}"
+   (`common.footer.help-text`) in the `.txt`. Unlike the other two, this one
+   needs its two keys in every locale of the project.
+
+### Optional sections
+
+A logo or a help link only known when the e-mail is sent is written as a
+placeholder:
+
+```ts
+ui({
+	brand: {
+		name: '{{ brand }}',
+		supportUrl: '{{ supportUrl }}',
+		logo: { src: '{{ logoUrl }}' },
+	},
+});
+```
+
+`<NxOptional value="{{ x }}">…</NxOptional>` (used by the layout; free for
+your own templates) writes its slot between two comments:
+
+```html
+<!--nx:if logoUrl--><img src="{{ logoUrl }}" …><!--nx:end logoUrl-->
+<!--nx:unless logoUrl-->{{ brand }}<!--nx:end logoUrl-->
+```
+
+- `nx:if x` holds what exists when `x` is given; `nx:unless x` (the `negate`
+  prop) holds what shows when it is not — the wordmark.
+- The markers hold no braces: the manifest lists `logoUrl` once, from the
+  image and the link, and counts no variable for a marker.
+- `ui()` adds `nx:` to the comments email-comb keeps when it purges (with the
+  Outlook conditionals), so they survive the minified build too. A project
+  that sets `css.purge` to `true` replaces that list: set
+  `css.purge.doNotRemoveHTMLCommentsWhoseOpeningTagContains` to
+  `['[if', '[endif', 'nx:']` instead.
+- `@softistx/mail` does not read them. The consumer resolves them before it
+  renders: it removes the `nx:if` sections of an absent value and the
+  `nx:unless` sections of a given one, then the markers. Until then, every
+  variable is required, and an empty URL is refused. The `.txt` holds no
+  marker; its rule is to drop every line holding an absent `{{ x }}`.
+- A literal value needs none of this: `<NxOptional value="">` writes nothing,
+  `<NxOptional value="x">` writes its slot, and no marker.
+- `logo.darkSrc` cannot go with a placeholder `logo.src`: an optional logo has
+  one image.
 
 ### The brand is fixed when `ui()` is called
 
@@ -332,8 +396,11 @@ result.
 | `ui: brand must be an object, as { name: 'Acme', url: 'https://acme.example' }` | No `brand`, or `brand: 'Acme'` |
 | `ui: brand.name must be the name the e-mails show` | No `name`, or a blank one |
 | `ui: brand.url must be an absolute http(s) URL` | `url: '/home'`, `url: 'acme.example'` |
-| `ui: brand.logo.src must be an absolute http(s) URL — a mail client loads nothing relative` | `logo: 'logo.png'`, or `logo: { src: 'logo.png' }` |
+| `ui: brand.logo.src must be an absolute http(s) URL or one {{ placeholder }} — a mail client loads nothing relative` | `logo: 'logo.png'`, `logo: { src: 'logo.png' }`, or `src: 'https://x/{{ a }}'` |
 | `ui: brand.logo.width must be a width in pixels` | `0`, `1.5`, `'96'` |
+| `ui: brand.logo.height must be a height in pixels from 1 to 32` | `0`, `33`, `1.5`, `'32'` |
+| `ui: brand.logo.darkSrc cannot go with a {{ placeholder }} brand.logo.src — an optional logo has one image` | `darkSrc` beside `src: '{{ logoUrl }}'` |
+| `ui: brand.supportUrl must be an absolute http(s) URL, a mailto: address or one {{ placeholder }}` | `'/help'`, `'help@acme.example'`, `'tel:123'` |
 | `ui: brand.logo.alt must be a string` | `alt: 1` |
 | `ui: brand.logo.darkSrc must be an absolute http(s) URL — a mail client loads nothing relative` | `darkSrc: 'logo-dark.png'` |
 | `ui: theme must be an object of tokens, as { 'color-primary': '#0f766e' }` | `theme: ['#0f766e']` |

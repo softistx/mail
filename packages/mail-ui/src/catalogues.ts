@@ -58,6 +58,9 @@ export const uiCatalogues = {
 			footer: {
 				why: 'You received this e-mail because you have an account with {brand}.',
 				ignore: 'If you did not ask for this, you can ignore this e-mail.',
+				'sent-by': 'Sent by {brand}',
+				help: 'Need help? Contact us',
+				'help-text': 'Need help? {url}',
 			},
 		},
 	},
@@ -112,6 +115,9 @@ export const uiCatalogues = {
 				why: 'Vous recevez cet e-mail parce que vous avez un compte chez {brand}.',
 				ignore:
 					"Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet e-mail.",
+				'sent-by': 'Envoyé par {brand}',
+				help: "Besoin d'aide ? Contactez-nous",
+				'help-text': "Besoin d'aide ? {url}",
 			},
 		},
 	},

@@ -226,6 +226,16 @@ export const TABLE: Readonly<
 		preheader: pass(),
 		width: prop('', BUILT('NxLayout: width')),
 		kind: skip(token),
+		reason: pass(),
+		sentBy: skip(flag),
+	},
+	NxOptional: {
+		value: skip({
+			kind: 'skip',
+			reason:
+				'a placeholder here is the point: it is written as nx:if markers, not as {{ x }}',
+		}),
+		negate: skip(flag),
 	},
 	NxKindBadge: {
 		kind: skip(token, 'kind="success"'),

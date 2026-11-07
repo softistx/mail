@@ -129,7 +129,7 @@ in the starter's `.gitignore`. See
 
 `<NxLayout>` is the page: the brand's logo or name at the top, the content on
 a card, and a footer that says why the e-mail came (`common.footer.why`) and
-links the brand. Every other component goes inside it. `t` and `placeholder`
+says "Sent by" with the brand's link (and a help link, with `brand.supportUrl`). Every other component goes inside it. `t` and `placeholder`
 come from `@softistx/mail-i18n`; without it, write the text directly. See
 [Components](docs/guide/components.md) for every component, its props and
 its slots.
@@ -215,7 +215,8 @@ ui({
 | --- | --- | --- | --- |
 | `brand.name` | `string` | — (required) | Shown in the header without a logo, and in the footer always |
 | `brand.url` | `string` | none | An absolute `http(s)` URL the header and the footer link to |
-| `brand.logo` | `{ src, width?, alt?, darkSrc? }` | none | The header's image: `src` an absolute `http(s)` URL, `width` in pixels (120), `alt` (the brand's name), `darkSrc` shown instead of `src` under dark mode |
+| `brand.supportUrl` | `string` | none | The footer's "Need help? Contact us" link: an absolute `http(s)` URL, a `mailto:` address, or one `{{ placeholder }}` |
+| `brand.logo` | `{ src, width?, height?, alt?, darkSrc? }` | none | The header's image: `src` an absolute `http(s)` URL or one `{{ placeholder }}`, `width` in pixels (the image's own), `height` from 1 to 32 (32), `alt` (the brand's name), `darkSrc` shown instead of `src` under dark mode |
 | `theme` | `Record<string, string>` | `{}` | Tokens of `theme.css` to override, named without their `--` |
 
 A wrong option is a bare `TypeError` when the config loads:
@@ -335,7 +336,8 @@ i18n({ locales: ['en', 'fr'], catalogues: [uiCatalogues] });
 ```
 
 `common.greeting` (`Hello {name},`), `common.footer.why`,
-`common.footer.ignore`, `common.avatar-group.more`, `common.timeline.empty`,
+`common.footer.ignore`, `common.footer.sent-by`, `common.footer.help`,
+`common.footer.help-text`, `common.avatar-group.more`, `common.timeline.empty`,
 `common.metrics.of-target`, `common.metrics.this-period`,
 `common.metrics.last-period`, `common.see-also`, `common.count-badge.label`,
 and the words of the details components (`common.attributes`,
@@ -415,6 +417,18 @@ theme). Pass `underline` to `NxLink` where colour alone must not carry it.
 **A `NxKindBadge` needs its `kind`** (`security`, `success` or `action`), and
 its `glyph`, if you give one, must be known when the e-mail is built: a
 placeholder there fails the build.
+
+**A send-time logo or help link is an optional section: resolve it, or pass
+the value.** With `logo.src: '{{ logoUrl }}'` (or `supportUrl: '{{ supportUrl }}'`)
+the layout writes the logo between `<!--nx:if logoUrl-->` and
+`<!--nx:end logoUrl-->`, and the name between `<!--nx:unless logoUrl-->` and
+the same end marker. `@softistx/mail` does not read them: it fills every
+variable of the manifest, and refuses an empty URL. The consumer strips the
+sections of an absent value before it renders, or always passes the value.
+Keep `css.purge` at its default (or list `nx:` among
+`doNotRemoveHTMLCommentsWhoseOpeningTagContains`, with `[if` and `[endif`):
+a project that sets `css.purge: true` drops the markers. See
+[The plugin](docs/guide/plugin.md#optional-sections).
 
 **With `@softistx/mail-i18n`, give it the shared messages.** `<NxLayout>` calls
 `t('common.footer.why')` once the i18n plugin is listed, and the build fails
