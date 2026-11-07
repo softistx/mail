@@ -1,5 +1,16 @@
 # @nxgt/mail-presets
 
+## 1.6.0
+
+### Minor Changes
+
+- [#147](https://github.com/softistx/nxgt-mail/pull/147) [`5b18826`](https://github.com/softistx/nxgt-mail/commit/5b18826cc34e7a1b3e24144fa7ef518d38674ab1) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Polish the modern mails ([#146](https://github.com/softistx/nxgt-mail/issues/146)): the rendered HTML changes (a cosmetic minor, as `docs/plan-1.0.md` counts it). The expiry line is a muted caption right under the action, the sign-up-attempted button reads "Reset my password" / "Réinitialiser mon mot de passe", and, with the new opt-in `presetLeadIns` catalogues, the one-line security callout opens with a bold lead-in ("Not you?" / "Pas vous ?"). Without `presetLeadIns` the callout keeps the one sentence `presets.not-you`, so no project's catalogue check changes. Needs `@softistx/mail-ui` with `NxAlert`'s `lead` (the peer range follows its release).
+
+### Patch Changes
+
+- Updated dependencies [[`5b18826`](https://github.com/softistx/nxgt-mail/commit/5b18826cc34e7a1b3e24144fa7ef518d38674ab1)]:
+  - @softistx/mail-ui@1.4.0
+
 ## 1.5.2
 
 ### Patch Changes
