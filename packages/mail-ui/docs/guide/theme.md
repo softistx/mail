@@ -109,7 +109,7 @@ as hex in the built HTML.
 | `-15` | `NxButton` and `NxChip variant="tonal"`; a selected `NxListTile`; an `NxTimeline` marker's ground; `NxRatioCard`'s track |
 | `-20` | `NxProgress`'s track |
 | `-25` | `NxStepsItem`'s circle |
-| `-40` | `NxBanner`'s border; `NxSummaryData`'s lines; a selected `NxListTile`'s border; an `NxTimeline` marker's border |
+| `-40` | `NxBanner`'s border; a selected `NxListTile`'s border; an `NxTimeline` marker's border |
 | `-50` | `NxButton` and `NxChip variant="outlined"`'s border |
 
 They exist for `primary`, `secondary`, `info`, `success`, `warning`, `error`

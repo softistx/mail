@@ -115,7 +115,7 @@ describe('a project built with the ui plugin', () => {
 		const html = await read('dist/en/welcome.html');
 		expect(html).toContain('>Trial</td>');
 		expect(html).not.toContain('>Coupon</td>');
-		expect(styleOf(html, 'Seats')).toContain('border-bottom: 1px solid;');
+		expect(styleOf(html, 'Seats')).toContain('border-bottom-width: 1px; border-bottom-style: solid;');
 	});
 
 	test('an overridden token wins, and its tints follow it', async () => {
@@ -1516,9 +1516,9 @@ describe('dark mode: a text colour flips only if its own ground does', () => {
 		expect(classOf('1', 'span')).toContain('nx-dark-text-primary');
 	});
 
-	test("flips NxSummaryData's row divider with color-primary-dark", () => {
-		expect(classOf('Plan', 'td')).toContain('nx-dark-border-primary-40');
-		expect(classOf('Pro', 'td')).toContain('nx-dark-border-primary-40');
+	test("flips NxSummaryData's row divider with color-border-dark", () => {
+		expect(classOf('Plan', 'td')).toContain('nx-dark-border-border');
+		expect(classOf('Pro', 'td')).toContain('nx-dark-border-border');
 	});
 
 	test("flips NxLink's text with color-info-dark: its ground (the card) always flips", () => {

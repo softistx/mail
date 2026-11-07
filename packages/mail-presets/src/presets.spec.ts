@@ -68,4 +68,51 @@ describe('presets — what it answers', () => {
 		expect(Object.isFrozen(presetCatalogues.en)).toBe(true);
 		expect(Object.isFrozen(presetCatalogues.en?.welcome)).toBe(true);
 	});
+
+	test('every preset sets its kind and has a reason in every locale', async () => {
+		const Kinds = {
+			security: [
+				'new-sign-in',
+				'password-changed',
+				'email-changed',
+				'two-factor-disabled',
+				'recovery-code-used',
+				'sign-up-attempted',
+				'account-deleted',
+			],
+			success: ['welcome', 'two-factor-enabled', 'invitation-accepted'],
+			action: [
+				'verify-email',
+				'magic-link',
+				'sign-in-code',
+				'reset-password',
+				'confirm-action',
+				'confirm-new-email',
+				'invitation',
+			],
+		};
+		expect(Object.values(Kinds).flat().sort()).toEqual([...PRESETS].sort());
+		for (const [kind, names] of Object.entries(Kinds)) {
+			for (const name of names) {
+				const source = await Bun.file(`${TEMPLATES_DIR}/${name}.vue`).text();
+				expect(source).toContain(`<NxLayout kind="${kind}"`);
+				expect(source).toContain(`:reason="t('${name}.reason'`);
+				for (const catalogue of Object.values(presetCatalogues)) {
+					const group = catalogue[emailKey(name)] as Record<string, unknown>;
+					expect(group.reason).toBeString();
+					expect((group.reason as string).length).toBeGreaterThan(0);
+				}
+			}
+		}
+	});
+
+	test('a title takes at most six words, in every locale', () => {
+		for (const [locale, catalogue] of Object.entries(presetCatalogues)) {
+			for (const name of PRESETS) {
+				const { title } = catalogue[emailKey(name)] as { title: string };
+				const words = title.split(/\s+/).length;
+				expect(words, `${locale} ${name}: ${title}`).toBeLessThanOrEqual(6);
+			}
+		}
+	});
 });

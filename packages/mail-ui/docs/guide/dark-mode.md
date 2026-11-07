@@ -111,12 +111,14 @@ whatever strength it is used: `NxButton`, `NxLinkButton`, `NxIconButton` and
 `NxStepsItem`'s numbered circle. Once `color-primary-dark` is set, the primary
 tints (`-15`/`-20`/`-40`/`-50` — a tonal chip's ground, an outlined chip's
 border, `NxProgress`'s track, `NxTimeline`'s marker, `NxFileList`'s badge,
-`NxHighlightText`'s mark, `NxSummaryData`'s row divider) are mixed from it
+`NxHighlightText`'s mark) are mixed from it
 over the dark background too, at the same percentages the light tints use
 over the light one: for a near-white `color-primary-dark`, that keeps a tonal
 chip's text (the dark primary itself) at 12.7–13.2:1 over its ground, and an
 outlined chip's border at 3.2–4.6:1 against the dark card, in the reported
 case. Left unset, the tints keep aliasing their light twin exactly as before.
+`NxSummaryData`'s row divider is not one of them: it uses `border`, which
+flips with `color-border-dark`.
 
 **A text colour flips in dark mode only if its own ground does.** Everywhere
 muted paints a ground of its own — `NxCode`, `NxAvatarFallback`, `NxKbd`, a

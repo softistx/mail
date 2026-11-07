@@ -807,11 +807,11 @@ other three sides at the default width instead.
 side only:
 
 ```vue
-<td class="border-b [border-bottom-style:solid] border-primary-40">…</td>
+<td class="border-b [border-bottom-style:solid] border-border">…</td>
 ```
 
-The style comes out as `border-bottom: 1px solid; border-color: …`, and the
-other sides have none. `NxSummaryData` draws its rows this way.
+The style comes out as `border-bottom-width: 1px; border-bottom-style: solid;
+border-color: …`, and the other sides have no width or style. `NxSummaryData` draws its rows this way.
 
 ### A project's own component does not replace the package's
 

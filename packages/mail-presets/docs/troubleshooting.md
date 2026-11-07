@@ -204,7 +204,7 @@ fallback locale.
 {
   "common": { "greeting": "Hallo {name},", "footer": { "why": "…", "ignore": "…" } },
   "presets": { "code-expires": "…", "link-expires": "…", "link-fallback": "…", "not-you": "…" },
-  "verify-email": { "subject": "…", "preheader": "…", "title": "…", "body": "…", "action": "…" }
+  "verify-email": { "subject": "…", "preheader": "…", "title": "…", "body": "…", "action": "…", "reason": "…" }
 }
 ```
 

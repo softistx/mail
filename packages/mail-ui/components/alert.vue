@@ -11,6 +11,7 @@ type Variant =
 	| 'success'
 	| 'info'
 	| 'warning'
+	| 'security'
 	| 'foreground';
 
 defineOptions({ inheritAttrs: false });
@@ -31,6 +32,11 @@ const VARIANT: Record<Variant, string> = {
 	success: 'border-success bg-success-5',
 	info: 'border-info bg-info-5',
 	warning: 'border-warning bg-warning-5',
+	// The amber of the security kind badge, never the salmon of `warning`. The
+	// bar's colour is set per side: an all-sides colour that is a plain hex
+	// value is inlined as the `border` shorthand, which wipes the bar's width.
+	security:
+		'border-l-kind-security-foreground border-r-kind-security-foreground bg-kind-security nx-dark-bg-kind-security',
 	foreground: 'border-foreground bg-muted nx-dark-bg-muted',
 };
 
@@ -42,6 +48,7 @@ const ICON: Record<Variant, string> = {
 	success: 'text-success',
 	info: 'text-info',
 	warning: 'text-warning',
+	security: 'text-kind-security-foreground nx-dark-text-kind-security',
 	// Every other variant's ground is a light tint with no dark twin at all
 	// (see theme.css): its text stays un-flipped too, since there is nothing
 	// for it to follow. `foreground`'s ground is `bg-muted` instead, which
@@ -56,6 +63,7 @@ const ICON: Record<Variant, string> = {
 /** Only `foreground`'s ground flips (`bg-muted`, above): its title and
  * description are the one case where muted text may follow it too. */
 const BODY_DARK: Partial<Record<Variant, string>> = {
+	security: 'nx-dark-text-kind-security',
 	foreground: 'nx-dark-text-muted-foreground',
 };
 
@@ -82,7 +90,7 @@ const classes = computed(() =>
             <td v-if="slots.icon" :class="`w-6 align-top ${dir === 'rtl' ? 'pl-2' : 'pr-2'} ${ICON[props.variant]}`"><slot name="icon" /></td>
             <td class="align-top">
               <p v-if="title || slots.title" :class="`m-0 mb-1 text-base font-bold text-foreground ${BODY_DARK[variant] ?? ''}`"><slot name="title">{{ title }}</slot></p>
-              <p v-if="description || slots.description" :class="`m-0 text-sm text-muted-foreground ${variant === 'foreground' ? 'nx-dark-text-muted-foreground' : ''}`"><slot name="description">{{ description }}</slot></p>
+              <p v-if="description || slots.description" :class="`m-0 text-sm ${variant === 'security' ? 'text-kind-security-foreground' : 'text-muted-foreground'} ${variant === 'foreground' ? 'nx-dark-text-muted-foreground' : (BODY_DARK[variant] ?? '')}`"><slot name="description">{{ description }}</slot></p>
               <slot />
             </td>
           </tr>

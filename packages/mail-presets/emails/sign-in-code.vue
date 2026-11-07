@@ -1,5 +1,5 @@
 <template>
-  <NxLayout :preheader="t('sign-in-code.preheader')">
+  <NxLayout kind="action" :preheader="t('sign-in-code.preheader')" :reason="t('sign-in-code.reason', { brand: brand.name })">
     <NxTypography variant="headline-small">{{ t('sign-in-code.title') }}</NxTypography>
     <NxTypography>{{ t('sign-in-code.body', { brand: brand.name }) }}</NxTypography>
     <NxCode>{{ placeholder('code') }}</NxCode>

@@ -1,8 +1,8 @@
 <template>
-  <NxLayout :preheader="t('new-sign-in.preheader')">
+  <NxLayout kind="security" :preheader="t('new-sign-in.preheader')" :reason="t('new-sign-in.reason', { brand: brand.name })">
     <NxTypography variant="headline-small">{{ t('new-sign-in.title') }}</NxTypography>
     <NxTypography>{{ t('common.greeting', { name: placeholder('name') }) }}</NxTypography>
-    <NxBanner tone="warning" :title="t('new-sign-in.banner')" />
+    <NxAlert variant="security" :title="t('new-sign-in.banner')" />
     <NxSummaryData
       :data="[
         { label: t('new-sign-in.device'), value: placeholder('device') },
@@ -13,7 +13,7 @@
     <NxTypography>{{ t('new-sign-in.body') }} {{ t('presets.not-you') }}</NxTypography>
     <NxButton :href="placeholder('link')">{{ t('new-sign-in.action') }}</NxButton>
     <Spacer class="h-6" />
-    <NxTypography variant="body-small" class="text-muted-foreground">
+    <NxTypography variant="body-small" class="text-muted-foreground nx-dark-text-muted-foreground">
       {{ t('presets.link-fallback') }}
       <NxLink :href="placeholder('link')">{{ placeholder('link') }}</NxLink>
     </NxTypography>

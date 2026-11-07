@@ -438,7 +438,7 @@ the colour on its left.
 
 ```vue
 <template>
-  <NxAlert variant="warning" title="Heads up" description="The code expires in 15 minutes." />
+  <NxAlert variant="security" title="Heads up" description="The code expires in 15 minutes." />
   <NxAlert variant="error">
     <template #icon><img src="https://acme.example/icons/alert.png" width="16" alt=""></template>
     <template #title>Payment failed</template>
@@ -449,7 +449,7 @@ the colour on its left.
 
 | Prop | Type | Default | Effect |
 | --- | --- | --- | --- |
-| `variant` | `'primary' \| 'secondary' \| 'error' \| 'success' \| 'info' \| 'warning' \| 'foreground'` | `'primary'` | The colour. `foreground` is a foreground bar on the `muted` background |
+| `variant` | `'primary' \| 'secondary' \| 'error' \| 'success' \| 'info' \| 'warning' \| 'security' \| 'foreground'` | `'primary'` | The colour. `security` is the amber of the security kind badge (`color-kind-security`), with a dark twin; `warning` is the theme's salmon. `foreground` is a foreground bar on the `muted` background |
 | `title` | `string` | none | Bold, first line |
 | `description` | `string` | none | Muted, under the title |
 
