@@ -41,6 +41,37 @@ type Layer = Record<string, unknown>;
 const isObject = (value: unknown): value is Layer =>
 	typeof value === 'object' && value !== null && !Array.isArray(value);
 
+/**
+ * The one list nested a level deeper that a plugin adds to: the comments the
+ * purge step keeps (`css.purge`, email-comb's option). `@softistx/mail-ui`
+ * keeps its `nx:` markers there; a project's own entries join them. A layer
+ * that sets `purge: true` is the same as an empty object, so it drops
+ * nothing; `purge: false` in the last layer still turns the purge off.
+ */
+const KEPT_COMMENTS = 'doNotRemoveHTMLCommentsWhoseOpeningTagContains';
+
+/** Takes {@link KEPT_COMMENTS} out of the layers; answers them joined, or `null` for none. */
+function takeKeptComments(layers: Layer[]): string[] | null {
+	const kept: string[] = [];
+	let found = false;
+	for (const layer of layers) {
+		const css = layer.css;
+		if (!isObject(css)) continue;
+		if (css.purge === true) {
+			layer.css = { ...css, purge: {} };
+			continue;
+		}
+		if (!isObject(css.purge) || !Array.isArray(css.purge[KEPT_COMMENTS])) {
+			continue;
+		}
+		const { [KEPT_COMMENTS]: list, ...rest } = css.purge;
+		kept.push(...(list as string[]));
+		found = true;
+		layer.css = { ...css, purge: rest };
+	}
+	return found ? [...new Set(kept)] : null;
+}
+
 /** A `vue.plugins` may be a list, or a factory that answers one per render. */
 function joinVuePlugins(values: unknown[]): unknown {
 	if (values.every(Array.isArray)) return values.flat();
@@ -122,7 +153,20 @@ export function layer(layers: readonly MaizzleConfig[]): MaizzleConfig {
 		}
 	}
 	const lists = takeLists(copies);
+	const keptComments = takeKeptComments(copies);
 	const merged: Layer = merge({}, ...copies.reverse());
+	if (keptComments !== null) {
+		const css = merged.css as Layer | undefined;
+		if (isObject(css) && css.purge !== false) {
+			merged.css = {
+				...css,
+				purge: {
+					...(isObject(css.purge) ? css.purge : {}),
+					[KEPT_COMMENTS]: keptComments,
+				},
+			};
+		}
+	}
 	for (const [group, key, value] of lists) {
 		merged[group] = { ...(merged[group] as Layer | undefined), [key]: value };
 	}

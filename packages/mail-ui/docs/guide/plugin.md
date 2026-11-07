@@ -153,10 +153,9 @@ your own templates) writes its slot between two comments:
 - The markers hold no braces: the manifest lists `logoUrl` once, from the
   image and the link, and counts no variable for a marker.
 - `ui()` adds `nx:` to the comments email-comb keeps when it purges (with the
-  Outlook conditionals), so they survive the minified build too. A project
-  that sets `css.purge` to `true` replaces that list: set
-  `css.purge.doNotRemoveHTMLCommentsWhoseOpeningTagContains` to
-  `['[if', '[endif', 'nx:']` instead.
+  Outlook conditionals), so they survive the minified build too.
+  `defineMailConfig` joins that list with the project's own entries, and a
+  project's `css.purge: true` keeps it.
 - `@softistx/mail` does not read them. The consumer resolves them before it
   renders: it removes the `nx:if` sections of an absent value and the
   `nx:unless` sections of a given one, then the markers. Until then, every
@@ -166,6 +165,13 @@ your own templates) writes its slot between two comments:
   `<NxOptional value="x">` writes its slot, and no marker.
 - `logo.darkSrc` cannot go with a placeholder `logo.src`: an optional logo has
   one image.
+
+### The logo in classic Outlook
+
+Classic Outlook for Windows ignores `height` and `max-height` on an image and
+draws it at its own pixel size. Give `brand.logo.width` together with
+`height` so it keeps the logo's proportions there. The old default width of
+120px is gone: without `width`, the image keeps its own.
 
 ### The brand is fixed when `ui()` is called
 

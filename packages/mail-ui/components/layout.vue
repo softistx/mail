@@ -60,8 +60,8 @@ const sentByArgs = { brand: BRAND };
 const sentByFallback = `Sent by ${BRAND}`;
 /**
  * `sentBy` not passed: the line shows when the project's catalogues have
- * `common.footer.sent-by`, so a project without it keeps building. Only the
- * i18n plugin's "not a key" refusal is read as absent; any other error stands.
+ * `common.footer.sent-by` (`has` of `@softistx/mail-i18n`), so a project
+ * without it keeps building.
  */
 function sentByDefault(): string | null {
 	if (!hasT) {
@@ -69,20 +69,13 @@ function sentByDefault(): string | null {
 			? sentByFallback
 			: null;
 	}
-	try {
-		return (globals.t as (key: string, args: object) => string)(
-			'common.footer.sent-by',
-			sentByArgs,
-		);
-	} catch (error) {
-		if (
-			error instanceof Error &&
-			error.message.includes('which is not a key of the catalogues')
-		) {
-			return null;
-		}
-		throw error;
-	}
+	const has = globals.has as (key: string) => boolean;
+	return has('common.footer.sent-by')
+		? (globals.t as (key: string, args: object) => string)(
+				'common.footer.sent-by',
+				sentByArgs,
+			)
+		: null;
 }
 const sentByText =
 	props.sentBy === undefined

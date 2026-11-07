@@ -97,6 +97,7 @@ shows the old keys, restart its Vue language server.
 declare module 'vue' {
 	interface ComponentCustomProperties {
 		t<K extends TemplateKey>(key: K, ...args: TemplateArgs<K>): string;
+		has(key: string): boolean;
 		readonly locale: string;
 		placeholder(name: string): string;
 	}

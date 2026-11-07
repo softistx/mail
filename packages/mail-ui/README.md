@@ -128,8 +128,10 @@ in the starter's `.gitignore`. See
 ```
 
 `<NxLayout>` is the page: the brand's logo or name at the top, the content on
-a card, and a footer that says why the e-mail came (`common.footer.why`) and
-says "Sent by" with the brand's link (and a help link, with `brand.supportUrl`). Every other component goes inside it. `t` and `placeholder`
+a card, and a footer: the reason it came (`reason`, default
+`common.footer.why`), "Sent by {brand}" with the brand's link (`sentBy`, on
+when the catalogues have `common.footer.sent-by`), and a help link with
+`brand.supportUrl`. Every other component goes inside it. `t` and `placeholder`
 come from `@softistx/mail-i18n`; without it, write the text directly. See
 [Components](docs/guide/components.md) for every component, its props and
 its slots.
@@ -140,6 +142,7 @@ Each one mirrors the `@nxgt/material-vue` component of the same name, without
 the `Nx` — except `NxSpacer`, `NxCode` and `NxKindBadge`, the e-mail's own:
 
 - **Page and text** — `NxLayout` (with `kind` for a badge above the title),
+  `NxOptional` (a section that exists only when a value does),
   `NxTypography`, `NxLink`, `NxSeparator`, `NxSpacer`, `NxExtendedLabel`,
   `NxHighlightText`, `NxKbd`, `NxCode`, `NxKindBadge`.
 - **Buttons** — `NxButton` (sizes and colours as `@softistx/material`'s),
@@ -195,6 +198,15 @@ A badge above the title, and a link that keeps its underline:
 ```
 
 <img src="https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-ui/previews/details-components.png" width="420" alt="An e-mail using the details components: event chips, a list of attributes, postal addresses, opening hours, contacts, a file list with a download link and empty ones, a rating of four stars and a row of five review stars">
+
+`NxOptional` writes its slot only when a value exists. A literal is decided at
+build time; a placeholder becomes `nx:if` markers the consumer resolves:
+
+```vue
+<NxOptional value="{{ promoUrl }}">
+  <NxLinkButton :href="placeholder('promoUrl')">See the offer</NxLinkButton>
+</NxOptional>
+```
 
 ### The plugin — `ui({ brand, theme })`
 
@@ -429,10 +441,12 @@ the layout writes the logo between `<!--nx:if logoUrl-->` and
 the same end marker. `@softistx/mail` does not read them: it fills every
 variable of the manifest, and refuses an empty URL. The consumer strips the
 sections of an absent value before it renders, or always passes the value.
-Keep `css.purge` at its default (or list `nx:` among
-`doNotRemoveHTMLCommentsWhoseOpeningTagContains`, with `[if` and `[endif`):
-a project that sets `css.purge: true` drops the markers. See
-[The plugin](docs/guide/plugin.md#optional-sections).
+See [The plugin](docs/guide/plugin.md#optional-sections).
+
+**Classic Outlook needs `brand.logo.width`, with `height`.** It ignores
+`height` and `max-height` on an image and draws it at its own size, so give
+both for the logo to keep its proportions there. The old 120px default width
+is gone.
 
 **With `@softistx/mail-i18n`, give it the shared messages.** `<NxLayout>` calls
 `t('common.footer.why')` once the i18n plugin is listed, and the build fails
