@@ -30,9 +30,60 @@ describe('ui — wiring mistakes', () => {
 			'ui: brand.url must be an absolute http(s) URL',
 		);
 		const logo =
-			'ui: brand.logo.src must be an absolute http(s) URL — a mail client loads nothing relative';
+			'ui: brand.logo.src must be an absolute http(s) URL or one {{ placeholder }} — a mail client loads nothing relative';
 		refuses({ brand: { name: 'Acme', logo: 'logo.png' } }, logo);
 		refuses({ brand: { name: 'Acme', logo: { src: 'logo.png' } } }, logo);
+		// Text around a placeholder is no whole placeholder.
+		refuses(
+			{ brand: { name: 'Acme', logo: { src: 'https://x/{{ a }}' } } },
+			logo,
+		);
+		refuses({ brand: { name: 'Acme', logo: { src: 'Logo {{ a }}' } } }, logo);
+	});
+
+	test('accepts a logo that is one placeholder', () => {
+		expect(() =>
+			ui({
+				brand: { name: 'Acme', logo: { src: '{{ logoUrl }}', height: 24 } },
+			}),
+		).not.toThrow();
+	});
+
+	test('refuses a logo height that is not a height of the header', () => {
+		const src = 'https://acme.example/logo.png';
+		for (const height of [0, 33, 1.5, '32']) {
+			refuses(
+				{ brand: { name: 'Acme', logo: { src, height } } },
+				'ui: brand.logo.height must be a height in pixels from 1 to 32',
+			);
+		}
+	});
+
+	test('refuses a dark logo beside a placeholder logo', () => {
+		refuses(
+			{
+				brand: {
+					name: 'Acme',
+					logo: { src: '{{ logoUrl }}', darkSrc: 'https://acme.example/d.png' },
+				},
+			},
+			'ui: brand.logo.darkSrc cannot go with a {{ placeholder }} brand.logo.src — an optional logo has one image',
+		);
+	});
+
+	test('refuses a support URL that is no link', () => {
+		const message =
+			'ui: brand.supportUrl must be an absolute http(s) URL, a mailto: address or one {{ placeholder }}';
+		for (const supportUrl of ['/help', 'help@acme.example', 'tel:123', 1]) {
+			refuses({ brand: { name: 'Acme', supportUrl } }, message);
+		}
+		for (const supportUrl of [
+			'https://acme.example/help',
+			'mailto:help@acme.example',
+			'{{ supportUrl }}',
+		]) {
+			expect(() => ui({ brand: { name: 'Acme', supportUrl } })).not.toThrow();
+		}
 	});
 
 	test('refuses a logo width or alt that is not one', () => {
@@ -245,7 +296,7 @@ describe('ui — the plugin', () => {
 		).toBe(true);
 	});
 
-	test('defaults info-dark to info, and its foreground to info-foreground', () => {
+	test('defaults info-dark to its own value (6.78:1 on the dark card), and its foreground to info-foreground', () => {
 		const provided = new Map<unknown, unknown>();
 		const plugins = ui({ brand }).vue?.plugins as {
 			install(app: unknown): void;
@@ -257,7 +308,7 @@ describe('ui — the plugin', () => {
 			});
 		}
 		const { css } = provided.get('nxgt:mail-ui') as { css: string };
-		expect(css).toContain('--color-info-dark: var(--color-info);');
+		expect(css).toContain('--color-info-dark: oklch(0.707 0.165 254.62);');
 		expect(css).toContain(
 			'--color-info-foreground-dark: var(--color-info-foreground);',
 		);

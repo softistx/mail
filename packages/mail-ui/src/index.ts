@@ -23,7 +23,7 @@
 
 import './vue';
 
-export { uiCatalogues } from './catalogues';
+export { uiCatalogues, uiFooterCatalogues } from './catalogues';
 export {
 	type Brand,
 	COMPONENTS_DIR,

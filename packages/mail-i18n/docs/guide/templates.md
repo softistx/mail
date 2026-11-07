@@ -38,7 +38,7 @@ Plurals and dates are formatted by each locale's rules.
 
 ## What a template gets
 
-The plugin sets three global properties before each render. They need no
+The plugin sets four global properties before each render. They need no
 import:
 
 ```ts
@@ -46,6 +46,7 @@ import:
 declare module 'vue' {
 	interface ComponentCustomProperties {
 		t<K extends TemplateKey>(key: K, ...args: TemplateArgs<K>): string;
+		has(key: string): boolean;
 		readonly locale: string;
 		placeholder(name: string): string;
 	}
@@ -92,6 +93,17 @@ Read it; never assign it.
 
 ```vue
 <img :src="`/images/banner-${locale}.png`" alt="">
+```
+
+### `has(key)`
+
+Answers `true` when `key` is a key of the catalogues in this locale, `false`
+otherwise; it never throws. Use it where a message is optional — a component
+that writes a line only when the project has translated it — instead of
+catching the build failure `t` raises for an unknown key.
+
+```vue
+<p v-if="has('common.footer.sent-by')">{{ t('common.footer.sent-by', { brand: brand.name }) }}</p>
 ```
 
 ### `placeholder(name)`

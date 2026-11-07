@@ -1,6 +1,6 @@
 import { defineMailConfig } from '@softistx/mail-config';
 import { i18n } from '@softistx/mail-i18n';
-import { ui, uiCatalogues } from '../../src/index';
+import { ui, uiCatalogues, uiFooterCatalogues } from '../../src/index';
 
 // A token overridden, its dark twins too, and the project's own NxBadge in
 // override/components.
@@ -16,7 +16,10 @@ export default defineMailConfig({
 				'color-muted-foreground-dark': '#e2e8f0',
 			},
 		}),
-		i18n({ locales: ['en', 'fr'], catalogues: [uiCatalogues] }),
+		i18n({
+			locales: ['en', 'fr'],
+			catalogues: [uiCatalogues, uiFooterCatalogues],
+		}),
 	],
 	root: 'override',
 	output: { path: 'dist-override' },

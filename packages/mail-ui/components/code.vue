@@ -3,8 +3,8 @@ import { twMerge } from '@maizzle/framework';
 import { computed, useAttrs } from 'vue';
 
 /**
- * A code the reader types in, such as a one-time code: large, spaced and in
- * monospace, on material-vue's muted background.
+ * A code the reader types in, such as a one-time code: 32px, spaced (0.25em, with 8px more padding before it so it
+ * stays centred) and in monospace, on material-vue's muted background.
  */
 defineOptions({ inheritAttrs: false });
 
@@ -16,7 +16,7 @@ const classes = computed(() =>
 		// light mode, matching material-vue, but flips to
 		// `color-muted-foreground-dark` instead of staying pinned to the unflipped
 		// foreground once its own ground has flipped: docs/guide/dark-mode.md.
-		'rounded-lg bg-muted nx-dark-bg-muted px-6 py-4 text-center font-mono text-3xl font-semibold tracking-[0.3em] text-foreground nx-dark-text-muted-foreground',
+		'rounded-xl bg-muted nx-dark-bg-muted px-6 py-5 pl-8 text-center font-mono text-[32px] leading-[40px] font-bold tracking-[0.25em] text-foreground nx-dark-text-muted-foreground',
 		attrs.class as string,
 	),
 );

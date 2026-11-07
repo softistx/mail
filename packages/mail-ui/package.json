@@ -9,6 +9,7 @@
 	"files": [
 		"dist",
 		"components",
+		"src/placeholder.ts",
 		"theme.css",
 		"docs",
 		"README.md",

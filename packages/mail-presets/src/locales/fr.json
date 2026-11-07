@@ -9,43 +9,43 @@
 		"subject": "Confirmez votre adresse e-mail",
 		"preheader": "Un clic pour confirmer votre adresse.",
 		"title": "Confirmez votre adresse e-mail",
-		"body": "Confirmez que cette adresse est bien la vôtre pour terminer la création de votre compte {brand}.",
+		"body": "Confirmez cette adresse pour finir de créer votre compte {brand}.",
 		"action": "Confirmer mon adresse"
 	},
 	"reset-password": {
 		"subject": "Réinitialisez votre mot de passe",
 		"preheader": "Choisissez un nouveau mot de passe pour votre compte.",
 		"title": "Réinitialisez votre mot de passe",
-		"body": "Quelqu'un a demandé à réinitialiser le mot de passe de votre compte {brand}. Choisissez-en un nouveau avec le bouton ci-dessous.",
+		"body": "Quelqu'un a demandé à réinitialiser votre mot de passe {brand}. Choisissez-en un nouveau ci-dessous.",
 		"action": "Choisir un nouveau mot de passe"
 	},
 	"password-changed": {
 		"subject": "Votre mot de passe a été modifié",
 		"preheader": "Le mot de passe de votre compte vient d'être modifié.",
-		"title": "Votre mot de passe a été modifié",
-		"body": "Le mot de passe de votre compte {brand} vient d'être modifié.",
+		"title": "Votre mot de passe a changé",
+		"body": "Votre mot de passe {brand} vient d'être modifié.",
 		"action": "Sécuriser mon compte"
 	},
 	"email-changed": {
 		"subject": "Votre adresse e-mail a été modifiée",
 		"preheader": "Votre compte utilise désormais une nouvelle adresse.",
 		"title": "Votre adresse e-mail a été modifiée",
-		"body": "Votre compte {brand} utilise désormais {newEmail}. Nous envoyons cet avis à votre ancienne adresse.",
+		"body": "Votre compte {brand} utilise désormais {newEmail}. Cet avis est envoyé à votre ancienne adresse.",
 		"action": "Annuler ce changement"
 	},
 	"confirm-new-email": {
 		"subject": "Confirmez votre nouvelle adresse e-mail",
 		"preheader": "Un clic pour rattacher votre compte à cette adresse.",
 		"title": "Confirmez votre nouvelle adresse e-mail",
-		"body": "Quelqu'un, nous l'espérons vous, a demandé à rattacher un compte {brand} existant à cette adresse. Confirmez pour en faire l'adresse de connexion du compte.",
+		"body": "Confirmez cette adresse pour l'utiliser comme adresse de connexion de votre compte {brand}.",
 		"action": "Confirmer ma nouvelle adresse",
-		"ignore": "Si ce n'était pas vous, ignorez cet e-mail : rien ne change sur le compte."
+		"ignore": "Si ce n'était pas vous, ignorez cet e-mail. Rien ne change."
 	},
 	"account-deleted": {
 		"subject": "Votre compte a été supprimé",
 		"preheader": "Votre compte et ses données sont en cours de suppression.",
 		"title": "Votre compte a été supprimé",
-		"body": "Votre compte {brand} a été supprimé, ainsi que ses données.",
+		"body": "Votre compte {brand} et ses données ont été supprimés.",
 		"action": "Restaurer mon compte",
 		"expires": "Ce lien de restauration expire dans {expiresIn}."
 	},
@@ -54,20 +54,20 @@
 		"preheader": "Saisissez ce code pour vous connecter.",
 		"title": "Votre code de connexion",
 		"body": "Saisissez ce code pour vous connecter à {brand}. Il ne fonctionne qu'une fois.",
-		"ignore": "Si vous n'avez pas essayé de vous connecter, vous pouvez ignorer cet e-mail : personne ne peut se connecter sans ce code."
+		"ignore": "Si vous n'avez pas essayé de vous connecter, ignorez cet e-mail. Personne ne peut se connecter sans ce code."
 	},
 	"magic-link": {
 		"subject": "Votre lien de connexion",
 		"preheader": "Un clic pour vous connecter.",
 		"title": "Connectez-vous à {brand}",
-		"body": "Cliquez sur le bouton ci-dessous pour vous connecter. Le lien ne fonctionne qu'une fois.",
+		"body": "Cliquez sur le bouton pour vous connecter. Le lien ne fonctionne qu'une fois.",
 		"action": "Me connecter"
 	},
 	"new-sign-in": {
 		"subject": "Nouvelle connexion à votre compte",
 		"preheader": "Votre compte a été utilisé depuis un nouvel appareil.",
 		"title": "Nouvelle connexion à votre compte",
-		"banner": "Votre compte a été utilisé depuis un appareil que nous ne connaissions pas.",
+		"banner": "Nous ne reconnaissons pas cet appareil.",
 		"device": "Appareil",
 		"location": "Lieu",
 		"time": "Heure",
@@ -77,50 +77,50 @@
 	"sign-up-attempted": {
 		"subject": "Quelqu'un a tenté de s'inscrire avec votre adresse e-mail",
 		"preheader": "Un compte existe déjà pour cette adresse.",
-		"title": "Quelqu'un a tenté de créer un compte avec votre adresse",
-		"banner": "Quelqu'un a tenté de créer un compte avec cette adresse e-mail, qui en a déjà un.",
+		"title": "Tentative d'inscription avec votre adresse",
+		"banner": "Un compte existe déjà pour cette adresse.",
 		"device": "Appareil",
 		"time": "Heure",
-		"body": "Si c'était vous, connectez-vous, ou réinitialisez votre mot de passe si vous l'avez oublié, avec le bouton ci-dessous.",
+		"body": "Si c'était vous, connectez-vous ou réinitialisez votre mot de passe ci-dessous.",
 		"action": "Me connecter ou réinitialiser mon mot de passe",
-		"ignore": "Si ce n'était pas vous, ignorez cet e-mail : rien n'a été modifié sur votre compte."
+		"ignore": "Si ce n'était pas vous, ignorez cet e-mail. Rien n'a changé."
 	},
 	"two-factor-enabled": {
 		"subject": "L'authentification à deux facteurs a été activée",
 		"preheader": "Votre compte demande désormais un second facteur à la connexion.",
-		"title": "L'authentification à deux facteurs est maintenant active",
+		"title": "Authentification à deux facteurs activée",
 		"body": "Votre compte {brand} demande désormais un second facteur à la connexion.",
 		"action": "Sécuriser mon compte"
 	},
 	"two-factor-disabled": {
 		"subject": "L'authentification à deux facteurs a été désactivée",
 		"preheader": "Votre compte ne demande plus de second facteur à la connexion.",
-		"title": "L'authentification à deux facteurs est maintenant désactivée",
-		"body": "Votre compte {brand} ne demande plus de second facteur à la connexion : toute personne connaissant votre mot de passe peut désormais se connecter.",
+		"title": "Authentification à deux facteurs désactivée",
+		"body": "Votre compte {brand} ne demande plus de second facteur : toute personne connaissant votre mot de passe peut se connecter.",
 		"action": "Sécuriser mon compte"
 	},
 	"recovery-code-used": {
 		"subject": "Un code de récupération a été utilisé sur votre compte",
 		"preheader": "Un code de récupération de votre compte vient d'être utilisé.",
-		"title": "Un code de récupération a été utilisé sur votre compte",
-		"banner": "Un code de récupération a été utilisé sur votre compte le {when}.",
+		"title": "Code de récupération utilisé",
+		"banner": "Un code de récupération a été utilisé le {when}.",
 		"codes-left": "{recoveryCodesLeft, plural, =0 {Il ne vous reste aucun code de récupération.} one {Il vous reste # code de récupération.} other {Il vous reste # codes de récupération.}}",
-		"body": "Si c'était vous, générez de nouveaux codes depuis votre compte {brand} lorsque vous êtes à court.",
+		"body": "Si c'était vous, générez de nouveaux codes depuis votre compte {brand} quand il vous en reste peu.",
 		"action": "Sécuriser mon compte"
 	},
 	"confirm-action": {
 		"subject": "Votre code de confirmation",
 		"preheader": "Saisissez ce code pour confirmer votre demande.",
 		"title": "Votre code de confirmation",
-		"body": "Quelqu'un, nous l'espérons vous, a demandé une action sensible sur votre compte {brand}. Saisissez ce code pour la confirmer.",
-		"warning": "Si ce n'était pas vous, ne communiquez pas ce code : quelqu'un essaie peut-être d'agir sur votre compte. Sécurisez votre compte dès maintenant.",
+		"body": "Une action sensible a été demandée sur votre compte {brand}. Saisissez ce code pour la confirmer.",
+		"warning": "Si ce n'était pas vous, ne communiquez pas ce code. Sécurisez votre compte dès maintenant.",
 		"action": "Sécuriser mon compte"
 	},
 	"welcome": {
 		"subject": "Bienvenue, {name}",
 		"preheader": "Votre compte est prêt.",
 		"title": "Bienvenue chez {brand}",
-		"body": "Votre compte est prêt. Tout ce dont vous avez besoin est à portée de clic.",
+		"body": "Votre compte est prêt. Tout est à portée de clic.",
 		"action": "Commencer"
 	},
 	"invitation": {
@@ -135,7 +135,7 @@
 		"subject": "{invitee} a accepté votre invitation à rejoindre {organization}",
 		"preheader": "{invitee} a rejoint {organization}.",
 		"title": "{invitee} a rejoint {organization}",
-		"body": "{invitee} a accepté votre invitation et fait désormais partie de {organization} sur {brand}.",
+		"body": "{invitee} a accepté votre invitation à {organization} sur {brand}.",
 		"action": "Voir l'équipe"
 	}
 }

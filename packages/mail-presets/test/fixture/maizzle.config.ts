@@ -1,7 +1,7 @@
 import { defineMailConfig } from '@softistx/mail-config';
 import { i18n } from '@softistx/mail-i18n';
-import { ui, uiCatalogues } from '@softistx/mail-ui';
-import { presets } from '../../src/index';
+import { ui, uiCatalogues, uiFooterCatalogues } from '@softistx/mail-ui';
+import { presetReasons, presets } from '../../src/index';
 
 // Every preset with a neutral brand: what `bun run samples` copies to samples/.
 const mails = presets();
@@ -11,7 +11,12 @@ export default defineMailConfig({
 		ui({ brand: { name: 'Acme', url: 'https://acme.example' } }),
 		i18n({
 			locales: ['en', 'fr'],
-			catalogues: [uiCatalogues, mails.catalogues],
+			catalogues: [
+				uiCatalogues,
+				uiFooterCatalogues,
+				mails.catalogues,
+				presetReasons,
+			],
 			templates: [mails.templates],
 		}),
 	],

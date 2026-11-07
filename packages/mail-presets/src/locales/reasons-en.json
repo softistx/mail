@@ -1,0 +1,53 @@
+{
+	"verify-email": {
+		"reason": "You're receiving this because someone used this address to create a {brand} account."
+	},
+	"reset-password": {
+		"reason": "You're receiving this because a password reset was requested for your {brand} account."
+	},
+	"password-changed": {
+		"reason": "You're receiving this because the password of your {brand} account was changed."
+	},
+	"email-changed": {
+		"reason": "You're receiving this because the e-mail address of your {brand} account was changed."
+	},
+	"confirm-new-email": {
+		"reason": "You're receiving this because this address was given for a {brand} account."
+	},
+	"account-deleted": {
+		"reason": "You're receiving this because your {brand} account was deleted."
+	},
+	"sign-in-code": {
+		"reason": "You're receiving this because someone started a sign-in to {brand} with this address."
+	},
+	"magic-link": {
+		"reason": "You're receiving this because someone asked to sign in to {brand} with this address."
+	},
+	"new-sign-in": {
+		"reason": "You're receiving this because someone signed in to your {brand} account."
+	},
+	"sign-up-attempted": {
+		"reason": "You're receiving this because someone tried to sign up to {brand} with your address."
+	},
+	"two-factor-enabled": {
+		"reason": "You're receiving this because two-factor authentication was turned on for your {brand} account."
+	},
+	"two-factor-disabled": {
+		"reason": "You're receiving this because two-factor authentication was turned off for your {brand} account."
+	},
+	"recovery-code-used": {
+		"reason": "You're receiving this because a recovery code was used on your {brand} account."
+	},
+	"confirm-action": {
+		"reason": "You're receiving this because a sensitive action was requested on your {brand} account."
+	},
+	"welcome": {
+		"reason": "You're receiving this because you created a {brand} account."
+	},
+	"invitation": {
+		"reason": "You're receiving this because you were invited to join {organization} on {brand}."
+	},
+	"invitation-accepted": {
+		"reason": "You're receiving this because {invitee} accepted your invitation to {organization}."
+	}
+}

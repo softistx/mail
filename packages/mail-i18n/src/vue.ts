@@ -35,6 +35,8 @@ declare module 'vue' {
 	interface ComponentCustomProperties {
 		/** The message `key` in the template's locale. A key or an argument that cannot be right fails the build. */
 		t<K extends TemplateKey>(key: K, ...args: TemplateArgs<K>): string;
+		/** Whether `key` is a key of the catalogues in this locale: `t(key)` would not fail for it. Never throws. */
+		has(key: string): boolean;
 		/** The locale this build of the template is in: `'fr'`. */
 		readonly locale: string;
 		/** `'rtl'` for a right-to-left locale (`ar`, `he`, `fa`, `ur`, …), else `'ltr'`. */

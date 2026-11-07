@@ -3,6 +3,9 @@
  * components that import it.
  */
 import { Fragment, inject, isVNode, type VNode } from 'vue';
+import { hasPlaceholder, PLACEHOLDER } from '../src/placeholder';
+
+export { hasPlaceholder };
 
 /** material-vue's colours; `default` is the foreground. */
 export type Color =
@@ -20,9 +23,11 @@ export type Tone = 'info' | 'success' | 'warning' | 'error';
 export interface Brand {
 	readonly name: string;
 	readonly url?: string;
+	readonly supportUrl?: string;
 	readonly logo?: {
 		readonly src: string;
 		readonly width?: number;
+		readonly height?: number;
 		readonly alt?: string;
 		/** Shown instead of `src` under `prefers-color-scheme: dark` and for
 		 * Outlook.com/Outlook's own dark mode. */
@@ -77,35 +82,70 @@ export type ColourVariant = 'filled' | 'tonal' | 'outlined' | 'ghost' | 'link';
 /** The token of a colour: `default` is the foreground. */
 const token = (color: Color) => (color === 'default' ? 'foreground' : color);
 
+/** The colours whose text is darkened, as material's `toneText`: `color-<tone>-text`. */
+const TEXT_TONES: ReadonlySet<Color> = new Set([
+	'info',
+	'success',
+	'warning',
+	'error',
+]);
+
+/**
+ * The classes of a label written in `color`, with its dark twin. `primary`
+ * and the four tones have a text token of their own (`color-primary-text`,
+ * `color-info-text`, …: the colour darkened after material's `toneText`, to
+ * 4.5:1 on its 15% tint); `secondary` and `default` keep the plain colour.
+ * `dark` is false for a tonal tone: its tint has no dark twin, so its label
+ * stays dark too.
+ */
+function labelClass(color: Color, dark = true): string {
+	if (color === 'primary' || TEXT_TONES.has(color)) {
+		return dark
+			? `text-${color}-text nx-dark-text-${color}-text`
+			: `text-${color}-text`;
+	}
+	return `text-${token(color)}`;
+}
+
+/** The strength of an outlined border: `50` for a chip, `90` for a button. */
+export interface ColourVariantOptions {
+	readonly outline?: 50 | 90;
+}
+
 /**
  * The classes of a `variant` in a `color`, as material-vue's Button colours
  * them: `NxButton`'s and `NxChip`'s, which each add their own. `primary` is
  * the one colour with an optional dark value (`color-primary-dark`,
  * `color-primary-foreground-dark`; see theme.css and
  * docs/guide/dark-mode.md), so it is the one that carries a `nx-dark-*`
- * twin alongside its light class.
+ * twin alongside its light class; the four tones carry one for their label.
+ * An outlined button draws its line at 90% (`options.outline`, material's
+ * inset line, 3:1 or better on the card), a chip at 50%.
  */
-export function colourVariant(variant: ColourVariant, color: Color): string {
+export function colourVariant(
+	variant: ColourVariant,
+	color: Color,
+	options: ColourVariantOptions = {},
+): string {
+	const outline = options.outline ?? 50;
 	switch (variant) {
 		case 'filled':
 			if (color === 'default') return 'bg-foreground text-background';
 			return color === 'primary'
-				? 'bg-primary nx-dark-bg-primary text-primary-foreground nx-dark-text-primary-foreground'
+				? 'bg-primary nx-dark-bg-primary hover:bg-primary-hover text-primary-foreground nx-dark-text-primary-foreground'
 				: `bg-${color} text-${color}-foreground`;
 		case 'tonal':
 			return color === 'primary'
-				? 'bg-primary-15 nx-dark-bg-primary-15 text-primary nx-dark-text-primary'
-				: `bg-${token(color)}-15 text-${token(color)}`;
+				? `bg-primary-15 nx-dark-bg-primary-15 ${labelClass(color)}`
+				: `bg-${token(color)}-15 ${labelClass(color, false)}`;
 		case 'outlined':
 			return color === 'primary'
-				? 'border border-solid border-primary-50 nx-dark-border-primary-50 text-primary nx-dark-text-primary'
-				: `border border-solid border-${token(color)}-50 text-${token(color)}`;
+				? `border border-solid border-primary-${outline} nx-dark-border-primary-${outline} ${labelClass(color)}`
+				: `border border-solid border-${token(color)}-${outline} ${labelClass(color)}`;
 		case 'ghost':
 			return 'text-foreground';
 		case 'link':
-			return color === 'primary'
-				? 'text-primary nx-dark-text-primary'
-				: `text-${token(color)}`;
+			return labelClass(color);
 	}
 }
 
@@ -181,16 +221,6 @@ export interface SeeAlsoItem {
 
 /** Whether a component is inside an `NxButtonGroup`, which restyles its buttons. */
 export const BUTTON_GROUP = 'nxgt:mail-ui:button-group';
-
-/**
- * A `{{ name }}` placeholder of `@softistx/mail-i18n`, as the renderer finds one:
- * copied from packages/mail/src/renderer.ts (PLACEHOLDER), change them together.
- */
-const PLACEHOLDER = /\{\{\s*[a-z][a-zA-Z0-9]*\s*\}\}/;
-
-/** Whether `value` holds a placeholder, filled only when the e-mail is sent. */
-export const hasPlaceholder = (value: string): boolean =>
-	PLACEHOLDER.test(value);
 
 /** A part of a text, and whether it matches the query: what `NxHighlightText` marks. */
 export interface MatchPart {

@@ -203,6 +203,7 @@ a build-time plugin than for a component library:
 | --- | --- |
 | A renamed, removed or re-typed export, option field, or error `code` | Yes — major |
 | A new **required** preset variable (a template that did not need a value now refuses to build without one) | Yes — major |
+| A **new key in a shared or preset fallback catalogue** (`uiCatalogues`, `presetCatalogues`): `checkCatalogues` asks every other locale of a project for it, so a project's existing `de.json` stops building | Yes — major. A new message ships as an opt-in export (`uiFooterCatalogues`, `presetReasons`) that a component reads behind `has` |
 | A renamed catalogue key (`mail-ui`'s or a preset's) | Yes — major: a project's own override, or its catalogue merge, keys on the old name |
 | A new conformance case a passing transport can now fail | Yes — major for `@softistx/mail` (a transport author's CI can go red on an upgrade with no code change of their own) |
 | A theme token **removed or renamed** | Yes — major |

@@ -8,6 +8,8 @@ import {
 } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { contrastRatio, styleOf } from '../test/html';
+import { build, run, runIn } from '../test/maizzle-build';
 import { type MaizzleServer, serveMaizzle } from '../test/maizzle-serve';
 import { instanceOf, propsOf, TABLE, tagOf } from '../test/placeholder-props';
 
@@ -18,63 +20,7 @@ const maizzle = fileURLToPath(
 	new URL('../node_modules/.bin/maizzle', import.meta.url),
 );
 
-/** Runs `maizzle <args>` in `cwd`, as a project runs it. */
-async function run(cwd: string, ...args: string[]) {
-	return runIn(process.env, cwd, ...args);
-}
-
-/** Runs `maizzle <args>` in `cwd` with the environment `env`. */
-async function runIn(
-	env: Record<string, string | undefined>,
-	cwd: string,
-	...args: string[]
-) {
-	const child = Bun.spawn([maizzle, ...args], {
-		cwd,
-		env,
-		stdout: 'pipe',
-		stderr: 'pipe',
-	});
-	const [code, stdout, stderr] = await Promise.all([
-		child.exited,
-		new Response(child.stdout).text(),
-		new Response(child.stderr).text(),
-	]);
-	return { code, output: stdout + stderr };
-}
-
-async function build(cwd: string, ...args: string[]): Promise<void> {
-	const { code, output } = await run(cwd, 'build', ...args);
-	if (code !== 0) throw new Error(`maizzle build failed:\n${output}`);
-}
-
 const read = (path: string) => Bun.file(`${fixture}/${path}`).text();
-
-/** The inline `style` of the `tag` around the first `text`: a button's `<a>`. */
-function styleOf(html: string, text: string, tag = ''): string {
-	const at = html.indexOf(`>${text}<`);
-	const open = html.lastIndexOf(`<${tag}`, at);
-	return /style="([^"]*)"/.exec(html.slice(open, at))?.[1] ?? '';
-}
-
-/** WCAG relative luminance of a `#rrggbb` colour. */
-function relativeLuminance(hex: string): number {
-	const r = Number.parseInt(hex.slice(1, 3), 16);
-	const g = Number.parseInt(hex.slice(3, 5), 16);
-	const b = Number.parseInt(hex.slice(5, 7), 16);
-	const linear = (channel: number) => {
-		const c = channel / 255;
-		return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-	};
-	return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
-}
-
-/** The WCAG contrast ratio between two `#rrggbb` colours, from 1 to 21. */
-function contrastRatio(a: string, b: string): number {
-	const lighter = Math.max(relativeLuminance(a), relativeLuminance(b));
-	const darker = Math.min(relativeLuminance(a), relativeLuminance(b));
-	return (lighter + 0.05) / (darker + 0.05);
-}
 
 describe('a project built with the ui plugin', () => {
 	beforeAll(async () => {
@@ -121,21 +67,21 @@ describe('a project built with the ui plugin', () => {
 
 	test('mixes a tint over the background, where a client would drop an alpha', async () => {
 		const html = await read('dist/en/welcome.html');
-		// material-vue's bg-primary/15, and border-error/50.
+		// material-vue's bg-primary/15, and the outlined button's line at 90%.
 		expect(styleOf(html, 'Tonal', 'a ')).toContain(
 			'background-color: #e4e5ef;',
 		);
 		expect(styleOf(html, 'Outlined', 'a ')).toContain(
-			'border: 1px solid #f27f8a;',
+			'border: 1px solid #e71a2c;',
 		);
 	});
 
 	test("pads a button with Maizzle's Outlook fallbacks, by its size", async () => {
 		const html = await read('dist/en/welcome.html');
 		expect(html).toContain(
-			'<!--[if mso]><i style="mso-font-width: 114%; mso-text-raise: 19px;" hidden>',
+			'<!--[if mso]><i style="mso-font-width: 129%; mso-text-raise: 15px;" hidden>',
 		);
-		expect(html).toContain('<span style="mso-text-raise: 8px;">Tonal</span>');
+		expect(html).toContain('<span style="mso-text-raise: 6px;">Tonal</span>');
 	});
 
 	test("shows the brand's logo, linked, and its name in the footer", async () => {
@@ -143,10 +89,11 @@ describe('a project built with the ui plugin', () => {
 		expect(html).toContain(
 			'<a href="https://acme.example" class="nx-dark-text-foreground" style="font-size: 18px;',
 		);
-		expect(html).toContain(
-			'<img src="https://acme.example/logo.png" width="96" alt="Acme"',
+		expect(html).toMatch(
+			/<img src="https:\/\/acme.example\/logo.png"[^>]*height="32"[^>]*style="height: 32px; max-height: 32px;[^>]*>/,
 		);
-		expect(html).toContain('underline;">Acme</a>');
+		expect(html).toContain('width="96"');
+		expect(html).toContain('text-decoration: underline;">Acme</a>');
 	});
 
 	test("writes the ui's messages in each locale, under the project's", async () => {
@@ -168,7 +115,9 @@ describe('a project built with the ui plugin', () => {
 		const html = await read('dist/en/welcome.html');
 		expect(html).toContain('>Trial</td>');
 		expect(html).not.toContain('>Coupon</td>');
-		expect(styleOf(html, 'Seats')).toContain('border-bottom: 1px solid;');
+		expect(styleOf(html, 'Seats')).toContain(
+			'border-bottom-width: 1px; border-bottom-style: solid;',
+		);
 	});
 
 	test('an overridden token wins, and its tints follow it', async () => {
@@ -297,7 +246,7 @@ describe('a project built with the ui plugin', () => {
 	test('shows the name, unlinked, for a brand without a URL or logo', async () => {
 		const html = await read('dist-override/en/welcome.html');
 		expect(html).toMatch(
-			/<span class="nx-dark-text-foreground" style="[^"]*">Acme<\/span>/,
+			/<span class="nx-dark-text-foreground" style="[^"]*">\s*Acme<\/span>/,
 		);
 		expect(html).not.toContain('<a href="https://acme.example"');
 	});
@@ -582,7 +531,7 @@ describe('a project built with the ui plugin', () => {
 		);
 		expect(styleOf(html, '3', 'span')).toContain('background-color: #e40014;');
 		expect(styleOf(html, '99+', 'span')).toContain(
-			'background-color: #54a2ff;',
+			'background-color: #005bb4;',
 		);
 		expect(html).toContain('<span>none </span>');
 		expect(await read('dist/fr/content.html')).toContain(
@@ -669,7 +618,7 @@ describe('a project built with the ui plugin', () => {
 		);
 		// A button that says its variant keeps it.
 		expect(html).toContain(
-			'<a aria-label="Settings" style="display: inline-block; border-radius: 4px; border: 1px solid #81848b;',
+			'<a aria-label="Settings" style="display: inline-block; border-radius: 4px; border: 1px solid #1c212f;',
 		);
 	});
 
@@ -691,15 +640,19 @@ describe('a project built with the ui plugin', () => {
 
 	test('opens a link button at `to`, drawn as a link unless its variant says otherwise', async () => {
 		const html = await read('dist/en/content.html');
-		expect(styleOf(html, 'Manage your preferences', 'a ')).not.toContain(
-			'padding',
+		// A link variant has the size's padding, font and weight, no underline at rest.
+		expect(styleOf(html, 'Manage your preferences', 'a ')).toContain(
+			'padding: 8px 18px;',
+		);
+		expect(styleOf(html, 'Manage your preferences', 'a ')).toContain(
+			'text-decoration: none;',
 		);
 		expect(html).toContain(
-			'href="https://acme.example/preferences" class="nx-dark-text-primary">Manage your preferences</a>',
+			'href="https://acme.example/preferences" class="nx-dark-text-primary-text hover-underline">Manage your preferences</a>',
 		);
-		expect(styleOf(html, 'Unsubscribe', 'span')).toBe('mso-text-raise: 8px;');
+		expect(styleOf(html, 'Unsubscribe', 'span')).toBe('mso-text-raise: 5px;');
 		expect(html).toMatch(
-			/border: 1px solid #f27f8a;[^>]*href="https:\/\/acme\.example\/unsubscribe"/,
+			/border: 1px solid #e71a2c;[^>]*href="https:\/\/acme\.example\/unsubscribe"/,
 		);
 	});
 
@@ -848,12 +801,24 @@ describe('a project built with the ui plugin', () => {
 		afterAll(() => server?.stop());
 
 		test.each([
-			['welcome.vue', ['html-align', 'html-aria-hidden']],
+			// Every e-mail carries the kind badge's glyph, hidden from a reader (NxLayout's `kind`).
+			['welcome.vue', ['html-align', 'html-aria-hidden', 'html-aria-hidden']],
 			// The caption's caption-side falls back on its align="bottom".
-			['gallery.vue', ['css-caption-side', 'html-align', 'html-align']],
-			['sequence.vue', ['html-align', 'html-aria-hidden']],
+			[
+				'gallery.vue',
+				['css-caption-side', 'html-align', 'html-align', 'html-aria-hidden'],
+			],
+			['sequence.vue', ['html-align', 'html-aria-hidden', 'html-aria-hidden']],
 			// An action card's indicator, hidden from a reader; an icon button named by its aria-label.
-			['content.vue', ['html-align', 'html-aria-hidden', 'html-aria-label']],
+			[
+				'content.vue',
+				[
+					'html-align',
+					'html-aria-hidden',
+					'html-aria-hidden',
+					'html-aria-label',
+				],
+			],
 			// A delta's arrow in each card, and a see-also's, hidden from a reader.
 			[
 				'summary.vue',
@@ -862,9 +827,10 @@ describe('a project built with the ui plugin', () => {
 					'html-aria-hidden',
 					'html-aria-hidden',
 					'html-aria-hidden',
+					'html-aria-hidden',
 				],
 			],
-			['details.vue', ['html-align', 'html-aria-hidden']],
+			['details.vue', ['html-align', 'html-aria-hidden', 'html-aria-hidden']],
 		])(
 			'caniemail reports for Gmail, Outlook and Apple Mail only the known partial support of %s',
 			async (email, known) => {
@@ -1251,15 +1217,26 @@ describe('a right-to-left locale', () => {
 			// would too.
 			'locales/en.json': JSON.stringify({
 				welcome: { subject: 'Welcome' },
-				common: { footer: { why: 'You have an account with {brand}.' } },
+				common: {
+					footer: {
+						why: 'You have an account with {brand}.',
+						'sent-by': 'Sent by {brand}',
+					},
+				},
 			}),
 			'locales/ar.json': JSON.stringify({
 				welcome: { subject: 'أهلا' },
-				common: { footer: { why: 'لديك حساب لدى {brand}.' } },
+				common: {
+					footer: {
+						why: 'لديك حساب لدى {brand}.',
+						'sent-by': 'أرسلها {brand}',
+					},
+				},
 			}),
 			'emails/welcome.vue': [
 				'<template>',
 				'  <NxLayout>',
+				'    <NxKindBadge kind="action" />',
 				'    <NxAlert variant="error" title="Oops"><template #icon>!</template></NxAlert>',
 				'    <NxCompareCard label="Sales" :current="{ value: \'120\', label: \'Now\' }" :previous="{ value: \'100\', label: \'Before\' }" :delta="12" />',
 				'    <NxStatCard label="Users" value="42" :delta="5"><template #icon>i</template></NxStatCard>',
@@ -1279,6 +1256,14 @@ describe('a right-to-left locale', () => {
 		}
 		await build(root);
 	}, 60_000);
+
+	test('points the action badge the other way, ← instead of →', async () => {
+		const ar = await Bun.file(`${root}/dist/ar/welcome.html`).text();
+		const en = await Bun.file(`${root}/dist/en/welcome.html`).text();
+		expect(ar).toContain('>\u2190</td>');
+		expect(ar).not.toContain('>\u2192</td>');
+		expect(en).toContain('>\u2192</td>');
+	});
 
 	test('writes dir="rtl" on <html> and the body, dir="ltr" for an ltr locale', async () => {
 		const ar = await Bun.file(`${root}/dist/ar/welcome.html`).text();
@@ -1533,9 +1518,9 @@ describe('dark mode: a text colour flips only if its own ground does', () => {
 		expect(classOf('1', 'span')).toContain('nx-dark-text-primary');
 	});
 
-	test("flips NxSummaryData's row divider with color-primary-dark", () => {
-		expect(classOf('Plan', 'td')).toContain('nx-dark-border-primary-40');
-		expect(classOf('Pro', 'td')).toContain('nx-dark-border-primary-40');
+	test("flips NxSummaryData's row divider with color-border-dark", () => {
+		expect(classOf('Plan', 'td')).toContain('nx-dark-border-border');
+		expect(classOf('Pro', 'td')).toContain('nx-dark-border-border');
 	});
 
 	test("flips NxLink's text with color-info-dark: its ground (the card) always flips", () => {

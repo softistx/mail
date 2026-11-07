@@ -1,5 +1,5 @@
 <template>
-  <NxLayout :preheader="t('confirm-action.preheader')">
+  <NxLayout kind="action" :preheader="t('confirm-action.preheader')" :reason="has('confirm-action.reason') ? t('confirm-action.reason', { brand: brand.name }) : undefined">
     <NxTypography variant="headline-small">{{ t('confirm-action.title') }}</NxTypography>
     <NxTypography>{{ t('common.greeting', { name: placeholder('name') }) }}</NxTypography>
     <NxTypography>{{ t('confirm-action.body', { brand: brand.name }) }}</NxTypography>
@@ -8,7 +8,7 @@
     <NxTypography>{{ t('confirm-action.warning') }}</NxTypography>
     <NxButton :href="placeholder('link')">{{ t('confirm-action.action') }}</NxButton>
     <Spacer class="h-6" />
-    <NxTypography variant="body-small" class="text-muted-foreground">
+    <NxTypography variant="body-small" class="text-muted-foreground nx-dark-text-muted-foreground">
       {{ t('presets.link-fallback') }}
       <NxLink :href="placeholder('link')">{{ placeholder('link') }}</NxLink>
     </NxTypography>

@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { emailKey } from '@softistx/mail-i18n';
-import { PRESETS, presetCatalogues, presets, TEMPLATES_DIR } from './presets';
+import {
+	PRESETS,
+	presetCatalogues,
+	presetReasons,
+	presets,
+	TEMPLATES_DIR,
+} from './presets';
 
 const refuses = (options: unknown, message: string) =>
 	expect(() => presets(options as never)).toThrow(new TypeError(message));
@@ -67,5 +73,71 @@ describe('presets — what it answers', () => {
 		expect(Object.isFrozen(presetCatalogues)).toBe(true);
 		expect(Object.isFrozen(presetCatalogues.en)).toBe(true);
 		expect(Object.isFrozen(presetCatalogues.en?.welcome)).toBe(true);
+	});
+
+	test('every preset sets its kind and has a reason in every locale', async () => {
+		const Kinds = {
+			security: [
+				'new-sign-in',
+				'password-changed',
+				'email-changed',
+				'two-factor-disabled',
+				'recovery-code-used',
+				'sign-up-attempted',
+				'account-deleted',
+			],
+			success: ['welcome', 'two-factor-enabled', 'invitation-accepted'],
+			action: [
+				'verify-email',
+				'magic-link',
+				'sign-in-code',
+				'reset-password',
+				'confirm-action',
+				'confirm-new-email',
+				'invitation',
+			],
+		};
+		expect(Object.values(Kinds).flat().sort()).toEqual([...PRESETS].sort());
+		for (const [kind, names] of Object.entries(Kinds)) {
+			for (const name of names) {
+				const source = await Bun.file(`${TEMPLATES_DIR}/${name}.vue`).text();
+				expect(source).toContain(`<NxLayout kind="${kind}"`);
+				// Read behind `has`: a project that does not list presetReasons keeps building.
+				expect(source).toContain(
+					`:reason="has('${name}.reason') ? t('${name}.reason'`,
+				);
+				for (const catalogue of Object.values(presetReasons)) {
+					const group = catalogue[emailKey(name)] as Record<string, unknown>;
+					expect(group.reason).toBeString();
+					expect((group.reason as string).length).toBeGreaterThan(0);
+				}
+				// Not in the fallback catalogues: a new key there is a major.
+				for (const catalogue of Object.values(presetCatalogues)) {
+					const group = catalogue[emailKey(name)] as Record<string, unknown>;
+					expect(group.reason).toBeUndefined();
+				}
+			}
+		}
+	});
+
+	test('presetReasons holds only the reasons, one per preset, frozen', () => {
+		expect(Object.isFrozen(presetReasons)).toBe(true);
+		for (const catalogue of Object.values(presetReasons)) {
+			expect(Object.keys(catalogue).sort()).toEqual(
+				PRESETS.map(emailKey).sort(),
+			);
+			expect(Object.isFrozen(catalogue.welcome)).toBe(true);
+		}
+		expect(Object.keys(presetReasons)).toEqual(Object.keys(presetCatalogues));
+	});
+
+	test('a title takes at most six words, in every locale', () => {
+		for (const [locale, catalogue] of Object.entries(presetCatalogues)) {
+			for (const name of PRESETS) {
+				const { title } = catalogue[emailKey(name)] as { title: string };
+				const words = title.split(/\s+/).length;
+				expect(words, `${locale} ${name}: ${title}`).toBeLessThanOrEqual(6);
+			}
+		}
 	});
 });

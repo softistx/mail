@@ -170,6 +170,21 @@ the same `dist/` and the same manifest:
 
 The presets' messages are under their own keys (`verify-email.*`,
 `presets.*`), so yours do not collide with them unless you mean them to.
+Each preset has a `reason` message, the sentence in the footer that
+says why the e-mail came. They are `presetReasons`, not part of
+`presetCatalogues`: list it to opt in, and a preset reads its reason behind
+`has`, so a project that does not shows the shared `common.footer.why`.
+
+```ts
+import { presetReasons, presets } from '@softistx/mail-presets';
+
+const mails = presets();
+// catalogues: [uiCatalogues, mails.catalogues, presetReasons]
+```
+
+A project that lists it and builds another locale writes the reason of each
+preset it builds in that locale too. Every preset also sets the `kind` of its badge
+(security, success or action, as the README's table lists).
 
 ## Replacing a template
 
@@ -305,7 +320,8 @@ With `presets({ only: ['sign-in-code'] })` and `locales: ['en', 'fr', 'de']`:
 ```
 
 The manifest then has `"de": "Ihr Anmeldecode: {{ code }}"` for its subject.
-`presetCatalogues.en` is the list of keys to translate.
+`presetCatalogues.en` is the list of keys to translate (and, if you list
+`presetReasons`, `presetReasons.en` the reasons: one `<name>.reason` for each preset you build).
 
 ## Checking what your build sends
 

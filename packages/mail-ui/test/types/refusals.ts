@@ -75,4 +75,10 @@ ui({ brand: { name: 'Acme', url: 1 } });
 // @ts-expect-error — a logo's darkSrc is a string, an absolute http(s) URL.
 ui({ brand: { name: 'Acme', logo: { src, darkSrc: 1 } } });
 
+// @ts-expect-error — a logo's height is a number of pixels.
+ui({ brand: { name: 'Acme', logo: { src, height: '32' } } });
+
+// @ts-expect-error — a supportUrl is a string, an absolute URL or a placeholder.
+ui({ brand: { name: 'Acme', supportUrl: 1 } });
+
 export { catalogues, name, plugin, sameBrand, sameContext };
