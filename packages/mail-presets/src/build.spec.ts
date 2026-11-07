@@ -99,9 +99,9 @@ describe('the presets, built by a project', () => {
 			for (const preset of ['new-sign-in', 'sign-up-attempted']) {
 				const html = await read(`dist/${locale}/${preset}.html`);
 				for (const label of labels) {
-					const cell = new RegExp(`<td[^>]*style="([^"]*)"[^>]*>${label}</td>`).exec(
-						html,
-					);
+					const cell = new RegExp(
+						`<td[^>]*style="([^"]*)"[^>]*>${label}</td>`,
+					).exec(html);
 					if (!cell) continue; // sign-up-attempted has no Location row
 					expect(cell[1]).toContain('white-space: nowrap');
 					expect(cell[1]).toContain('word-break: normal');
