@@ -134,6 +134,15 @@ How the messages are shaped:
 - [`render: <email>: <key> must be an http:, https: or mailto: URL`](#render-email-key-must-be-an-http-https-or-mailto-url)
 - [A link breaks when its value holds `&`, `+`, `#` or `/`: `?token={{ token }}` is not percent-encoded](#a-link-breaks-when-its-value-holds----or--token-token--is-not-percent-encoded)
 
+**Recolouring**
+- [`recolor: the HTML holds no brand colour marker — build it with brand.color: BRAND_COLOR_AT_SEND`](#recolor-the-html-holds-no-brand-colour-marker--build-it-with-brandcolor-brand_color_at_send)
+- [`recolor: the HTML was built with brand colour format N, this version reads up to M`](#recolor-the-html-was-built-with-brand-colour-format-n-this-version-reads-up-to-m)
+- [`recolor: color must be a colour as #rrggbb`](#recolor-color-must-be-a-colour-as-rrggbb)
+- [`recolor: a reserved colour slot is left in the HTML`](#recolor-a-reserved-colour-slot-is-left-in-the-html)
+- [`recolor: the brand colour marker is malformed`](#recolor-the-brand-colour-marker-is-malformed)
+- [`brandColors: the grounds leave no colour that reads at AA on them`](#brandcolors-the-grounds-leave-no-colour-that-reads-at-aa-on-them)
+- [`brandColors: grounds.<name> must be a colour as #rrggbb`](#brandcolors-groundsname-must-be-a-colour-as-rrggbb)
+
 **Observability**
 - [`Cannot find package '@opentelemetry/api'`, or `Cannot find module '@opentelemetry/api'`](#cannot-find-package-opentelemetryapi-or-cannot-find-module-opentelemetryapi)
 - [A `mail.send` or `mail.render` span never appears, with `@opentelemetry/api` installed](#a-mailsend-or-mailrender-span-never-appears-with-opentelemetryapi-installed)
@@ -494,6 +503,60 @@ The conformance suite catches both mistakes: see
 [`conformance: an outage must throw MailFailure from @softistx/mail`](#conformance-an-outage-must-throw-mailfailure-from-nxgtmail).
 
 ---
+
+## Recolouring
+
+### `recolor: the HTML holds no brand colour marker — build it with brand.color: BRAND_COLOR_AT_SEND`
+
+**When:** `recolor(html, color)`.
+**Why:** the file was not built for send time (a literal `brand.color`, or none),
+or it was recoloured already — `recolor` removes its marker.
+**Fix:** build with `ui({ brand: { name: 'Acme', color: BRAND_COLOR_AT_SEND } })`
+and recolour the file once, before filling its `{{ }}` values.
+
+### `recolor: the HTML was built with brand colour format N, this version reads up to M`
+
+**When:** `recolor(html, color)` on a file built by a newer `@softistx/mail-ui`.
+**Why:** a newer build may add slots; an older reader would leave them unfilled.
+**Fix:** update `@softistx/mail` to the version the build's `@softistx/mail-ui`
+asks for.
+
+### `recolor: color must be a colour as #rrggbb`
+
+**When:** `recolor(html, color)` or `brandColors(color)`, with `#fff`, a name,
+or `rgb(…)`.
+**Fix:** pass six hex digits, either case: `recolor(html, '#0f766e')`.
+
+### `recolor: a reserved colour slot is left in the HTML`
+
+**When:** `recolor(html, color)`.
+**Why:** the HTML holds a `#f10d..` colour that is none of the 26 slots: a
+`#f10d` colour written by hand, or a build by a different version of
+`@softistx/mail-ui`.
+**Fix:** rebuild with matching versions; never use `#f10d..` in a template.
+
+### `recolor: the brand colour marker is malformed`
+
+**When:** `recolor(html, color)`.
+**Why:** the `<!--nx:brand-colors 1 …-->` comment was edited or cut by a
+tool (it holds four `#rrggbb` grounds).
+**Fix:** keep the comment as the build wrote it; do not minify or rewrite
+HTML comments between the build and `recolor`.
+
+### `brandColors: the grounds leave no colour that reads at AA on them`
+
+**When:** `brandColors(color, grounds)`, or `recolor` of a mail whose marker
+records such grounds.
+**Why:** on a mid-tone card or background no link or label reaches 4.5:1.
+**Fix:** use a light page and card in light and a dark page and card in dark.
+**Escape hatch:** `brandColors(color, grounds, { strict: false })` keeps the
+best-effort colours instead of throwing (the labels may then sit below 4.5:1);
+`recolor` has no such option, since the marker's grounds come from the build.
+
+### `brandColors: grounds.<name> must be a colour as #rrggbb`
+
+**When:** `brandColors(color, { cardDark: 'navy' })`.
+**Fix:** pass `#rrggbb` for `background`, `card`, `backgroundDark` and `cardDark`.
 
 ## Sending
 

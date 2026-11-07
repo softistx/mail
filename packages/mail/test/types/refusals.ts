@@ -13,6 +13,7 @@
  * **33 plausible mistakes, 33 refused.**
  */
 
+import { recolor } from '../../src/brand-color';
 import type { DeliveredMail, MailerHarness } from '../../src/conformance/index';
 import {
 	createMemoryMailer,
@@ -446,6 +447,10 @@ signUnsubscribeToken(() => 'u_1', 'a-secret-of-at-least-32-characters!');
 // would be a number or an object where a string is wanted.
 // @ts-expect-error — the token is a string, not claims.
 verifyUnsubscribeToken({ user: 'u_1' }, 'a-secret-of-at-least-32-characters!');
+
+// ── 34. A colour that is not text in recolor ─────────────────────────────────
+// @ts-expect-error — the colour is a `#rrggbb` string.
+recolor('<html></html>', 0x6366f1);
 
 // Must compile: claims narrowed by the caller.
 const claimsBack = verifyUnsubscribeToken<{ readonly user: string }>(

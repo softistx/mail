@@ -8,6 +8,11 @@
  * `bg-primary/15` is `bg-primary-15` here: the colour mixed at 15% over the
  * background in sRGB — the colour a browser shows for the alpha — into a
  * plain hex value. Each follows its colour when a project overrides it.
+ *
+ * The 26 tokens `brand.color` sets are colour slots (BRAND_COLOR_TOKENS of
+ * @softistx/mail/brand-color): a slot is a leaf. Never derive a token from one
+ * (`color-mix`, `var()`): `recolor` fills the slots in the built HTML, and a
+ * mix of a slot would be computed from its placeholder. AGENTS.md.
  */
 @theme {
 	--radius-sm: 6px;

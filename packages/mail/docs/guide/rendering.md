@@ -501,6 +501,39 @@ malformed message refused by `send`, so a handler that turns a `MailError`
 into a response covers it when `render` is inside the same `try`
 ([Sending — errors](sending.md#errors)).
 
+## Recolouring a prebuilt mail — `@softistx/mail/brand-color`
+
+A package that ships built e-mails cannot know the brand colour of whoever
+sends them. Build with `brand.color: BRAND_COLOR_AT_SEND`
+(`@softistx/mail-ui`, [the plugin](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-ui/docs/guide/plugin.md#a-colour-chosen-at-send-time))
+and colour the file at send time:
+
+```ts
+import { recolor } from '@softistx/mail/brand-color';
+
+const html = recolor(builtHtml, '#0f766e'); // any #rrggbb, either case
+```
+
+- **Before the `{{ }}` values are filled.** `recolor` rewrites 26 reserved
+  colours of the built HTML and removes the marker the build left; a
+  placeholder is untouched. Recolour the file, then render it.
+- **Pure and synchronous**: no file, no Node built-in, no dependency. It runs
+  in an edge runtime too, and 1,000 recolours of a 40 KB mail take well under
+  a second.
+- `brandColors(color, grounds?, { strict }?)` answers the 26 tokens (`#rrggbb`) the colour
+  sets, each reached at AA where it is text or a link; `contrast(a, b)` is the
+  WCAG ratio; `isBrandColor(value)` is the check `recolor` makes. By default it throws when
+  the grounds leave no colour that reads at AA; pass `{ strict: false }` to
+  keep the best effort instead (what a build with a literal colour does, so
+  a project never gains a refusal).
+- **For the build, not the sender**: `DEFAULT_GROUNDS` (the theme's own grounds), `colorSlots()` (the 26 reserved colours), `fillSlots(html, colors)` (what the build fills them with) and `colorMarker(grounds)` (the marker it writes) are used by `@softistx/mail-ui`; a sender needs `recolor` only.
+- **Refusals**: a colour that is not `#rrggbb` (`TypeError`), HTML with no
+  marker (it was not built for send time, or was recoloured already), a marker
+  of a newer format (update `@softistx/mail`), a malformed marker, and a
+  reserved colour that is no slot. All are an `Error`, never a silent no-op.
+- **The marker is a contract across versions**: this version reads format 1
+  and every older one; a new slot is a new format and a minor.
+
 ## Deploying
 
 - **Ship the build's output folder with your server.** `dist/`, with

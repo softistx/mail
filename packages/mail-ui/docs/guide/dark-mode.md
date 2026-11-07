@@ -178,6 +178,31 @@ dark one instead let a near-white `color-primary-dark` wash `paper-dark`
 towards white too (down to 1.02:1 against the dark card, from the usual
 ~1.09:1) — unrelated to the brand, and worse to read.
 
+## The dark shades of a brand colour
+
+`brand.color` also sets the dark side, so the brand does not melt into the
+dark card:
+
+- **`color-primary-dark` is lifted to 3:1 on the dark card** (mail-ui 1.5): a
+  near-black brand (`#18181b`) would otherwise be invisible; the colour is
+  mixed toward white until it stands out and its text (`color-primary-foreground-dark`)
+  still reads at AA. A colour that already stands out is unchanged.
+- **The dark tints** (`color-primary-15-dark` … `-90-dark`) are mixed from that
+  dark ground over `color-background-dark`.
+- **`color-paper-dark`** is the light brand colour at 5% over the dark
+  background, as before.
+- **The dark link, the dark label and the dark callout text are lifted to 7:1
+  on the dark card** (`color-link-dark`, `color-primary-text-dark`) when the
+  grounds allow it, and to 4.5:1 (AA) otherwise, also on the dark paper and
+  the dark 15% tint. A brand with no usable hue (near-black, grey) is lifted
+  to 13:1, so its link is at least as light as the muted captions
+  (`#cbd5e1`) and not dimmer than them; the inline links are underlined in
+  the presets' fallback URL for the same reason.
+- **`color-primary-text`** (light) is the colour 90% with black, pulled to AA
+  on the card, the paper and the 15% tint it sits on.
+- **An overridden slot token bypasses these lifts**: a `theme` token wins its
+  own slot as set.
+
 ## Overriding a dark token
 
 The same `theme` option, one more entry — no different shape:

@@ -23,6 +23,7 @@
 
 import './vue';
 
+export { BRAND_COLOR_AT_SEND } from './brand';
 export { uiCatalogues, uiFooterCatalogues } from './catalogues';
 export {
 	type Brand,

@@ -1,5 +1,13 @@
+import { isBrandColor } from '@softistx/mail/brand-color';
 import { isWholePlaceholder } from './placeholder';
 import type { Brand } from './plugin';
+
+/**
+ * `brand.color` for a mail built once and coloured at send time:
+ * `recolor(html, '#rrggbb')` from `@softistx/mail/brand-color` fills the
+ * colour slots the build left (docs/guide/plugin.md).
+ */
+export const BRAND_COLOR_AT_SEND = 'at-send';
 
 /** The checks `ui()` makes of its `brand` option: a bad one is a `TypeError`. */
 export const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -37,9 +45,12 @@ export function checkBrand(brand: unknown): asserts brand is Brand {
 	}
 	if (
 		brand.color !== undefined &&
-		(typeof brand.color !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(brand.color))
+		brand.color !== BRAND_COLOR_AT_SEND &&
+		!isBrandColor(brand.color)
 	) {
-		throw new TypeError('ui: brand.color must be a colour as #rrggbb');
+		throw new TypeError(
+			'ui: brand.color must be a colour as #rrggbb, or BRAND_COLOR_AT_SEND',
+		);
 	}
 	const { logo } = brand;
 	if (logo === undefined) return;

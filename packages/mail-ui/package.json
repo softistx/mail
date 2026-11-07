@@ -50,6 +50,7 @@
 		"prepare:templates": "cd test/fixture && maizzle prepare"
 	},
 	"dependencies": {
+		"@softistx/mail": "workspace:^",
 		"unplugin-vue-components": "^32.1.0"
 	},
 	"devDependencies": {

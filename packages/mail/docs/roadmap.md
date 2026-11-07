@@ -66,6 +66,10 @@ Nothing yet.
 The last ten, newest first, each with the version it came in. Everything
 before is in the [CHANGELOG](../CHANGELOG.md).
 
+- **Recolour a prebuilt e-mail, v1.4.0** ([#149](https://github.com/softistx/nxgt-mail/issues/149)) —
+  `@softistx/mail/brand-color` fills the colour slots of a mail built with
+  `brand.color: BRAND_COLOR_AT_SEND`, so a package ships one build for any
+  brand colour.
 - **A stable surface, v1.0.0** — semantic versioning from here: a breaking
   change waits for the next major. The three aliases deprecated in 0.9 are
   gone — `withTelemetry`, `withRendererTelemetry` and `RetryOptions`; import

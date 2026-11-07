@@ -24,6 +24,11 @@
 			"import": "./dist/renderer.js",
 			"default": "./dist/renderer.js"
 		},
+		"./brand-color": {
+			"types": "./dist/brand-color/index.d.ts",
+			"import": "./dist/brand-color/index.js",
+			"default": "./dist/brand-color/index.js"
+		},
 		"./conformance": {
 			"types": "./dist/conformance/index.d.ts",
 			"import": "./dist/conformance/index.js",
@@ -68,12 +73,14 @@
 			"src/renderer.ts",
 			"src/conformance/index.ts",
 			"src/telemetry.ts",
-			"src/unsubscribe-token.ts"
+			"src/unsubscribe-token.ts",
+			"src/brand-color/index.ts"
 		],
 		"noNodeBuiltins": [
 			".",
 			"./conformance",
-			"./telemetry"
+			"./telemetry",
+			"./brand-color"
 		]
 	},
 	"devDependencies": {

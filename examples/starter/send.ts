@@ -9,11 +9,19 @@
  * `@softistx/mail-resend` — and the locale comes from the recipient.
  */
 import { createMemoryMailer } from '@softistx/mail';
+import { recolor } from '@softistx/mail/brand-color';
 import { createMailRenderer } from '@softistx/mail/renderer';
 import type { MailEmails } from './generated/mail'; // written by each `maizzle build`, git-ignored
 
 const mails = createMailRenderer<MailEmails>({ dir: 'dist' }); // reads dist/ now, or throws
 const mailer = createMemoryMailer();
+
+// The brand colour is chosen at send time, here a constant; in production it
+// is the sender's own. The build left colour slots (`BRAND_COLOR_AT_SEND`).
+const colored = <T extends { html: string }>(rendered: T): T => ({
+	...rendered,
+	html: recolor(rendered.html, '#0f766e'),
+});
 
 // How long the link or the code stays valid, in the recipient's language
 // ('1 hour', '1 heure'): the build cannot write a value it does not have.
@@ -28,23 +36,27 @@ for (const locale of mails.locales) {
 	await mailer.send({
 		to: { name: 'Ada Lovelace', address: 'ada@example.com' },
 		from: 'noreply@acme.example',
-		...mails.render(
-			'verify-email',
-			{
-				name: 'Ada <3',
-				link: 'https://acme.example/verify?token=abc',
-				expiresIn: duration(locale, 15, 'minute'),
-			},
-			{ locale },
+		...colored(
+			mails.render(
+				'verify-email',
+				{
+					name: 'Ada <3',
+					link: 'https://acme.example/verify?token=abc',
+					expiresIn: duration(locale, 15, 'minute'),
+				},
+				{ locale },
+			),
 		),
 	});
 	await mailer.send({
 		to: 'ada@example.com',
 		from: 'noreply@acme.example',
-		...mails.render(
-			'sign-in-code',
-			{ code: '621739', expiresIn: duration(locale, 1, 'hour') },
-			{ locale },
+		...colored(
+			mails.render(
+				'sign-in-code',
+				{ code: '621739', expiresIn: duration(locale, 1, 'hour') },
+				{ locale },
+			),
 		),
 	});
 }

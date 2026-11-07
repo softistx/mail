@@ -49,6 +49,7 @@ imports the packed package under Node 20.
 | `@softistx/mail/renderer` | The renderer: `createMailRenderer`, `MailRenderer`, `MailRendererOptions`, `RenderOptions`, `MailVariables`, the types that type it with a build's `MailEmails` (`MailEmailsOf`, `AnyMailEmails`, `RenderArguments`), and `MANIFEST_FORMAT`, the newest manifest format it reads. Reads the build with `node:fs` |
 | `@softistx/mail/conformance` | **For transport authors**: `describeMailer`, its cases as data, `runMailerCase`, the messages they send (`sampleMessage`, `sampleAttachment`, `sampleInlineImage`), and the memory mailer's harness as a worked example |
 | `@softistx/mail/unsubscribe-token` | `signUnsubscribeToken` and `verifyUnsubscribeToken`, the signed token an unsubscribe link carries (HMAC-SHA256, `node:crypto`), with `UnsubscribeClaims`. Imports `node:crypto`, so not for an edge runtime |
+| `@softistx/mail/brand-color` | `recolor(html, '#rrggbb')`, which colours an e-mail built with `brand.color: BRAND_COLOR_AT_SEND` at send time, and `brandColors`, `contrast`, `isBrandColor`, `BRAND_COLOR_TOKENS`, `DEFAULT_GROUNDS`, `colorSlots`, `fillSlots`, `colorMarker`. No dependency, no Node built-in: it runs anywhere |
 | `@softistx/mail/telemetry` | **Optional**: `withMailTelemetry` and `withMailRendererTelemetry`, a span per send and per render on `@opentelemetry/api` — an optional peer, installed only if this subpath is imported |
 
 ## Usage
@@ -755,7 +756,7 @@ gives a test file `describe` and `it` as bare identifiers, not on `globalThis`.
 
 ## Type safety, counted
 
-**33 plausible mistakes, 33 refused** at compile time, each measured by a
+**34 plausible mistakes, 34 refused** at compile time, each measured by a
 `@ts-expect-error` in
 [`test/types/refusals.ts`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/test/types/refusals.ts)
 that fails the typecheck the moment it stops holding:
@@ -843,6 +844,7 @@ And the unsubscribe token:
     carries a JSON value other than `null`.
 33. `verifyUnsubscribeToken` called with the claims where the token goes: the
     token is the text of the link, the secret comes second.
+34. `recolor` called with a colour that is not a `#rrggbb` string.
 
 The same file holds the calls that must keep compiling: a refusal that refuses
 the correct call is a bug.

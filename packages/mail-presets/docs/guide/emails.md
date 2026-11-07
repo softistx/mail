@@ -97,7 +97,8 @@ placeholder of yours.
 Every preset is an `<NxLayout>`: the brand at the top, the content on a card,
 and the footer's `common.footer.why`. Every one with a `link` shows it twice —
 a button, then the URL itself under `presets.link-fallback`, for a mail client
-that breaks the button.
+that breaks the button. The URL is underlined, so it reads as a link without
+colour, in dark mode too.
 
 The `fr` messages put a no-break space (U+00A0) before a colon, as French
 typography does, so a line never starts with `:`. Keep it in a `fr` override.

@@ -65,6 +65,13 @@ either finds it.
 | **outbox** | The memory mailer's record of what it accepted, `mailer.sent`, oldest first | "inbox" — nothing here receives e-mail; "queue" — nothing waits in it |
 | **attempts** | How many sends reached the hand-over, failed ones included. A refused e-mail never reaches it. What proves nothing is retried in secret | "tries", "calls" — a refused send is a call but not an attempt |
 
+## Colouring at send time — `@softistx/mail/brand-color`
+
+| Word | Means | Not |
+| --- | --- | --- |
+| **colour slot** | One of the 26 theme tokens a brand colour sets (`color-primary`, `color-link-dark`, …), built as a reserved colour `#f10d10` to `#f10d29` when the colour is chosen at send time, and filled by `recolor`. A slot is a leaf: no CSS mixes it | "placeholder" (a `{{ }}` value of the e-mail, filled by the renderer); "variable" |
+| **recolour** | `recolor(html, '#rrggbb')`: fill the colour slots of a mail built with `BRAND_COLOR_AT_SEND`. The result equals the build made with that colour | "theme" (a build-time choice); "render" |
+
 ## Checking a transport — `@softistx/mail/conformance`
 
 | Word | Means | Not |
