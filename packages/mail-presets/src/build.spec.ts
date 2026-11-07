@@ -87,6 +87,34 @@ describe('the presets, built by a project', () => {
 		}
 	});
 
+	test.each([
+		['en', ['Device', 'Location', 'Time']],
+		['fr', ['Appareil', 'Lieu', 'Heure']],
+	])(
+		'keeps the detail labels whole at 360px in %s: no break inside a word',
+		async (locale, labels) => {
+			// <body> sets `word-break: break-word`, which lets a table shrink a
+			// label cell to one letter when its value is long (360px, "Appareil"
+			// became "Apparei" / "l"). A label cell must not wrap or break.
+			for (const preset of ['new-sign-in', 'sign-up-attempted']) {
+				const html = await read(`dist/${locale}/${preset}.html`);
+				// sign-up-attempted has no Location row (the second label).
+				const rows =
+					preset === 'sign-up-attempted'
+						? labels.filter((_, i) => i !== 1)
+						: labels;
+				for (const label of rows) {
+					const cell = new RegExp(
+						`<td[^>]*style="([^"]*)"[^>]*>${label}</td>`,
+					).exec(html);
+					expect(cell, `${preset} ${label}`).not.toBeNull();
+					expect(cell?.[1]).toContain('white-space: nowrap');
+					expect(cell?.[1]).toContain('word-break: normal');
+				}
+			}
+		},
+	);
+
 	test('writes each preset in each locale, with its placeholders kept', async () => {
 		const fr = await read('dist/fr/new-sign-in.html');
 		expect(fr).toContain('<html lang="fr"');
