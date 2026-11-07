@@ -93,12 +93,16 @@ const TEXT_TONES: ReadonlySet<Color> = new Set([
 /**
  * The classes of a label written in `color`, with its dark twin. `primary`
  * and the four tones have a text token of their own (`color-primary-text`,
- * `color-info-text`, …: the colour darkened as material's `toneText`, so a
- * label passes AA on a tint); `secondary` and `default` keep the plain colour.
+ * `color-info-text`, …: the colour darkened after material's `toneText`, to
+ * 4.5:1 on its 15% tint); `secondary` and `default` keep the plain colour.
+ * `dark` is false for a tonal tone: its tint has no dark twin, so its label
+ * stays dark too.
  */
-function labelClass(color: Color): string {
+function labelClass(color: Color, dark = true): string {
 	if (color === 'primary' || TEXT_TONES.has(color)) {
-		return `text-${color}-text nx-dark-text-${color}-text`;
+		return dark
+			? `text-${color}-text nx-dark-text-${color}-text`
+			: `text-${color}-text`;
 	}
 	return `text-${token(color)}`;
 }
@@ -133,7 +137,7 @@ export function colourVariant(
 		case 'tonal':
 			return color === 'primary'
 				? `bg-primary-15 nx-dark-bg-primary-15 ${labelClass(color)}`
-				: `bg-${token(color)}-15 ${labelClass(color)}`;
+				: `bg-${token(color)}-15 ${labelClass(color, false)}`;
 		case 'outlined':
 			return color === 'primary'
 				? `border border-solid border-primary-${outline} nx-dark-border-primary-${outline} ${labelClass(color)}`

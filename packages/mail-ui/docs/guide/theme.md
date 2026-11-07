@@ -57,7 +57,7 @@ Name a token in `theme` without its `--`: `--color-primary` is
 | `color-error`, `color-success`, `color-info`, `color-warning` | red, teal, blue, orange | The status colours |
 | `color-error-foreground`, … `color-warning-foreground` | near white | Text on a status colour |
 | `color-primary-text` | primary mixed 90% with black | The label of a tonal, outlined or link `NxButton`; `-dark` follows `color-primary-dark` |
-| `color-info-text`, `color-success-text`, `color-warning-text`, `color-error-text` | the tone mixed 90%, 90%, 85% and 80% with black (material's `toneText`) | The same label in a tone; `-dark` is the tone's own colour |
+| `color-info-text`, `color-success-text`, `color-warning-text`, `color-error-text` | the tone mixed 90%, 80%, 80% and 80% with black (after material's `toneText`, darkened to 4.5:1 on a 15% tint) | The same label in a tone; `-dark` is the tone's own colour, a lighter red for error (4.5:1 on the dark card); a tonal button keeps the dark label in dark, since its tint does not flip |
 | `color-<colour>-90` | the colour at 90% over the background | An outlined `NxButton`'s line; `color-primary-90-dark` follows `color-primary-dark` |
 | `color-primary-hover` | primary mixed 90% with black | A filled `NxButton` under the pointer |
 | `color-kind-security`, `color-kind-success`, `color-kind-action` and their `-foreground` | amber, green, `muted` and their text | `NxKindBadge`'s ground and glyph; each has `-dark` and `-foreground-dark` twins (dark amber, dark green, the muted pair) |

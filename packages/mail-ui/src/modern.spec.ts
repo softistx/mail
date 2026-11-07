@@ -256,28 +256,50 @@ describe('the modern look: material buttons, links and the kind badge', () => {
 		}
 	});
 
-	test('writes the tones darkened as text, with a dark twin each', () => {
-		for (const [label, tone] of [
-			['Tonal success', 'success'],
-			['Link error', 'error'],
-			['Tonal info', 'info'],
-			['Outlined warning', 'warning'],
+	test('writes the tones darkened as text: 4.5:1 on their 15% tint and on the card, a dark twin except on a tint', () => {
+		for (const [label, tone, tinted] of [
+			['Tonal success', 'success', true],
+			['Tonal info', 'info', true],
+			['Link error', 'error', false],
+			['Outlined warning', 'warning', false],
 		] as const) {
 			const style = styleOf(html, label, 'a ');
 			const text = hexOf(style, 'color');
-			expect(text).toBeDefined();
-			expect(html).toContain(`nx-dark-text-${tone}-text`);
-			expect(darkOf(`nx-dark-text-${tone}-text`, 'color')).toMatch(
-				/^#[0-9a-f]{6}$/,
+			expect(contrastRatio(text, '#ffffff')).toBeGreaterThanOrEqual(4.5);
+			if (tinted) {
+				expect(
+					contrastRatio(text, hexOf(style, 'background-color')),
+				).toBeGreaterThanOrEqual(4.5);
+			}
+			// The tint of a tonal button does not flip in dark, so neither does its label.
+			const tag = html.slice(
+				html.lastIndexOf('<a ', html.indexOf(`>${label}<`)),
+				html.indexOf(`>${label}<`),
 			);
+			expect(tag.includes(`nx-dark-text-${tone}-text`)).toBe(!tinted);
 		}
-		// Material's own mix: a label on its own 15% tint reads at 3.5:1 or better
-		// (success 3.73:1, the lowest; the raw token is lower still).
-		for (const label of ['Tonal success', 'Tonal info']) {
-			const style = styleOf(html, label, 'a ');
+		// Each tone on its own 15% tint, whatever the fixture draws.
+		for (const [tone, floor] of [
+			['warning', 4.5],
+			['error', 4.5],
+		] as const) {
+			const style = styleOf(
+				html,
+				tone === 'warning' ? 'Outlined warning' : 'Link error',
+				'a ',
+			);
 			expect(
-				contrastRatio(hexOf(style, 'color'), hexOf(style, 'background-color')),
-			).toBeGreaterThanOrEqual(3.5);
+				contrastRatio(hexOf(style, 'color'), '#ffffff'),
+			).toBeGreaterThanOrEqual(floor);
+		}
+	});
+
+	test('gives the tones a dark label that reads on the dark card', () => {
+		const cardDark = darkOf('nx-dark-bg-card', 'background-color');
+		for (const tone of ['info', 'success', 'warning', 'error']) {
+			expect(
+				contrastRatio(darkOf(`nx-dark-text-${tone}-text`, 'color'), cardDark),
+			).toBeGreaterThanOrEqual(4.5);
 		}
 	});
 
