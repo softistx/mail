@@ -11,6 +11,10 @@ no dates here, and the version something shipped in is the only number.
   material's radius, border and shadow, and a round `NxKindBadge` (`security`,
   `success`, `action`) at the top of the card through `NxLayout`'s `kind`.
   First slice, [#128](https://github.com/softistx/nxgt-mail/issues/128).
+  Second slice, [#129](https://github.com/softistx/nxgt-mail/issues/129): the
+  header's logo (32px tall) or wordmark, a footer with the reason, "Sent by
+  {brand}" and a help link (`brand.supportUrl`), and `NxOptional`, the markers
+  of a logo or link only known when the e-mail is sent.
 
 ## Next
 

@@ -403,3 +403,45 @@ describe('productionConfig', () => {
 		);
 	});
 });
+
+describe('defineMailConfig — the comments the purge step keeps', () => {
+	const Kept = 'doNotRemoveHTMLCommentsWhoseOpeningTagContains';
+	const purgeOf = (config: MaizzleConfig) =>
+		(config.css as { purge: unknown }).purge;
+
+	test("joins a plugin's list with the project's, once each", () => {
+		const config = defineMailConfig({
+			plugins: [
+				{ name: 'a', css: { purge: { [Kept]: ['[if', '[endif', 'nx:'] } } },
+				{ name: 'b', css: { purge: { [Kept]: ['x:', 'nx:'] } } },
+			],
+			css: { purge: { [Kept]: ['keep:'], safelist: ['.a'] } },
+		});
+		expect(purgeOf(config)).toEqual({
+			[Kept]: ['[if', '[endif', 'nx:', 'x:', 'keep:'],
+			safelist: ['.a'],
+		});
+	});
+
+	test("a project's `purge: true` keeps the plugin's list", () => {
+		const config = defineMailConfig({
+			plugins: [{ name: 'a', css: { purge: { [Kept]: ['[if', 'nx:'] } } }],
+			css: { purge: true },
+		});
+		expect(purgeOf(config)).toEqual({ [Kept]: ['[if', 'nx:'] });
+	});
+
+	test("a project's `purge: false` still turns the purge off", () => {
+		const config = defineMailConfig({
+			plugins: [{ name: 'a', css: { purge: { [Kept]: ['nx:'] } } }],
+			css: { purge: false },
+		});
+		expect(purgeOf(config)).toBe(false);
+	});
+
+	test('changes no config it was given', () => {
+		const plugin = { name: 'a', css: { purge: { [Kept]: ['nx:'] } } };
+		defineMailConfig({ plugins: [plugin], css: { purge: { [Kept]: ['y:'] } } });
+		expect(plugin.css.purge[Kept]).toEqual(['nx:']);
+	});
+});

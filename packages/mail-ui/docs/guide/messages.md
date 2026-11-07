@@ -40,6 +40,9 @@ because you have an account with Acme.`
 | --- | --- | --- | --- |
 | `common.greeting` | `Hello {name},` | `Bonjour {name},` | `name` |
 | `common.footer.why` | `You received this e-mail because you have an account with {brand}.` | `Vous recevez cet e-mail parce que vous avez un compte chez {brand}.` | `brand` |
+| `common.footer.sent-by` | `Sent by {brand}` | `Envoyé par {brand}` | `brand` |
+| `common.footer.help` | `Need help? Contact us` | `Besoin d'aide ? Contactez-nous` | — |
+| `common.footer.help-text` | `Need help? {url}` | `Besoin d'aide ? {url}` | `url`, the support URL |
 | `common.footer.ignore` | `If you did not ask for this, you can ignore this e-mail.` | `Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet e-mail.` | — |
 | `common.avatar-group.more` | `{count, plural, other {# more}}` | `{count, plural, one {# autre} other {# autres}}` | `count`, a number |
 | `common.timeline.empty` | `No activity yet` | `Aucune activité pour le moment` | — |
@@ -85,6 +88,17 @@ files, unless given `empty`, `common.file-list.download` its link, and
 `common.file-list.size` a size in bytes; `common.rating.star` is how
 `<NxRating>` reads a star and its row, `4 of 5`. The other two,
 `common.greeting` and `common.footer.ignore`, are for your templates.
+
+## The footer's three new keys
+
+`common.footer.sent-by` is the line under the reason, with the brand linked
+when `brand.url` is set. `<NxLayout>` writes it when your catalogues have the
+key, and shows the bare name when they do not; `<NxLayout sentBy>` fails the
+build without the key.
+`common.footer.help` and `common.footer.help-text` are called only when
+`brand.supportUrl` is set — in every locale of the project, since a missing
+key fails the build. `help-text` is the one line of the `.txt` that carries
+the URL.
 
 ## `<NxLayout>` needs `common.footer.why`
 
@@ -196,7 +210,8 @@ Error: i18n: de: common.footer.ignore is missing — en, the fallback locale, ha
 }
 ```
 
-`<NxLayout>` passes `{brand}` to `common.footer.why`, the brand's name, and
+`<NxLayout>` passes `{brand}` to `common.footer.why` and `common.footer.sent-by`,
+the brand's name, `{url}` to `common.footer.help-text`, and
 `<NxGoalCard>` `{target}` to `common.metrics.of-target`, `<NxCountBadge>`
 `{count}` to `common.count-badge.label`, `<NxFileList>` `{size}` and `{unit}`
 to `common.file-list.size`, and `<NxRating>` `{value}` and `{max}` to

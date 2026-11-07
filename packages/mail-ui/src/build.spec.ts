@@ -9,6 +9,7 @@ import {
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { contrastRatio, styleOf } from '../test/html';
+import { build, run, runIn } from '../test/maizzle-build';
 import { type MaizzleServer, serveMaizzle } from '../test/maizzle-serve';
 import { instanceOf, propsOf, TABLE, tagOf } from '../test/placeholder-props';
 
@@ -18,36 +19,6 @@ const components = fileURLToPath(new URL('../components', import.meta.url));
 const maizzle = fileURLToPath(
 	new URL('../node_modules/.bin/maizzle', import.meta.url),
 );
-
-/** Runs `maizzle <args>` in `cwd`, as a project runs it. */
-async function run(cwd: string, ...args: string[]) {
-	return runIn(process.env, cwd, ...args);
-}
-
-/** Runs `maizzle <args>` in `cwd` with the environment `env`. */
-async function runIn(
-	env: Record<string, string | undefined>,
-	cwd: string,
-	...args: string[]
-) {
-	const child = Bun.spawn([maizzle, ...args], {
-		cwd,
-		env,
-		stdout: 'pipe',
-		stderr: 'pipe',
-	});
-	const [code, stdout, stderr] = await Promise.all([
-		child.exited,
-		new Response(child.stdout).text(),
-		new Response(child.stderr).text(),
-	]);
-	return { code, output: stdout + stderr };
-}
-
-async function build(cwd: string, ...args: string[]): Promise<void> {
-	const { code, output } = await run(cwd, 'build', ...args);
-	if (code !== 0) throw new Error(`maizzle build failed:\n${output}`);
-}
 
 const read = (path: string) => Bun.file(`${fixture}/${path}`).text();
 
@@ -118,9 +89,10 @@ describe('a project built with the ui plugin', () => {
 		expect(html).toContain(
 			'<a href="https://acme.example" class="nx-dark-text-foreground" style="font-size: 18px;',
 		);
-		expect(html).toContain(
-			'<img src="https://acme.example/logo.png" width="96" alt="Acme"',
+		expect(html).toMatch(
+			/<img src="https:\/\/acme.example\/logo.png"[^>]*height="32"[^>]*style="height: 32px; max-height: 32px;[^>]*>/,
 		);
+		expect(html).toContain('width="96"');
 		expect(html).toContain('text-decoration: underline;">Acme</a>');
 	});
 
@@ -272,7 +244,7 @@ describe('a project built with the ui plugin', () => {
 	test('shows the name, unlinked, for a brand without a URL or logo', async () => {
 		const html = await read('dist-override/en/welcome.html');
 		expect(html).toMatch(
-			/<span class="nx-dark-text-foreground" style="[^"]*">Acme<\/span>/,
+			/<span class="nx-dark-text-foreground" style="[^"]*">\s*Acme<\/span>/,
 		);
 		expect(html).not.toContain('<a href="https://acme.example"');
 	});
@@ -1243,11 +1215,21 @@ describe('a right-to-left locale', () => {
 			// would too.
 			'locales/en.json': JSON.stringify({
 				welcome: { subject: 'Welcome' },
-				common: { footer: { why: 'You have an account with {brand}.' } },
+				common: {
+					footer: {
+						why: 'You have an account with {brand}.',
+						'sent-by': 'Sent by {brand}',
+					},
+				},
 			}),
 			'locales/ar.json': JSON.stringify({
 				welcome: { subject: 'أهلا' },
-				common: { footer: { why: 'لديك حساب لدى {brand}.' } },
+				common: {
+					footer: {
+						why: 'لديك حساب لدى {brand}.',
+						'sent-by': 'أرسلها {brand}',
+					},
+				},
 			}),
 			'emails/welcome.vue': [
 				'<template>',

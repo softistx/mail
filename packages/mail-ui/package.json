@@ -63,7 +63,13 @@
 	"peerDependencies": {
 		"@maizzle/framework": "^6.1.7",
 		"@softistx/mail-config": "workspace:^",
+		"@softistx/mail-i18n": "workspace:^",
 		"typescript": "^6.0.3",
 		"vue": "^3.5.0"
+	},
+	"peerDependenciesMeta": {
+		"@softistx/mail-i18n": {
+			"optional": true
+		}
 	}
 }

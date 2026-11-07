@@ -3,6 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMainThread } from 'node:worker_threads';
 import { defineMailPlugin, type MailPlugin } from '@softistx/mail-config';
+import { checkBrand, isObject } from './brand';
 import { packagedComponents } from './packaged';
 import { themeCss } from './theme';
 import { unresolvedComponents } from './unresolved';
@@ -13,11 +14,24 @@ export interface Brand {
 	readonly name: string;
 	/** Where the header and the footer link to, as `https://acme.example`. */
 	readonly url?: string;
-	/** The header's image, by absolute URL: a mail client loads nothing relative. */
+	/**
+	 * Where the footer's help link goes: an absolute http(s) URL, a `mailto:`
+	 * address, or one `{{ placeholder }}` known at send time (the link is then
+	 * an optional section: docs/guide/plugin.md).
+	 */
+	readonly supportUrl?: string;
+	/** The header's image. Without one, the header shows the brand's name. */
 	readonly logo?: {
+		/**
+		 * An absolute URL (a mail client loads nothing relative), or one
+		 * `{{ placeholder }}` known at send time: the logo is then an optional
+		 * section, and the name shows when it is absent.
+		 */
 		readonly src: string;
-		/** In pixels. Default 120. */
+		/** In pixels. Default: the image's own width. */
 		readonly width?: number;
+		/** In pixels, from 1 to 32. Default 32. */
+		readonly height?: number;
 		/** Default the brand's name. */
 		readonly alt?: string;
 		/**
@@ -82,49 +96,6 @@ export const COMPONENTS_DIR = fileURLToPath(
  */
 const COMPONENTS = { path: COMPONENTS_DIR, prefix: 'Nx' } as const;
 
-const isObject = (value: unknown): value is Record<string, unknown> =>
-	typeof value === 'object' && value !== null && !Array.isArray(value);
-
-const isAbsoluteUrl = (value: unknown): value is string =>
-	typeof value === 'string' && /^https?:\/\/\S+$/.test(value);
-
-function checkBrand(brand: unknown): asserts brand is Brand {
-	if (!isObject(brand)) {
-		throw new TypeError(
-			"ui: brand must be an object, as { name: 'Acme', url: 'https://acme.example' }",
-		);
-	}
-	if (typeof brand.name !== 'string' || brand.name.trim() === '') {
-		throw new TypeError('ui: brand.name must be the name the e-mails show');
-	}
-	if (brand.url !== undefined && !isAbsoluteUrl(brand.url)) {
-		throw new TypeError('ui: brand.url must be an absolute http(s) URL');
-	}
-	const { logo } = brand;
-	if (logo === undefined) return;
-	if (!isObject(logo) || !isAbsoluteUrl(logo.src)) {
-		throw new TypeError(
-			'ui: brand.logo.src must be an absolute http(s) URL — a mail client loads nothing relative',
-		);
-	}
-	if (
-		logo.width !== undefined &&
-		(typeof logo.width !== 'number' ||
-			!Number.isInteger(logo.width) ||
-			logo.width <= 0)
-	) {
-		throw new TypeError('ui: brand.logo.width must be a width in pixels');
-	}
-	if (logo.alt !== undefined && typeof logo.alt !== 'string') {
-		throw new TypeError('ui: brand.logo.alt must be a string');
-	}
-	if (logo.darkSrc !== undefined && !isAbsoluteUrl(logo.darkSrc)) {
-		throw new TypeError(
-			'ui: brand.logo.darkSrc must be an absolute http(s) URL — a mail client loads nothing relative',
-		);
-	}
-}
-
 /**
  * The components of `@softistx/mail-ui`, for `defineMailConfig`:
  *
@@ -166,6 +137,18 @@ export function ui(options: UiOptions): MailPlugin {
 	return defineMailPlugin({
 		name: 'ui',
 		components: { source: [COMPONENTS] },
+		// email-comb removes every HTML comment but the Outlook conditionals,
+		// which would drop the markers of `NxOptional`. The list replaces the
+		// default one, so it repeats the conditionals' two.
+		css: {
+			purge: {
+				doNotRemoveHTMLCommentsWhoseOpeningTagContains: [
+					'[if',
+					'[endif',
+					'nx:',
+				],
+			},
+		},
 		vite: {
 			plugins: [...packagedComponents(), unresolvedComponents()],
 		},

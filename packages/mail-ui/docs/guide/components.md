@@ -91,7 +91,8 @@ reads. They need no JavaScript and no web font.
 
 | Component | Mirrors | Props (default) | Slots |
 | --- | --- | --- | --- |
-| [`NxLayout`](#nxlayout) | the app shell | `lang`, `preheader`, `width` (`600`), `kind` | default, `footer` |
+| [`NxLayout`](#nxlayout) | the app shell | `lang`, `preheader`, `width` (`600`), `kind`, `reason`, `sentBy` | default, `footer` |
+| [`NxOptional`](#nxoptional) | — (e-mail's own) | `value`, `negate` (`false`) | default |
 | [`NxTypography`](#nxtypography) | `Typography` | `variant` (`'normal'`), `as` | default |
 | [`NxButton`](#nxbutton) | `Button` | `href` (required), `variant` (`'filled'`), `color` (`'primary'`), `size` (`'default'`: `xs` 24, `sm` 32, `default` 36 or `lg` 40px high), `align` | default |
 | [`NxLink`](#nxlink) | a text link | `href` (required), `underline` (`false`) | default |
@@ -150,8 +151,9 @@ reads. They need no JavaScript and no web font.
 
 ## NxLayout
 
-The page of an e-mail: the brand's logo or name at the top, the content on a
-card, and a footer. Every other component goes inside it: it holds the theme
+The page of an e-mail: the brand's logo (32px tall) or, without one, its name
+as a wordmark at the top, the content on a card, and a footer: the reason, "Sent by
+{brand}", and a help link when `brand.supportUrl` is set. Every other component goes inside it: it holds the theme
 in its `<style>`.
 
 ```vue
@@ -170,15 +172,20 @@ in its `<style>`.
 | `lang` | `string` | the template's `locale` with `@softistx/mail-i18n`, else `'en'` | `<html lang>` |
 | `preheader` | `string` | none | The text a client shows beside the subject, before the e-mail is opened (Maizzle's `<Preheader>`) |
 | `kind` | `'security' \| 'success' \| 'action'` | none | A round [`NxKindBadge`](#nxkindbadge) at the top of the card, above the content |
+| `reason` | `string` | `t('common.footer.why')` with `@softistx/mail-i18n`, else none | The footer's first line, why the e-mail came |
+| `sentBy` | `boolean` | on when the catalogues have `common.footer.sent-by` (without i18n: `en` only) | The line "Sent by {brand}", the name linked to `brand.url`; `true` fails the build when the key is missing, `false` shows the bare name |
 | `width` | `number` | `600` | The card's maximum width, in pixels — and the fixed width of the table Outlook on Windows draws, since it ignores a maximum width |
 
 | Slot | Default content |
 | --- | --- |
 | default | — the e-mail's content, on the card |
-| `footer` | With `@softistx/mail-i18n` listed: `t('common.footer.why', { brand: brand.name })`, as `You received this e-mail because you have an account with Acme.` Without it: nothing |
+| `footer` | The reason: `reason`, else with `@softistx/mail-i18n` listed `t('common.footer.why', { brand: brand.name })`, as `You received this e-mail because you have an account with Acme.` Without either: nothing. Filling the slot replaces the reason only |
 
-Under the footer slot, the brand's name is always written, linked to
-`brand.url` when there is one.
+Under the footer slot come "Sent by {brand}" (the name linked to `brand.url`
+when there is one; the bare name when `sentBy` is off) and, when
+`brand.supportUrl` is set, the help link `common.footer.help`, with its
+plain-text line `common.footer.help-text`. See
+[The plugin](plugin.md#the-header-and-the-footer).
 
 The page behind the card is `paper` (5% of the primary colour over the
 background), the card `card` with a 1px `border` line, `rounded-xl` corners
@@ -276,6 +283,33 @@ every variant is a pill. Classic Outlook draws a square corner and no hover;
 its padding for each size is set for you. In an
 [`NxButtonGroup`](#nxbuttongroup), a button is `rounded` and, unless it says
 its `variant`, `tonal` — `filled` when marked `data-state="active"`.
+
+## NxOptional
+
+A section that exists only when a value does: the layout's logo, wordmark and
+help link are written with it, and a template may use it for its own.
+
+```vue
+<NxOptional value="{{ promoUrl }}">
+  <NxLinkButton :href="placeholder('promoUrl')">See the offer</NxLinkButton>
+</NxOptional>
+```
+
+| Prop | Type | Default | Effect |
+| --- | --- | --- | --- |
+| `value` | `string` | `''` | A literal, or one whole `{{ placeholder }}`. Text around a placeholder fails the build |
+| `negate` | `boolean` | `false` | Write the slot when the value is absent instead of present |
+
+- A **literal** is decided at build time: the slot is written when the value
+  is non-empty (when empty, with `negate`), and no marker is.
+- A **placeholder** is known only when the e-mail is sent, so the slot is
+  wrapped in `<!--nx:if promoUrl-->…<!--nx:end promoUrl-->` (`nx:unless` with
+  `negate`). The markers hold no braces, so the manifest counts no variable
+  for them, and `ui()` keeps them through the purge and the minify steps.
+- **Who resolves them:** the consumer that sends the e-mail, before it renders:
+  it removes the `nx:if` sections of an absent value and the `nx:unless`
+  sections of a given one, then the markers. `@softistx/mail` does not read
+  them. See [Optional sections](plugin.md#optional-sections).
 
 ## NxKindBadge
 

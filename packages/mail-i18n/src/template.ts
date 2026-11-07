@@ -18,7 +18,7 @@ const kindOf = (value: unknown) =>
 	value === null ? 'null' : value instanceof Date ? 'date' : typeof value;
 
 /**
- * What one template gets in one locale: `t`, `locale`, `dir` and
+ * What one template gets in one locale: `t`, `has`, `locale`, `dir` and
  * `placeholder`.
  *
  * `t` is checked against the fallback locale's message, which declares every
@@ -75,6 +75,13 @@ export function templateProperties(options: {
 				}
 			}
 			return format(locale, key, message.text, args);
+		},
+		has(key: string): boolean {
+			return (
+				typeof key === 'string' &&
+				messages.get(key) !== undefined &&
+				reference.get(key) !== undefined
+			);
 		},
 		placeholder(name: string): string {
 			if (typeof name !== 'string' || !NAME.test(name)) {

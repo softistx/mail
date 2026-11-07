@@ -33,8 +33,11 @@ The samples below use the locales `en` and `fr`, the template
 - [`ui: brand must be an object, as { name: 'Acme', url: 'https://acme.example' }`](#ui-brand-must-be-an-object-as--name-acme-url-httpsacmeexample-)
 - [`ui: brand.name must be the name the e-mails show`](#ui-brandname-must-be-the-name-the-e-mails-show)
 - [`ui: brand.url must be an absolute http(s) URL`](#ui-brandurl-must-be-an-absolute-https-url)
-- [`ui: brand.logo.src must be an absolute http(s) URL — a mail client loads nothing relative`](#ui-brandlogosrc-must-be-an-absolute-https-url--a-mail-client-loads-nothing-relative)
+- [`ui: brand.logo.src must be an absolute http(s) URL or one {{ placeholder }} — a mail client loads nothing relative`](#ui-brandlogosrc-must-be-an-absolute-https-url-or-one--placeholder---a-mail-client-loads-nothing-relative)
 - [`ui: brand.logo.width must be a width in pixels`](#ui-brandlogowidth-must-be-a-width-in-pixels)
+- [`ui: brand.logo.height must be a height in pixels from 1 to 32`](#ui-brandlogoheight-must-be-a-height-in-pixels-from-1-to-32)
+- [`ui: brand.logo.darkSrc cannot go with a {{ placeholder }} brand.logo.src — an optional logo has one image`](#ui-brandlogodarksrc-cannot-go-with-a--placeholder--brandlogosrc--an-optional-logo-has-one-image)
+- [`ui: brand.supportUrl must be an absolute http(s) URL, a mailto: address or one {{ placeholder }}`](#ui-brandsupporturl-must-be-an-absolute-https-url-a-mailto-address-or-one--placeholder-)
 - [`ui: brand.logo.alt must be a string`](#ui-brandlogoalt-must-be-a-string)
 - [`ui: brand.logo.darkSrc must be an absolute http(s) URL — a mail client loads nothing relative`](#ui-brandlogodarksrc-must-be-an-absolute-https-url--a-mail-client-loads-nothing-relative)
 - [`ui: theme must be an object of tokens, as { 'color-primary': '#0f766e' }`](#ui-theme-must-be-an-object-of-tokens-as--color-primary-0f766e-)
@@ -47,6 +50,7 @@ The samples below use the locales `en` and `fr`, the template
 - [`NxLayout: ui() is not in the plugins of defineMailConfig`](#nxlayout-ui-is-not-in-the-plugins-of-definemailconfig)
 - [`ui: <NxButon> in emails/welcome.vue is no component — check its name, or add the plugin or the components folder that brings it`](#ui-nxbuton-in-emailswelcomevue-is-no-component--check-its-name-or-add-the-plugin-or-the-components-folder-that-brings-it)
 - [`i18n: en: welcome calls t('common.footer.why'), which is not a key of the catalogues`](#i18n-en-welcome-calls-tcommonfooterwhy-which-is-not-a-key-of-the-catalogues)
+- [`i18n: ar: common.footer.sent-by is missing — en, the fallback locale, has it`](#i18n-ar-commonfooter-sent-by-is-missing--en-the-fallback-locale-has-it)
 - [`NxProgress: modelValue must be a number known when the e-mail is built — a placeholder is filled only when it is sent`](#nxprogress-modelvalue-must-be-a-number-known-when-the-e-mail-is-built--a-placeholder-is-filled-only-when-it-is-sent)
 - [`NxAvatar: size must be a number known when the e-mail is built — a placeholder is filled only when it is sent`](#nxavatar-size-must-be-a-number-known-when-the-e-mail-is-built--a-placeholder-is-filled-only-when-it-is-sent)
 - [`NxAvatarGroup: max must be a number known when the e-mail is built — a placeholder is filled only when it is sent`](#nxavatargroup-max-must-be-a-number-known-when-the-e-mail-is-built--a-placeholder-is-filled-only-when-it-is-sent)
@@ -55,6 +59,7 @@ The samples below use the locales `en` and `fr`, the template
 - [`NxIconButton: icon must be known when the e-mail is built — a placeholder is filled only when it is sent`](#nxiconbutton-icon-must-be-known-when-the-e-mail-is-built--a-placeholder-is-filled-only-when-it-is-sent)
 - [`NxKindBadge: glyph must be known when the e-mail is built — a placeholder is filled only when it is sent`](#nxkindbadge-glyph-must-be-known-when-the-e-mail-is-built--a-placeholder-is-filled-only-when-it-is-sent)
 - [`NxKindBadge: kind must be security, success or action, not danger`](#nxkindbadge-kind-must-be-security-success-or-action-not-danger)
+- [`NxOptional: value must be one whole {{ placeholder }} or a literal, not text around a placeholder`](#nxoptional-value-must-be-one-whole--placeholder--or-a-literal-not-text-around-a-placeholder)
 - [`NxHighlightText: query must be text known when the e-mail is built — a placeholder is filled only when it is sent`](#nxhighlighttext-query-must-be-text-known-when-the-e-mail-is-built--a-placeholder-is-filled-only-when-it-is-sent)
 - [`NxRating: modelValue must be a number known when the e-mail is built — a placeholder is filled only when it is sent`](#nxrating-modelvalue-must-be-a-number-known-when-the-e-mail-is-built--a-placeholder-is-filled-only-when-it-is-sent)
 - [`NxEventChip: color must be a colour of the theme, as success, or a hex colour, as #0f766e — the build mixes its tint`](#nxeventchip-color-must-be-a-colour-of-the-theme-as-success-or-a-hex-colour-as-0f766e--the-build-mixes-its-tint)
@@ -137,13 +142,15 @@ ui({ brand: { name: 'Acme', url: 'https://acme.example' } });
 
 Leave `url` out for a header and a footer without a link.
 
-### `ui: brand.logo.src must be an absolute http(s) URL — a mail client loads nothing relative`
+### `ui: brand.logo.src must be an absolute http(s) URL or one {{ placeholder }} — a mail client loads nothing relative`
 
 **When:** loading `maizzle.config.ts`, when `brand.logo` is set and its `src`
-is missing, relative (`/logo.png`, `images/logo.png`), or not a string — or
-when `logo` is the URL alone: `logo: 'https://…'`.
+is missing, relative (`/logo.png`, `images/logo.png`), not a string, text
+around a placeholder (`https://cdn.example/{{ file }}`) — or when `logo` is
+the URL alone: `logo: 'https://…'`.
 **Why:** the image is loaded by the mail client, from wherever the e-mail is
-read; only an absolute URL points somewhere from there.
+read; only an absolute URL points somewhere from there. A value known at send
+time is one whole placeholder, which the optional section of the logo wraps.
 **Fix:**
 
 ```ts
@@ -171,6 +178,42 @@ logo: { src: 'https://acme.example/logo.png', width: 96 }
 ```
 
 Leave `width` out for the default, `120`.
+
+### `ui: brand.logo.height must be a height in pixels from 1 to 32`
+
+**When:** loading `maizzle.config.ts`, when `brand.logo.height` is `0`, over
+`32`, not a whole number, or not a number (`'32'`).
+**Why:** the header is 32px tall at most; a taller logo would swell the top of
+every e-mail.
+**Fix:**
+
+```ts
+logo: { src: 'https://acme.example/logo.png', height: 24 }  // 1 to 32, default 32
+```
+
+### `ui: brand.logo.darkSrc cannot go with a {{ placeholder }} brand.logo.src — an optional logo has one image`
+
+**When:** loading `maizzle.config.ts`, when `brand.logo.src` is a
+placeholder and `darkSrc` is set.
+**Why:** an optional logo is one section with one image; the dark twin
+would need a second variable and a section of its own.
+**Fix:** drop `darkSrc`, or give `src` as a URL:
+
+```ts
+logo: { src: 'https://acme.example/logo.png', darkSrc: 'https://acme.example/logo-light.png' }
+```
+
+### `ui: brand.supportUrl must be an absolute http(s) URL, a mailto: address or one {{ placeholder }}`
+
+**When:** loading `maizzle.config.ts`, when `brand.supportUrl` is relative
+(`/help`), a bare address (`help@acme.example`), another scheme (`tel:…`) or
+not a string.
+**Why:** the link is opened by the mail client, far from your site.
+**Fix:**
+
+```ts
+ui({ brand: { name: 'Acme', supportUrl: 'mailto:help@acme.example' } });
+```
 
 ### `ui: brand.logo.alt must be a string`
 
@@ -379,7 +422,9 @@ not a component either: Maizzle passes `amp-*` through, and
 The message names your locale and template; the key starts `common.`.
 
 **When:** `maizzle build`, on the first template that uses `<NxLayout>` (its
-footer calls `t('common.footer.why')`), or an `<NxAvatarGroup>` hiding avatars
+footer calls `t('common.footer.why')`, and, with `sentBy`,
+`t('common.footer.sent-by')`; with `brand.supportUrl`, in every locale,
+`t('common.footer.help')` and `t('common.footer.help-text')`), or an `<NxAvatarGroup>` hiding avatars
 past its `max` (its `+N` calls `t('common.avatar-group.more')`), an
 `<NxTimeline>` with no events and no `empty`
 (`t('common.timeline.empty')`), an `<NxGoalCard>`
@@ -412,6 +457,28 @@ export default defineMailConfig({
 right-to-left one (`ar`, `he`, …) included — writes the `common` keys in its
 own `locales/<locale>.json`; a key there overrides the package's, key by key.
 See [Right-to-left languages](guide/right-to-left.md).
+
+---
+
+### `i18n: ar: common.footer.sent-by is missing — en, the fallback locale, has it`
+
+The message names the locale that lacks the key; the key is one of
+`common.footer.sent-by`, `common.footer.help` or `common.footer.help-text`.
+
+**When:** `maizzle build`, in a project that writes the `common.footer.*` keys
+itself (its own `locales/<locale>.json`, as an `ar` or `de` project does) and
+gave one locale the new footer key but not another, or set `<NxLayout sentBy>`
+where the key is missing.
+**Why:** `@softistx/mail-i18n` compares every locale with the fallback
+locale's keys. Without `sentBy`, the footer shows "Sent by" only where the
+key exists; with `sentBy`, it needs `common.footer.sent-by`;
+the help keys are needed in every locale as soon as `brand.supportUrl` is set.
+**Fix:** write the key in the locale named, or take it out of the others:
+
+```json
+// locales/ar.json
+{ "common": { "footer": { "sent-by": "أرسلها {brand}" } } }
+```
 
 ---
 
@@ -544,6 +611,18 @@ mistake at type-check time.
     <NxTypography>New sign-in</NxTypography>
   </NxLayout>
 </template>
+```
+
+### `NxOptional: value must be one whole {{ placeholder }} or a literal, not text around a placeholder`
+
+**When:** `maizzle build`, on a template whose `<NxOptional value>` holds a
+placeholder with text around it (`https://x/{{ id }}`).
+**Why:** the markers name one variable (`<!--nx:if id-->`); a mixed value
+names none, and no later step could tell whether the section exists.
+**Fix:** pass the whole placeholder, or a literal:
+
+```vue
+<NxOptional value="{{ logoUrl }}"><img src="{{ logoUrl }}" height="32"></NxOptional>
 ```
 
 ### `NxHighlightText: query must be text known when the e-mail is built — a placeholder is filled only when it is sent`

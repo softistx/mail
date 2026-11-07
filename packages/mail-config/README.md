@@ -103,6 +103,7 @@ How two layers merge:
 | An object (`output`, `css`, `vue.globalProperties`…) | Merged key by key; the later layer's key wins, a key only an earlier layer sets stays |
 | An array (`content`, `static.source`…) | **Replaced** by the later layer's, as Maizzle's own merge does |
 | `components.source`, `vite.plugins`, `vue.plugins` | **Joined**, in layer order: two plugins that each bring components keep both. A `vue.plugins` factory (`() => Plugin[]`) stays a factory, called once per render |
+| `css.purge.doNotRemoveHTMLCommentsWhoseOpeningTagContains` | **Joined**, once each, in layer order: a plugin's kept comments stay under a project's own. A layer's `purge: true` drops nothing; `purge: false` in the last layer still turns the purge off |
 | A build event | **Chained** — see below |
 
 The result is a plain Maizzle config: `plugins` and each plugin's `name` are

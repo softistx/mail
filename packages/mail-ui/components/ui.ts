@@ -20,9 +20,11 @@ export type Tone = 'info' | 'success' | 'warning' | 'error';
 export interface Brand {
 	readonly name: string;
 	readonly url?: string;
+	readonly supportUrl?: string;
 	readonly logo?: {
 		readonly src: string;
 		readonly width?: number;
+		readonly height?: number;
 		readonly alt?: string;
 		/** Shown instead of `src` under `prefers-color-scheme: dark` and for
 		 * Outlook.com/Outlook's own dark mode. */

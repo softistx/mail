@@ -128,8 +128,10 @@ in the starter's `.gitignore`. See
 ```
 
 `<NxLayout>` is the page: the brand's logo or name at the top, the content on
-a card, and a footer that says why the e-mail came (`common.footer.why`) and
-links the brand. Every other component goes inside it. `t` and `placeholder`
+a card, and a footer: the reason it came (`reason`, default
+`common.footer.why`), "Sent by {brand}" with the brand's link (`sentBy`, on
+when the catalogues have `common.footer.sent-by`), and a help link with
+`brand.supportUrl`. Every other component goes inside it. `t` and `placeholder`
 come from `@softistx/mail-i18n`; without it, write the text directly. See
 [Components](docs/guide/components.md) for every component, its props and
 its slots.
@@ -140,6 +142,7 @@ Each one mirrors the `@nxgt/material-vue` component of the same name, without
 the `Nx` — except `NxSpacer`, `NxCode` and `NxKindBadge`, the e-mail's own:
 
 - **Page and text** — `NxLayout` (with `kind` for a badge above the title),
+  `NxOptional` (a section that exists only when a value does),
   `NxTypography`, `NxLink`, `NxSeparator`, `NxSpacer`, `NxExtendedLabel`,
   `NxHighlightText`, `NxKbd`, `NxCode`, `NxKindBadge`.
 - **Buttons** — `NxButton` (sizes and colours as `@softistx/material`'s),
@@ -196,6 +199,15 @@ A badge above the title, and a link that keeps its underline:
 
 <img src="https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-ui/previews/details-components.png" width="420" alt="An e-mail using the details components: event chips, a list of attributes, postal addresses, opening hours, contacts, a file list with a download link and empty ones, a rating of four stars and a row of five review stars">
 
+`NxOptional` writes its slot only when a value exists. A literal is decided at
+build time; a placeholder becomes `nx:if` markers the consumer resolves:
+
+```vue
+<NxOptional value="{{ promoUrl }}">
+  <NxLinkButton :href="placeholder('promoUrl')">See the offer</NxLinkButton>
+</NxOptional>
+```
+
 ### The plugin — `ui({ brand, theme })`
 
 ```ts
@@ -215,7 +227,8 @@ ui({
 | --- | --- | --- | --- |
 | `brand.name` | `string` | — (required) | Shown in the header without a logo, and in the footer always |
 | `brand.url` | `string` | none | An absolute `http(s)` URL the header and the footer link to |
-| `brand.logo` | `{ src, width?, alt?, darkSrc? }` | none | The header's image: `src` an absolute `http(s)` URL, `width` in pixels (120), `alt` (the brand's name), `darkSrc` shown instead of `src` under dark mode |
+| `brand.supportUrl` | `string` | none | The footer's "Need help? Contact us" link: an absolute `http(s)` URL, a `mailto:` address, or one `{{ placeholder }}` |
+| `brand.logo` | `{ src, width?, height?, alt?, darkSrc? }` | none | The header's image: `src` an absolute `http(s)` URL or one `{{ placeholder }}`, `width` in pixels (the image's own), `height` from 1 to 32 (32), `alt` (the brand's name), `darkSrc` shown instead of `src` under dark mode |
 | `theme` | `Record<string, string>` | `{}` | Tokens of `theme.css` to override, named without their `--` |
 
 A wrong option is a bare `TypeError` when the config loads:
@@ -335,7 +348,8 @@ i18n({ locales: ['en', 'fr'], catalogues: [uiCatalogues] });
 ```
 
 `common.greeting` (`Hello {name},`), `common.footer.why`,
-`common.footer.ignore`, `common.avatar-group.more`, `common.timeline.empty`,
+`common.footer.ignore`, `common.footer.sent-by`, `common.footer.help`,
+`common.footer.help-text`, `common.avatar-group.more`, `common.timeline.empty`,
 `common.metrics.of-target`, `common.metrics.this-period`,
 `common.metrics.last-period`, `common.see-also`, `common.count-badge.label`,
 and the words of the details components (`common.attributes`,
@@ -415,6 +429,24 @@ theme). Pass `underline` to `NxLink` where colour alone must not carry it.
 **A `NxKindBadge` needs its `kind`** (`security`, `success` or `action`), and
 its `glyph`, if you give one, must be known when the e-mail is built: a
 placeholder there fails the build.
+
+**"Sent by {brand}" shows only when the catalogues have `common.footer.sent-by`**
+(`uiCatalogues` does, in `en` and `fr`): a project without the key keeps
+building, with the bare name. `<NxLayout sentBy>` demands it.
+
+**A send-time logo or help link is an optional section: resolve it, or pass
+the value.** With `logo.src: '{{ logoUrl }}'` (or `supportUrl: '{{ supportUrl }}'`)
+the layout writes the logo between `<!--nx:if logoUrl-->` and
+`<!--nx:end logoUrl-->`, and the name between `<!--nx:unless logoUrl-->` and
+the same end marker. `@softistx/mail` does not read them: it fills every
+variable of the manifest, and refuses an empty URL. The consumer strips the
+sections of an absent value before it renders, or always passes the value.
+See [The plugin](docs/guide/plugin.md#optional-sections).
+
+**Classic Outlook needs `brand.logo.width`, with `height`.** It ignores
+`height` and `max-height` on an image and draws it at its own size, so give
+both for the logo to keep its proportions there. The old 120px default width
+is gone.
 
 **With `@softistx/mail-i18n`, give it the shared messages.** `<NxLayout>` calls
 `t('common.footer.why')` once the i18n plugin is listed, and the build fails
