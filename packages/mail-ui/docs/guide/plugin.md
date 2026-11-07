@@ -174,6 +174,10 @@ What a consumer that resolves the markers can rely on:
   `<!--nx:unless NAME-->` and `<!--nx:end NAME-->`, where `NAME` matches
   `[a-z][a-zA-Z0-9]*` (the name of a placeholder, without braces). An
   `nx:end` closes the section with the same name, matched by name.
+  The build keeps them on one line: `ui()` writes a marker back in these
+  bytes after minify or prettify has wrapped a long line (a `lineLengthLimit`
+  or a `printWidth`, whatever the project sets), so a resolver needs no
+  white-space tolerance.
 - **Nesting.** A section may hold sections of other names. The same name never
   nests in itself; it may follow itself in sequence (the logo's `nx:if` and
   its wordmark's `nx:unless` are two sections of `logoUrl`, one after the

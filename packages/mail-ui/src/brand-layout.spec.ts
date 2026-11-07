@@ -37,6 +37,27 @@ describe('a brand whose logo and help link are known at send time', () => {
 				"], css: { purge: { doNotRemoveHTMLCommentsWhoseOpeningTagContains: ['keep-me'] } } });",
 				"export default productionConfig(config, { output: { path: 'dist-purge' } });",
 			].join('\n'),
+			// The formatting janus uses (minify) with a short line limit, and the
+			// formatter with a narrow width: both wrap at a space.
+			'maizzle.config.wrap.ts': [
+				"import { defineMailConfig, productionConfig } from '@softistx/mail-config';",
+				"import { i18n } from '@softistx/mail-i18n';",
+				"import { ui, uiCatalogues, uiFooterCatalogues } from '../../../src/index';",
+				'const config = defineMailConfig({ plugins: [',
+				"  ui({ brand: { name: '{{ brand }}', supportUrl: '{{ supportUrl }}', logo: { src: '{{ logoUrl }}' } } }),",
+				"  i18n({ locales: ['en'], catalogues: [uiCatalogues, uiFooterCatalogues] }),",
+				'] });',
+				"export default productionConfig(config, { html: { minify: { lineLengthLimit: 40 } }, output: { path: 'dist-wrap' } });",
+			].join('\n'),
+			'maizzle.config.format.ts': [
+				"import { defineMailConfig } from '@softistx/mail-config';",
+				"import { i18n } from '@softistx/mail-i18n';",
+				"import { ui, uiCatalogues, uiFooterCatalogues } from '../../../src/index';",
+				'export default defineMailConfig({ plugins: [',
+				"  ui({ brand: { name: '{{ brand }}', supportUrl: '{{ supportUrl }}', logo: { src: '{{ logoUrl }}' } } }),",
+				"  i18n({ locales: ['en'], catalogues: [uiCatalogues, uiFooterCatalogues] }),",
+				"], html: { format: { printWidth: 20 } }, output: { path: 'dist-format' } });",
+			].join('\n'),
 			'locales/en.json': JSON.stringify({ welcome: { subject: 'Welcome' } }),
 			'locales/fr.json': JSON.stringify({ welcome: { subject: 'Bienvenue' } }),
 			'emails/welcome.vue':
@@ -49,6 +70,8 @@ describe('a brand whose logo and help link are known at send time', () => {
 		await build(root);
 		await build(root, '-c', 'maizzle.config.production.ts');
 		await build(root, '-c', 'maizzle.config.purge.ts');
+		await build(root, '-c', 'maizzle.config.wrap.ts');
+		await build(root, '-c', 'maizzle.config.format.ts');
 	}, 90_000);
 
 	const html = (locale: string) =>
@@ -96,6 +119,23 @@ describe('a brand whose logo and help link are known at send time', () => {
 			'<!--nx:if supportUrl-->',
 		]) {
 			expect(en).toContain(marker);
+		}
+	});
+
+	test('keeps every marker on one line, however the build wraps its lines', async () => {
+		for (const dir of ['dist-wrap', 'dist-format']) {
+			const en = await Bun.file(`${root}/${dir}/en/welcome.html`).text();
+			for (const marker of [
+				'<!--nx:if logoUrl-->',
+				'<!--nx:unless logoUrl-->',
+				'<!--nx:end logoUrl-->',
+				'<!--nx:if supportUrl-->',
+				'<!--nx:end supportUrl-->',
+			]) {
+				expect(en, `${dir}: ${marker}`).toContain(marker);
+			}
+			// No comment of the family is left broken across lines.
+			expect(en).not.toMatch(/<!--\s*nx:[^>]*\n[^>]*-->/);
 		}
 	});
 

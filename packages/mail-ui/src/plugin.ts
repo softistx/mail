@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { isMainThread } from 'node:worker_threads';
 import { defineMailPlugin, type MailPlugin } from '@softistx/mail-config';
 import { checkBrand, isObject } from './brand';
+import { restoreMarkers } from './markers';
 import { packagedComponents } from './packaged';
 import { themeCss } from './theme';
 import { unresolvedComponents } from './unresolved';
@@ -149,6 +150,9 @@ export function ui(options: UiOptions): MailPlugin {
 				],
 			},
 		},
+		// The build's minify and prettify steps wrap a long line at a space,
+		// inside a marker too: the markers are written back on one line.
+		afterTransform: ({ html }) => restoreMarkers(html),
 		vite: {
 			plugins: [...packagedComponents(), unresolvedComponents()],
 		},
