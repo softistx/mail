@@ -20,6 +20,8 @@
     <NxButton :href="placeholder('link')" variant="outlined" color="warning">Outlined warning</NxButton>
     <NxButton :href="placeholder('link')" variant="link" color="error">Link error</NxButton>
     <NxButton :href="placeholder('link')" variant="tonal" color="info">Tonal info</NxButton>
+    <NxButton :href="placeholder('link')" variant="tonal" color="warning">Tonal warning</NxButton>
+    <NxButton :href="placeholder('link')" variant="tonal" color="error">Tonal error</NxButton>
     <NxAlert variant="security" title="Security alert" description="Check your account." />
     <NxLink href="https://acme.example/help">Plain link</NxLink>
     <NxLink href="https://acme.example/help" underline>Underlined link</NxLink>

@@ -260,6 +260,8 @@ describe('the modern look: material buttons, links and the kind badge', () => {
 		for (const [label, tone, tinted] of [
 			['Tonal success', 'success', true],
 			['Tonal info', 'info', true],
+			['Tonal warning', 'warning', true],
+			['Tonal error', 'error', true],
 			['Link error', 'error', false],
 			['Outlined warning', 'warning', false],
 		] as const) {

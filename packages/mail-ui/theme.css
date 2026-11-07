@@ -48,14 +48,14 @@
 	/*
 	 * The same for the four tones, after material's `toneText`
 	 * (button-tones.ts), darkened to 4.5:1 or better for a 14px label on its
-	 * own 15% tint and on the card: info 90% with black (6.42:1 on the tint),
-	 * success 80% (5.12:1), warning 80% (4.96:1; material's 85% is 4.34:1),
-	 * error 80% (5.84:1). Tonal, outlined and link buttons and chips write
+	 * own 15% tint (as modern.spec.ts measures): info 90% with black (6.07:1),
+	 * success 80% (4.54:1), warning 75% (4.82:1), error 80% (5.32:1). Tonal,
+	 * outlined and link buttons and chips write
 	 * their label in them; outlined and link ones have a `-dark` twin below.
 	 */
 	--color-info-text: color-mix(in oklab, var(--color-info) 90%, black);
 	--color-success-text: color-mix(in oklab, var(--color-success) 80%, black);
-	--color-warning-text: color-mix(in oklab, var(--color-warning) 80%, black);
+	--color-warning-text: color-mix(in oklab, var(--color-warning) 75%, black);
 	--color-error-text: color-mix(in oklab, var(--color-error) 80%, black);
 
 	/*

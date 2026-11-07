@@ -269,8 +269,8 @@ Maizzle's `<Button>`, which pads it for Outlook.
 
 `tonal`, `outlined` and `link` write their label in `color-primary-text`
 (the primary mixed 90% with black), as material does, and for the four tones in
-`color-info-text` (90% black), `color-success-text`, `color-warning-text`
-and `color-error-text` (80%), 4.5:1 or better on their tint, with a dark twin
+`color-info-text` (90% black), `color-success-text` and `color-error-text`
+(80%) and `color-warning-text` (75%), 4.5:1 or better on their tint, with a dark twin
 except on a tonal button, whose tint does not flip; a `filled` button
 darkens to `color-primary-hover` on hover, in the clients that support it.
 
