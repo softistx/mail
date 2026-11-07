@@ -30,7 +30,7 @@ if (look === undefined) {
 const globals: Record<string, unknown> =
 	getCurrentInstance()?.appContext.config.globalProperties ?? {};
 const rtl = dirOf(globals) === 'rtl';
-const glyph = props.glyph ?? (rtl ? look.rtlGlyph : look.glyph);
+const glyph = props.glyph ?? (rtl ? (look.rtlGlyph ?? look.glyph) : look.glyph);
 </script>
 
 <template>

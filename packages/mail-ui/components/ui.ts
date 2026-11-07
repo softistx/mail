@@ -119,19 +119,17 @@ export type MailKind = 'security' | 'success' | 'action';
  */
 export const KIND_LOOK: Record<
 	MailKind,
-	{ class: string; glyph: string; rtlGlyph: string }
+	{ class: string; glyph: string; rtlGlyph?: string }
 > = {
 	security: {
 		class:
 			'bg-kind-security nx-dark-bg-kind-security text-kind-security-foreground nx-dark-text-kind-security',
 		glyph: '\u26A0\uFE0E',
-		rtlGlyph: '\u26A0\uFE0E',
 	},
 	success: {
 		class:
 			'bg-kind-success nx-dark-bg-kind-success text-kind-success-foreground nx-dark-text-kind-success',
 		glyph: '\u2713',
-		rtlGlyph: '\u2713',
 	},
 	action: {
 		class:

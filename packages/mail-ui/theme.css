@@ -332,9 +332,9 @@
 	 * `color-muted-dark` that still reads as a step above it, the way
 	 * `#1e293b` does against a `#0f172b` card (1.22:1 — a visible step, not a
 	 * contrast pair) with `color-muted-foreground-dark: #e2e8f0` at 11.87:1
-	 * over it. `info` is the third: `NxLink`'s `text-info` is `#005bb7` in
-	 * light (6.60:1 on the card, 6.13:1 on the page) and `color-info-dark`
-	 * `#51a2ff` in dark (6.76:1 on the dark card), both over WCAG AA's 4.5:1.
+	 * over it. `info` is the third: `NxLink`'s `text-info` is `#005bb4` in
+	 * light (6.66:1 on the card, 6.17:1 on the page) and `color-info-dark`
+	 * `#54a2ff` in dark (6.78:1 on the dark card), both over WCAG AA's 4.5:1.
 	 * A project that sets `color-info` sets `color-info-dark` with it, and
 	 * `color-info-foreground-dark` for text on an info-coloured ground:
 	 * see docs/guide/dark-mode.md.

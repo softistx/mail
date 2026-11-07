@@ -252,7 +252,7 @@ Set the primary pair when a near-black brand primary would otherwise melt into
 the dark card — its tints (`bg-primary-15`, `border-primary-50`, …) follow it
 too — the muted pair when a dark card needs its own step above it, and the
 info pair when your own `color-info` needs a dark value of its own: the
-defaults, `#005bb4` (6.60:1 on the light card) and `#54a2ff` (6.76:1 on the
+defaults, `#005bb4` (6.66:1 on the light card) and `#54a2ff` (6.78:1 on the
 dark one), both clear WCAG AA's 4.5:1, but a brand's `color-info` may not:
 
 ```ts

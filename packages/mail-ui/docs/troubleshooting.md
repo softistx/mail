@@ -878,12 +878,12 @@ existed.
 **When:** `<NxLink>` (or `<NxStatusIndicator tone="info">`) is hard to read
 against the card, in light mode, in dark mode, or a `color-info` you raised to
 fix one made the other worse.
-**Why:** the default `color-info` (`#54a2ff`, material-vue's link colour)
-measures 2.63:1 against the light card (white) — short of WCAG AA's 4.5:1
-body-text minimum — but 6.78:1 against the default dark card. Raising
-`color-info` to pass the light side pushes the dark side's contrast down, not
-up, since a darker blue reads worse against a dark card: no single value
-clears 4.5:1 on both.
+**Why:** the defaults pass: `color-info` is `#005bb4` in light mode (6.66:1
+on the white card, 6.17:1 on the page) and `color-info-dark` is `#54a2ff` in
+dark mode (6.78:1 on the default dark card), both over WCAG AA's 4.5:1. A
+`color-info` of your own can fail on one side: raising it for the light card
+pushes the dark side's contrast down, since a darker blue reads worse against
+a dark card.
 **Fix:** give dark mode its own value with `color-info-dark` (and, for text on
 an info-coloured ground, `color-info-foreground-dark`), rather than reusing
 `color-info`:
