@@ -121,7 +121,7 @@ in the starter's `.gitignore`. See
     <NxTypography>{{ t('common.greeting', { name: placeholder('name') }) }}</NxTypography>
     <NxButton :href="placeholder('link')">{{ t('verify-email.action') }}</NxButton>
     <NxSpacer />
-    <NxAlert variant="warning" title="The link expires in 15 minutes." />
+    <NxAlert variant="security" title="The link expires in 15 minutes." />
     <NxTypography variant="caption">{{ t('common.footer.ignore') }}</NxTypography>
   </NxLayout>
 </template>

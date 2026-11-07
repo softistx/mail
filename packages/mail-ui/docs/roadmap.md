@@ -15,6 +15,9 @@ no dates here, and the version something shipped in is the only number.
   header's logo (32px tall) or wordmark, a footer with the reason, "Sent by
   {brand}" and a help link (`brand.supportUrl`), and `NxOptional`, the markers
   of a logo or link only known when the e-mail is sent.
+  Third slice, [#130](https://github.com/softistx/nxgt-mail/issues/130): the
+  `security` variant of `NxAlert` (the amber of the security badge, with a dark
+  twin) and `NxSummaryData`'s lines in the neutral `border` colour.
 
 ## Next
 

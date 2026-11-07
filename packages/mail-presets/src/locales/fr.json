@@ -61,7 +61,7 @@
 		"title": "Votre code de connexion",
 		"body": "Saisissez ce code pour vous connecter à {brand}. Il ne fonctionne qu'une fois.",
 		"ignore": "Si vous n'avez pas essayé de vous connecter, ignorez cet e-mail. Personne ne peut se connecter sans ce code.",
-		"reason": "Vous recevez cet e-mail car une connexion à {brand} a été lancée avec cette adresse."
+		"reason": "Vous recevez cet e-mail car une connexion à {brand} a été demandée avec cette adresse."
 	},
 	"magic-link": {
 		"subject": "Votre lien de connexion",

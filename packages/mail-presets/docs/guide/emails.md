@@ -135,8 +135,9 @@ it. A title, the greeting, the body, the **Confirm my address** button,
 | `verify-email.subject` | Confirm your e-mail address | Confirmez votre adresse e-mail |
 | `verify-email.preheader` | One click to confirm your address. | Un clic pour confirmer votre adresse. |
 | `verify-email.title` | Confirm your e-mail address | Confirmez votre adresse e-mail |
-| `verify-email.body` | Confirm that this address is yours to finish setting up your {brand} account. | Confirmez que cette adresse est bien la vôtre pour terminer la création de votre compte {brand}. |
+| `verify-email.body` | Confirm this address to finish setting up your {brand} account. | Confirmez cette adresse pour finir de créer votre compte {brand}. |
 | `verify-email.action` | Confirm my address | Confirmer mon adresse |
+| `verify-email.reason` | You're receiving this because someone used this address to create a {brand} account. | Vous recevez cet e-mail car cette adresse a été utilisée pour créer un compte {brand}. |
 
 Placeholders: `name`, `link` (a URL), `expiresIn` (a duration, as text).
 Samples:
@@ -158,8 +159,9 @@ and `common.footer.ignore`.
 | `reset-password.subject` | Reset your password | Réinitialisez votre mot de passe |
 | `reset-password.preheader` | Choose a new password for your account. | Choisissez un nouveau mot de passe pour votre compte. |
 | `reset-password.title` | Reset your password | Réinitialisez votre mot de passe |
-| `reset-password.body` | Someone asked to reset the password of your {brand} account. Choose a new one with the button below. | Quelqu'un a demandé à réinitialiser le mot de passe de votre compte {brand}. Choisissez-en un nouveau avec le bouton ci-dessous. |
+| `reset-password.body` | Someone asked to reset your {brand} password. Choose a new one below. | Quelqu'un a demandé à réinitialiser votre mot de passe {brand}. Choisissez-en un nouveau ci-dessous. |
 | `reset-password.action` | Choose a new password | Choisir un nouveau mot de passe |
+| `reset-password.reason` | You're receiving this because a password reset was requested for your {brand} account. | Vous recevez cet e-mail car une réinitialisation du mot de passe de votre compte {brand} a été demandée. |
 
 Placeholders: `name`, `link` (a URL), `expiresIn` (a duration, as text).
 Samples:
@@ -173,7 +175,7 @@ Samples:
 [In French](https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/fr/password-changed.png)
 
 A notice, after the password of an account changed. A title, the greeting,
-the body, a warning alert with `presets.not-you`, the **Secure my account**
+the body, an `NxAlert variant="security"` with `presets.not-you`, the **Secure my account**
 button, and the link as text. `link` is where the user secures the account —
 your recovery or account-settings page.
 
@@ -181,9 +183,10 @@ your recovery or account-settings page.
 | --- | --- | --- |
 | `password-changed.subject` | Your password was changed | Votre mot de passe a été modifié |
 | `password-changed.preheader` | The password of your account was just changed. | Le mot de passe de votre compte vient d'être modifié. |
-| `password-changed.title` | Your password was changed | Votre mot de passe a été modifié |
-| `password-changed.body` | The password of your {brand} account was just changed. | Le mot de passe de votre compte {brand} vient d'être modifié. |
+| `password-changed.title` | Your password was changed | Votre mot de passe a changé |
+| `password-changed.body` | Your {brand} password was just changed. | Votre mot de passe {brand} vient d'être modifié. |
 | `password-changed.action` | Secure my account | Sécuriser mon compte |
+| `password-changed.reason` | You're receiving this because the password of your {brand} account was changed. | Vous recevez cet e-mail car le mot de passe de votre compte {brand} a été modifié. |
 
 Placeholders: `name`, `link` (a URL). Samples:
 [en](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/en/password-changed.html) ·
@@ -197,7 +200,7 @@ Placeholders: `name`, `link` (a URL). Samples:
 
 A notice sent to the **former** address, after an account's address changed,
 so its owner can undo a change they did not make. A title, the greeting, the
-body naming the new address, a warning alert with `presets.not-you`, the
+body naming the new address, an `NxAlert variant="security"` with `presets.not-you`, the
 **Undo this change** button, and the link as text.
 
 | Key | `en` | `fr` |
@@ -205,8 +208,9 @@ body naming the new address, a warning alert with `presets.not-you`, the
 | `email-changed.subject` | Your e-mail address was changed | Votre adresse e-mail a été modifiée |
 | `email-changed.preheader` | Your account now signs in with a new address. | Votre compte utilise désormais une nouvelle adresse. |
 | `email-changed.title` | Your e-mail address was changed | Votre adresse e-mail a été modifiée |
-| `email-changed.body` | Your {brand} account now uses {newEmail}. We send this notice to your former address. | Votre compte {brand} utilise désormais {newEmail}. Nous envoyons cet avis à votre ancienne adresse. |
+| `email-changed.body` | Your {brand} account now uses {newEmail}. This notice goes to your former address. | Votre compte {brand} utilise désormais {newEmail}. Cet avis est envoyé à votre ancienne adresse. |
 | `email-changed.action` | Undo this change | Annuler ce changement |
+| `email-changed.reason` | You're receiving this because the e-mail address of your {brand} account was changed. | Vous recevez cet e-mail car l'adresse e-mail de votre compte {brand} a été modifiée. |
 
 Placeholders: `name`, `newEmail` (the new address, as text), `link` (a URL).
 Samples:
@@ -233,9 +237,10 @@ message does not repeat it.
 | `confirm-new-email.subject` | Confirm your new e-mail address | Confirmez votre nouvelle adresse e-mail |
 | `confirm-new-email.preheader` | One click to move your account to this address. | Un clic pour rattacher votre compte à cette adresse. |
 | `confirm-new-email.title` | Confirm your new e-mail address | Confirmez votre nouvelle adresse e-mail |
-| `confirm-new-email.body` | Someone, we hope you, asked to move an existing {brand} account to this address. Confirm it to make this address the account's sign-in address. | Quelqu'un, nous l'espérons vous, a demandé à rattacher un compte {brand} existant à cette adresse. Confirmez pour en faire l'adresse de connexion du compte. |
+| `confirm-new-email.body` | Confirm this address to use it to sign in to your {brand} account. | Confirmez cette adresse pour l'utiliser comme adresse de connexion de votre compte {brand}. |
 | `confirm-new-email.action` | Confirm my new address | Confirmer ma nouvelle adresse |
-| `confirm-new-email.ignore` | If this was not you, ignore this e-mail: nothing changes on the account. | Si ce n'était pas vous, ignorez cet e-mail : rien ne change sur le compte. |
+| `confirm-new-email.ignore` | If this was not you, ignore this e-mail. Nothing changes. | Si ce n'était pas vous, ignorez cet e-mail. Rien ne change. |
+| `confirm-new-email.reason` | You're receiving this because this address was given for a {brand} account. | Vous recevez cet e-mail car cette adresse a été indiquée pour un compte {brand}. |
 
 Placeholders: `name`, `link` (a URL), `expiresIn` (a duration, as text).
 Samples:
@@ -258,9 +263,10 @@ alert with `presets.not-you`, the **Restore my account** button,
 | `account-deleted.subject` | Your account was deleted | Votre compte a été supprimé |
 | `account-deleted.preheader` | Your account and its data are being removed. | Votre compte et ses données sont en cours de suppression. |
 | `account-deleted.title` | Your account was deleted | Votre compte a été supprimé |
-| `account-deleted.body` | Your {brand} account was deleted, along with its data. | Votre compte {brand} a été supprimé, ainsi que ses données. |
+| `account-deleted.body` | Your {brand} account and its data were deleted. | Votre compte {brand} et ses données ont été supprimés. |
 | `account-deleted.action` | Restore my account | Restaurer mon compte |
 | `account-deleted.expires` | This restoration link expires in {expiresIn}. | Ce lien de restauration expire dans {expiresIn}. |
+| `account-deleted.reason` | You're receiving this because your {brand} account was deleted. | Vous recevez cet e-mail car votre compte {brand} a été supprimé. |
 
 Placeholders: `name`, `link` (a URL), `expiresIn` (a duration, as text).
 `expiresIn` is required, for the same reason as `invitation.expires`: the
@@ -287,7 +293,8 @@ factor. A title, the body, the code in a large block (`<NxCode>`),
 | `sign-in-code.preheader` | Enter this code to sign in. | Saisissez ce code pour vous connecter. |
 | `sign-in-code.title` | Your sign-in code | Votre code de connexion |
 | `sign-in-code.body` | Enter this code to sign in to {brand}. It works once. | Saisissez ce code pour vous connecter à {brand}. Il ne fonctionne qu'une fois. |
-| `sign-in-code.ignore` | If you did not try to sign in, you can ignore this e-mail: no one can sign in without the code. | Si vous n'avez pas essayé de vous connecter, vous pouvez ignorer cet e-mail : personne ne peut se connecter sans ce code. |
+| `sign-in-code.ignore` | If you did not try to sign in, ignore this e-mail. No one can sign in without the code. | Si vous n'avez pas essayé de vous connecter, ignorez cet e-mail. Personne ne peut se connecter sans ce code. |
+| `sign-in-code.reason` | You're receiving this because someone started a sign-in to {brand} with this address. | Vous recevez cet e-mail car une connexion à {brand} a été demandée avec cette adresse. |
 
 Placeholders: `expiresIn` (a duration, as text), and `code`, in the body and **in the subject** — the manifest's
 subject is `Your sign-in code: {{ code }}`, filled like the body, so the code
@@ -323,8 +330,9 @@ the **Sign in** button, `presets.link-expires`, the link as text, and
 | `magic-link.subject` | Your sign-in link | Votre lien de connexion |
 | `magic-link.preheader` | One click to sign in. | Un clic pour vous connecter. |
 | `magic-link.title` | Sign in to {brand} | Connectez-vous à {brand} |
-| `magic-link.body` | Click the button below to sign in. The link works once. | Cliquez sur le bouton ci-dessous pour vous connecter. Le lien ne fonctionne qu'une fois. |
+| `magic-link.body` | Click the button to sign in. The link works once. | Cliquez sur le bouton pour vous connecter. Le lien ne fonctionne qu'une fois. |
 | `magic-link.action` | Sign in | Me connecter |
+| `magic-link.reason` | You're receiving this because someone asked to sign in to {brand} with this address. | Vous recevez cet e-mail car une connexion à {brand} a été demandée avec cette adresse. |
 
 Placeholders: `link` (a URL), `expiresIn` (a duration, as text). Samples:
 [en](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/en/magic-link.html) ·
@@ -337,7 +345,7 @@ Placeholders: `link` (a URL), `expiresIn` (a duration, as text). Samples:
 [In French](https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/fr/new-sign-in.png)
 
 An alert, after an account was signed in from a device not seen before. A
-title, the greeting, a warning banner, a summary of the device, the location
+title, the greeting, an `NxAlert variant="security"`, a summary of the device, the location
 and the time, the body with `presets.not-you`, the **Secure my account**
 button, and the link as text.
 
@@ -346,12 +354,13 @@ button, and the link as text.
 | `new-sign-in.subject` | New sign-in to your account | Nouvelle connexion à votre compte |
 | `new-sign-in.preheader` | Your account was signed in from a new device. | Votre compte a été utilisé depuis un nouvel appareil. |
 | `new-sign-in.title` | New sign-in to your account | Nouvelle connexion à votre compte |
-| `new-sign-in.banner` | Your account was signed in from a device we had not seen. | Votre compte a été utilisé depuis un appareil que nous ne connaissions pas. |
+| `new-sign-in.banner` | We did not recognise this device. | Nous ne reconnaissons pas cet appareil. |
 | `new-sign-in.device` | Device | Appareil |
 | `new-sign-in.location` | Location | Lieu |
 | `new-sign-in.time` | Time | Heure |
 | `new-sign-in.body` | If this was you, there is nothing to do. | Si c'était vous, vous n'avez rien à faire. |
 | `new-sign-in.action` | Secure my account | Sécuriser mon compte |
+| `new-sign-in.reason` | You're receiving this because someone signed in to your {brand} account. | Vous recevez cet e-mail car une connexion a eu lieu sur votre compte {brand}. |
 
 Placeholders: `name`, `device`, `location`, `time`, `link` (a URL).
 `device`, `location` and `time` are text the sender writes: the build cannot
@@ -365,7 +374,7 @@ and time zone before sending (`2 janvier 2026, 14:05 (Paris)`). Samples:
 An alert for the owner of an address, after someone tried to sign up with it
 while it already has an account. Send it when your sign-up answers a
 duplicate exactly like a new registration, so that accounts cannot be
-enumerated. A title, the greeting, a warning banner, a summary of the device
+enumerated. A title, the greeting, an `NxAlert variant="security"`, a summary of the device
 and the time, the body, the **Sign in or reset my password** button, the link
 as text, and a closing line telling the owner to ignore the e-mail if it was
 not them.
@@ -374,13 +383,14 @@ not them.
 | --- | --- | --- |
 | `sign-up-attempted.subject` | Someone tried to sign up with your e-mail address | Quelqu'un a tenté de s'inscrire avec votre adresse e-mail |
 | `sign-up-attempted.preheader` | An account already exists for this address. | Un compte existe déjà pour cette adresse. |
-| `sign-up-attempted.title` | Someone tried to create an account with your address | Quelqu'un a tenté de créer un compte avec votre adresse |
-| `sign-up-attempted.banner` | Someone tried to create an account with this e-mail address, which already has one. | Quelqu'un a tenté de créer un compte avec cette adresse e-mail, qui en a déjà un. |
+| `sign-up-attempted.title` | Sign-up attempt with your address | Tentative d'inscription avec votre adresse |
+| `sign-up-attempted.banner` | An account already exists for this address. | Un compte existe déjà pour cette adresse. |
 | `sign-up-attempted.device` | Device | Appareil |
 | `sign-up-attempted.time` | Time | Heure |
-| `sign-up-attempted.body` | If this was you, sign in, or reset your password if you have forgotten it, with the button below. | Si c'était vous, connectez-vous, ou réinitialisez votre mot de passe si vous l'avez oublié, avec le bouton ci-dessous. |
+| `sign-up-attempted.body` | If this was you, sign in or reset your password below. | Si c'était vous, connectez-vous ou réinitialisez votre mot de passe ci-dessous. |
 | `sign-up-attempted.action` | Sign in or reset my password | Me connecter ou réinitialiser mon mot de passe |
-| `sign-up-attempted.ignore` | If this was not you, ignore this e-mail: nothing was changed on your account. | Si ce n'était pas vous, ignorez cet e-mail : rien n'a été modifié sur votre compte. |
+| `sign-up-attempted.ignore` | If this was not you, ignore this e-mail. Nothing changed. | Si ce n'était pas vous, ignorez cet e-mail. Rien n'a changé. |
+| `sign-up-attempted.reason` | You're receiving this because someone tried to sign up to {brand} with your address. | Vous recevez cet e-mail car quelqu'un a tenté de s'inscrire à {brand} avec votre adresse. |
 
 Placeholders: `name`, `device`, `time`, `link` (a URL, to your sign-in or
 password-reset page). Like every placeholder, `device` and `time` are
@@ -400,7 +410,7 @@ one that leaves the summary out (see
 [In French](https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/fr/two-factor-enabled.png)
 
 A notice, after two-factor authentication was turned on for an account. A
-title, the greeting, the body, a warning alert with `presets.not-you`, the
+title, the greeting, the body, an `NxAlert variant="security"` with `presets.not-you`, the
 **Secure my account** button, and the link as text. `link` is where the user
 secures the account — your recovery or account-settings page.
 
@@ -408,9 +418,10 @@ secures the account — your recovery or account-settings page.
 | --- | --- | --- |
 | `two-factor-enabled.subject` | Two-factor authentication was turned on | L'authentification à deux facteurs a été activée |
 | `two-factor-enabled.preheader` | Your account now asks for a second factor at sign-in. | Votre compte demande désormais un second facteur à la connexion. |
-| `two-factor-enabled.title` | Two-factor authentication is now on | L'authentification à deux facteurs est maintenant active |
+| `two-factor-enabled.title` | Two-factor authentication is now on | Authentification à deux facteurs activée |
 | `two-factor-enabled.body` | Your {brand} account now asks for a second factor at sign-in. | Votre compte {brand} demande désormais un second facteur à la connexion. |
 | `two-factor-enabled.action` | Secure my account | Sécuriser mon compte |
+| `two-factor-enabled.reason` | You're receiving this because two-factor authentication was turned on for your {brand} account. | Vous recevez cet e-mail car l'authentification à deux facteurs a été activée sur votre compte {brand}. |
 
 Placeholders: `name`, `link` (a URL). Samples:
 [en](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/en/two-factor-enabled.html) ·
@@ -432,9 +443,10 @@ as text.
 | --- | --- | --- |
 | `two-factor-disabled.subject` | Two-factor authentication was turned off | L'authentification à deux facteurs a été désactivée |
 | `two-factor-disabled.preheader` | Your account no longer asks for a second factor at sign-in. | Votre compte ne demande plus de second facteur à la connexion. |
-| `two-factor-disabled.title` | Two-factor authentication is now off | L'authentification à deux facteurs est maintenant désactivée |
-| `two-factor-disabled.body` | Your {brand} account no longer asks for a second factor at sign-in — anyone with just your password can sign in. | Votre compte {brand} ne demande plus de second facteur à la connexion : toute personne connaissant votre mot de passe peut désormais se connecter. |
+| `two-factor-disabled.title` | Two-factor authentication is now off | Authentification à deux facteurs désactivée |
+| `two-factor-disabled.body` | Your {brand} account no longer asks for a second factor: anyone with your password can sign in. | Votre compte {brand} ne demande plus de second facteur : toute personne connaissant votre mot de passe peut se connecter. |
 | `two-factor-disabled.action` | Secure my account | Sécuriser mon compte |
+| `two-factor-disabled.reason` | You're receiving this because two-factor authentication was turned off for your {brand} account. | Vous recevez cet e-mail car l'authentification à deux facteurs a été désactivée sur votre compte {brand}. |
 
 Placeholders: `name`, `link` (a URL). Samples:
 [en](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/en/two-factor-disabled.html) ·
@@ -447,7 +459,7 @@ Placeholders: `name`, `link` (a URL). Samples:
 [In French](https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/fr/recovery-code-used.png)
 
 A notice, after a second-factor recovery code was spent. A title, the
-greeting, a warning banner naming when the code was used, how many recovery
+greeting, an `NxAlert variant="security"` naming when the code was used, how many recovery
 codes remain, the body with `presets.not-you`, the **Secure my account**
 button, and the link as text. `link` is where the user regenerates codes or
 secures the account — your recovery or account-settings page.
@@ -456,11 +468,12 @@ secures the account — your recovery or account-settings page.
 | --- | --- | --- |
 | `recovery-code-used.subject` | A recovery code was used on your account | Un code de récupération a été utilisé sur votre compte |
 | `recovery-code-used.preheader` | A recovery code from your account was just used. | Un code de récupération de votre compte vient d'être utilisé. |
-| `recovery-code-used.title` | A recovery code was used on your account | Un code de récupération a été utilisé sur votre compte |
-| `recovery-code-used.banner` | A recovery code was used on your account at {when}. | Un code de récupération a été utilisé sur votre compte le {when}. |
-| `recovery-code-used.codes-left` | `{recoveryCodesLeft, plural, =0 {You have no recovery codes left.} one {You have # recovery code left.} other {You have # recovery codes left.}}` | `{recoveryCodesLeft, plural, =0 {Il ne vous reste aucun code de récupération.} one {Il vous reste # code de récupération.} other {Il vous reste # codes de récupération.}}` |
-| `recovery-code-used.body` | If this was you, generate new codes from your {brand} account when you are running low. | Si c'était vous, générez de nouveaux codes depuis votre compte {brand} lorsque vous êtes à court. |
+| `recovery-code-used.title` | A recovery code was used | Code de récupération utilisé |
+| `recovery-code-used.banner` | A recovery code was used at {when}. | Un code de récupération a été utilisé le {when}. |
+| `recovery-code-used.codes-left` | {recoveryCodesLeft, plural, =0 {You have no recovery codes left.} one {You have # recovery code left.} other {You have # recovery codes left.}} | {recoveryCodesLeft, plural, =0 {Il ne vous reste aucun code de récupération.} one {Il vous reste # code de récupération.} other {Il vous reste # codes de récupération.}} |
+| `recovery-code-used.body` | If this was you, generate new codes from your {brand} account when you run low. | Si c'était vous, générez de nouveaux codes depuis votre compte {brand} quand il vous en reste peu. |
 | `recovery-code-used.action` | Secure my account | Sécuriser mon compte |
+| `recovery-code-used.reason` | You're receiving this because a recovery code was used on your {brand} account. | Vous recevez cet e-mail car un code de récupération a été utilisé sur votre compte {brand}. |
 
 Placeholders: `name`, `when`, `recoveryCodesLeft`, `link` (a URL). `when` is
 text the sender writes, as `new-sign-in.time`: format it in the recipient's
@@ -509,9 +522,10 @@ who did not ask, the **Secure my account** button, and the link as text.
 | `confirm-action.subject` | Your confirmation code | Votre code de confirmation |
 | `confirm-action.preheader` | Enter this code to confirm your request. | Saisissez ce code pour confirmer votre demande. |
 | `confirm-action.title` | Your confirmation code | Votre code de confirmation |
-| `confirm-action.body` | Someone, we hope you, asked to do something sensitive on your {brand} account. Enter this code to confirm it. | Quelqu'un, nous l'espérons vous, a demandé une action sensible sur votre compte {brand}. Saisissez ce code pour la confirmer. |
-| `confirm-action.warning` | If this was not you, do not share this code: someone may be trying to act on your account. Secure your account now. | Si ce n'était pas vous, ne communiquez pas ce code : quelqu'un essaie peut-être d'agir sur votre compte. Sécurisez votre compte dès maintenant. |
+| `confirm-action.body` | A sensitive action was requested on your {brand} account. Enter this code to confirm it. | Une action sensible a été demandée sur votre compte {brand}. Saisissez ce code pour la confirmer. |
+| `confirm-action.warning` | If this was not you, do not share this code. Secure your account now. | Si ce n'était pas vous, ne communiquez pas ce code. Sécurisez votre compte dès maintenant. |
 | `confirm-action.action` | Secure my account | Sécuriser mon compte |
+| `confirm-action.reason` | You're receiving this because a sensitive action was requested on your {brand} account. | Vous recevez cet e-mail car une action sensible a été demandée sur votre compte {brand}. |
 
 Placeholders: `name`, `code`, `expiresIn` (a duration, as text), `link` (a
 URL). The code is not in the subject, unlike `sign-in-code`'s. Samples:
@@ -532,8 +546,9 @@ the **Get started** button, and the link as text.
 | `welcome.subject` | Welcome, {name} | Bienvenue, {name} |
 | `welcome.preheader` | Your account is ready. | Votre compte est prêt. |
 | `welcome.title` | Welcome to {brand} | Bienvenue chez {brand} |
-| `welcome.body` | Your account is ready. Everything you need is one click away. | Votre compte est prêt. Tout ce dont vous avez besoin est à portée de clic. |
+| `welcome.body` | Your account is ready. Everything is one click away. | Votre compte est prêt. Tout est à portée de clic. |
 | `welcome.action` | Get started | Commencer |
+| `welcome.reason` | You're receiving this because you created a {brand} account. | Vous recevez cet e-mail car vous avez créé un compte {brand}. |
 
 Placeholders: `name` (in the subject too), `link` (a URL). Samples:
 [en](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/en/welcome.html) ·
@@ -558,6 +573,7 @@ text. No greeting: the recipient's name is often unknown.
 | `invitation.body` | {inviter} invited you to join {organization} on {brand}. | {inviter} vous invite à rejoindre {organization} sur {brand}. |
 | `invitation.action` | Accept the invitation | Accepter l'invitation |
 | `invitation.expires` | This invitation expires in {expiresIn}. | Cette invitation expire dans {expiresIn}. |
+| `invitation.reason` | You're receiving this because you were invited to join {organization} on {brand}. | Vous recevez cet e-mail car vous avez été invité à rejoindre {organization} sur {brand}. |
 
 Placeholders: `inviter`, `organization` (both in the subject too), `link`
 (a URL), `expiresIn` (a duration, as text: `'7 days'`, `'7 jours'`). Samples:
@@ -581,8 +597,9 @@ replace the template to add one.
 | `invitation-accepted.subject` | {invitee} accepted your invitation to {organization} | {invitee} a accepté votre invitation à rejoindre {organization} |
 | `invitation-accepted.preheader` | {invitee} joined {organization}. | {invitee} a rejoint {organization}. |
 | `invitation-accepted.title` | {invitee} joined {organization} | {invitee} a rejoint {organization} |
-| `invitation-accepted.body` | {invitee} accepted your invitation and now belongs to {organization} on {brand}. | {invitee} a accepté votre invitation et fait désormais partie de {organization} sur {brand}. |
+| `invitation-accepted.body` | {invitee} accepted your invitation to {organization} on {brand}. | {invitee} a accepté votre invitation à {organization} sur {brand}. |
 | `invitation-accepted.action` | View the team | Voir l'équipe |
+| `invitation-accepted.reason` | You're receiving this because {invitee} accepted your invitation to {organization}. | Vous recevez cet e-mail car {invitee} a accepté votre invitation à {organization}. |
 
 Placeholders: `invitee`, `organization` (both in the subject too), `link`
 (a URL). Samples:

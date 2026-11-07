@@ -438,7 +438,7 @@ the colour on its left.
 
 ```vue
 <template>
-  <NxAlert variant="warning" title="Heads up" description="The code expires in 15 minutes." />
+  <NxAlert variant="security" title="Heads up" description="The code expires in 15 minutes." />
   <NxAlert variant="error">
     <template #icon><img src="https://acme.example/icons/alert.png" width="16" alt=""></template>
     <template #title>Payment failed</template>
