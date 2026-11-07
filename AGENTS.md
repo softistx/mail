@@ -309,7 +309,9 @@ through untouched, and never branches or computes on it
   were `@nxgt/mail*` on npm until 2026-11-05; `@nxgt/i18n-vue` moved too (`@softistx/i18n-vue` 0.5.0, from nxgt-core).
 - **GitHub Packages drops `peerDependenciesMeta`**, so bun reads the optional
   peers of `@softistx/i18n-vue` (`nuxt`, `@nuxt/kit`, `vite`) as required and
-  installs nuxt with its own vue. The root `overrides.vue` pin keeps one vue (the
+  installs nuxt with its own vue. The same drop makes `@softistx/mail-ui` pull
+  `@opentelemetry/api` (an optional peer of `@softistx/mail`) as a required
+  one, since it now depends on `@softistx/mail` for `./brand-color`. The root `overrides.vue` pin keeps one vue (the
   declaration build fails on two). Remove it once nxgt-core publishes with the
   metadata intact.
 - **A new package starts `"private": true`.** Removing the flag is a

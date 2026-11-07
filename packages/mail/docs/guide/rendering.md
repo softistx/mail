@@ -523,6 +523,7 @@ const html = recolor(builtHtml, '#0f766e'); // any #rrggbb, either case
 - `brandColors(color, grounds?)` answers the 26 tokens (`#rrggbb`) the colour
   sets, each reached at AA where it is text or a link; `contrast(a, b)` is the
   WCAG ratio; `isBrandColor(value)` is the check `recolor` makes.
+- **For the build, not the sender**: `DEFAULT_GROUNDS` (the theme's own grounds), `colorSlots()` (the 26 reserved colours), `fillSlots(html, colors)` (what the build fills them with) and `colorMarker(grounds)` (the marker it writes) are used by `@softistx/mail-ui`; a sender needs `recolor` only.
 - **Refusals**: a colour that is not `#rrggbb` (`TypeError`), HTML with no
   marker (it was not built for send time, or was recoloured already), a marker
   of a newer format (update `@softistx/mail`), a malformed marker, and a

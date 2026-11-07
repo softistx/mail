@@ -68,6 +68,33 @@ describe('brandColors: AA over a 17x17x17 grid of colours', () => {
 							3,
 						);
 						check(
+							'foreground on hover',
+							contrast(t['color-primary-foreground'], t['color-primary-hover']),
+							4.5,
+						);
+						for (const [name, ground] of [
+							['card', g.card],
+							['paper', t['color-paper']],
+							['15 tint', t['color-primary-15']],
+						] as const) {
+							check(
+								`primary-text on ${name}`,
+								contrast(t['color-primary-text'], ground),
+								4.5,
+							);
+						}
+						for (const [name, ground] of [
+							['card-dark', g.cardDark],
+							['paper-dark', t['color-paper-dark']],
+							['15 tint dark', t['color-primary-15-dark']],
+						] as const) {
+							check(
+								`primary-text-dark on ${name}`,
+								contrast(t['color-primary-text-dark'], ground),
+								4.5,
+							);
+						}
+						check(
 							'foreground-dark on primary-dark',
 							contrast(
 								t['color-primary-foreground-dark'],
@@ -114,6 +141,18 @@ describe('brandColors', () => {
 			3,
 		);
 		expect(t['color-primary-dark']).not.toBe('#18181b');
+	});
+
+	test('lifts the dark link to 7:1 on the dark card when the grounds allow it', () => {
+		for (const color of ['#6366f1', '#0f766e', '#18181b', '#facc15']) {
+			const t = brandColors(color);
+			expect(contrast(t['color-link-dark'], '#0f172b')).toBeGreaterThanOrEqual(
+				7,
+			);
+			expect(
+				contrast(t['color-primary-text-dark'], '#0f172b'),
+			).toBeGreaterThanOrEqual(7);
+		}
 	});
 
 	test('refuses a colour that is not #rrggbb', () => {

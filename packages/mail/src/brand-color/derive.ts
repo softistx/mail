@@ -1,190 +1,20 @@
 /**
- * The colour maths behind a brand colour: WCAG contrast, the two mixes the
- * theme uses (`color-mix` in sRGB and in Oklab), and the ladder of 26 tokens a
- * brand colour sets. No dependency, no Node built-in.
+ * The ladder of 26 tokens a brand colour sets, each reached at AA where it is
+ * text or a link. No dependency, no Node built-in.
  */
+import {
+	AA,
+	BLACK,
+	contrast,
+	LARGE,
+	mix,
+	pull,
+	textOn,
+	WHITE,
+} from './contrast';
+import { mixOklabBlack } from './oklab';
 
-/** A colour as `#rrggbb`, lowercase. */
-type Hex = string;
-
-const channelAt = (hex: string, at: number): number =>
-	Number.parseInt(hex.slice(at, at + 2), 16);
-
-/** WCAG relative luminance of a `#rrggbb` colour. */
-function luminance(hex: string): number {
-	const channel = (at: number) => {
-		const v = channelAt(hex, at) / 255;
-		return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-	};
-	return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
-}
-
-/** The WCAG contrast ratio between two `#rrggbb` colours. */
-export function contrast(a: string, b: string): number {
-	const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-	return ((hi as number) + 0.05) / ((lo as number) + 0.05);
-}
-
-const toHex = (r: number, g: number, b: number): Hex =>
-	`#${[r, g, b]
-		.map((v) =>
-			Math.min(255, Math.max(0, Math.round(v)))
-				.toString(16)
-				.padStart(2, '0'),
-		)
-		.join('')}`;
-
-/**
- * `from` mixed with `to` by `amount` (0 to 1) in sRGB: what
- * `color-mix(in srgb, to amount, from)` gives, as `#rrggbb`. The arithmetic is
- * single-precision, as lightningcss's (Maizzle's minifier) is, so a half-way
- * channel rounds the way a build rounds it; a spec compares the two.
- */
-export function mix(from: string, to: string, amount: number): Hex {
-	const f = Math.fround;
-	const a = f(amount);
-	const rest = f(1 - a);
-	const part = (at: number) =>
-		f(
-			f(
-				f(f(channelAt(to, at) / 255) * a) +
-					f(f(channelAt(from, at) / 255) * rest),
-			) * 255,
-		);
-	return toHex(part(1), part(3), part(5));
-}
-
-const toLinear = (v: number): number =>
-	v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-const fromLinear = (v: number): number =>
-	v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055;
-
-type Rgb = readonly [number, number, number];
-
-/** Linear-light sRGB of an Oklab colour (unclamped). */
-function oklabToLinear(L: number, a: number, b: number): Rgb {
-	const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-	const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-	const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-	return [
-		4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-		-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-		-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
-	];
-}
-
-const clip01 = (v: number): number => Math.min(1, Math.max(0, v));
-const inGamut = (rgb: Rgb): boolean =>
-	rgb.every((v) => v >= -0.000001 && v <= 1.000001);
-const toOklab = (lin: Rgb): Rgb => {
-	const l = Math.cbrt(
-		0.4122214708 * lin[0] + 0.5363325363 * lin[1] + 0.0514459929 * lin[2],
-	);
-	const m = Math.cbrt(
-		0.2119034982 * lin[0] + 0.6806995451 * lin[1] + 0.1073969566 * lin[2],
-	);
-	const s = Math.cbrt(
-		0.0883024619 * lin[0] + 0.2817188376 * lin[1] + 0.6299787005 * lin[2],
-	);
-	return [
-		0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
-		1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
-		0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
-	];
-};
-
-/** The CSS Color 4 gamut mapping into sRGB: chroma reduced in OKLCH until the clip is within a just-noticeable difference. */
-function mapToSrgb(L: number, a: number, b: number): Rgb {
-	const Jnd = 0.02;
-	const Eps = 0.0001;
-	const direct = oklabToLinear(L, a, b);
-	if (inGamut(direct)) return direct;
-	if (L >= 1) return [1, 1, 1];
-	if (L <= 0) return [0, 0, 0];
-	const chroma = Math.hypot(a, b);
-	const hue = Math.atan2(b, a);
-	const at = (c: number) =>
-		oklabToLinear(L, c * Math.cos(hue), c * Math.sin(hue));
-	const clipped = (rgb: Rgb): Rgb => [
-		clip01(rgb[0]),
-		clip01(rgb[1]),
-		clip01(rgb[2]),
-	];
-	const delta = (x: Rgb, y: Rgb) => {
-		const p = toOklab(x);
-		const q = toOklab(y);
-		return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
-	};
-	let current = clipped(direct);
-	if (delta(current, direct) < Jnd) return current;
-	let min = 0;
-	let max = chroma;
-	let minInside = true;
-	while (max - min > Eps) {
-		const c = (min + max) / 2;
-		const candidate = at(c);
-		if (minInside && inGamut(candidate)) {
-			min = c;
-			continue;
-		}
-		current = clipped(candidate);
-		const e = delta(current, candidate);
-		if (e < Jnd) {
-			if (Jnd - e < Eps) return current;
-			minInside = false;
-			min = c;
-		} else {
-			max = c;
-		}
-	}
-	return current;
-}
-
-/**
- * `color` mixed with black, `amount` of it kept (0 to 1), in Oklab: what
- * `color-mix(in oklab, color 90%, black)` gives, as `#rrggbb`. lightningcss
- * scales the lightness only: black carries no chroma, so the mix keeps the
- * colour's own `a` and `b`. A result outside sRGB is gamut-mapped, as it does.
- */
-export function mixOklabBlack(color: string, amount: number): Hex {
-	const lin = [1, 3, 5].map((at) =>
-		toLinear(channelAt(color, at) / 255),
-	) as unknown as Rgb;
-	const [L, a, b] = toOklab(lin);
-	const out = mapToSrgb(L * amount, a, b);
-	return toHex(
-		fromLinear(clip01(out[0])) * 255,
-		fromLinear(clip01(out[1])) * 255,
-		fromLinear(clip01(out[2])) * 255,
-	);
-}
-
-const WHITE = '#ffffff';
-const BLACK = '#000000';
-const NEAR_BLACK = '#18181b';
-const AA = 4.5;
-const LARGE = 3;
-
-/** White or near-black text on `ground`: whichever reads better, so AA. */
-export function textOn(ground: string): string {
-	return contrast(WHITE, ground) >= contrast(NEAR_BLACK, ground)
-		? WHITE
-		: NEAR_BLACK;
-}
-
-/** `color` pulled toward `toward`, in steps of 1/`steps`, until `ok` holds. */
-function pull(
-	color: string,
-	toward: string,
-	ok: (candidate: string) => boolean,
-	steps: number,
-): Hex {
-	let out = color;
-	for (let step = 0; !ok(out) && step <= steps; step++) {
-		out = mix(color, toward, step / steps);
-	}
-	return out;
-}
+export { contrast };
 
 /** The grounds the colours are reached on, all `#rrggbb`. */
 export interface BrandGrounds {
@@ -250,18 +80,133 @@ export function isBrandColor(value: unknown): value is string {
 
 const TINTS = [5, 10, 15, 20, 25, 40, 50, 90] as const;
 const DARK_TINTS = [15, 20, 40, 50, 90] as const;
+/** What a dark link is lifted to when the grounds allow it: it must not read as the muted captions. */
+const LINK_DARK_PREFERRED = 7;
+
+/** A text colour on `ground` with the first of `bars` it reaches on every one of `grounds`. */
+const reads = (c: string, grounds: readonly string[], bar: number): boolean =>
+	grounds.every((g) => contrast(c, g) >= bar);
+
+const normalized = (grounds: Partial<BrandGrounds>): BrandGrounds => {
+	const g: BrandGrounds = { ...DEFAULT_GROUNDS, ...grounds };
+	for (const [name, ground] of Object.entries(g)) {
+		if (!isBrandColor(ground)) {
+			throw new TypeError(
+				`brandColors: grounds.${name} must be a colour as #rrggbb`,
+			);
+		}
+	}
+	return {
+		background: g.background.toLowerCase(),
+		card: g.card.toLowerCase(),
+		backgroundDark: g.backgroundDark.toLowerCase(),
+		cardDark: g.cardDark.toLowerCase(),
+	};
+};
+
+/** The light side: the button, its text, the tints, the paper, the link. */
+function lightLadder(brand: string, g: BrandGrounds): Record<string, string> {
+	// A mid-tone brand colour (`#6366f1`: 4.47:1 with white, 3.9:1 with
+	// near-black) fits neither text: the button's ground is darkened to the
+	// first step white reads on at AA, on the ground and on its hover.
+	const readable = (c: string) => {
+		const text = textOn(c);
+		return reads(text, [c, mixOklabBlack(c, 0.9)], AA);
+	};
+	const primary = pull(brand, BLACK, readable, 40);
+	const paper = mix(g.background, primary, 0.05);
+	const tint15 = mix(g.background, primary, 0.15);
+	const link = pull(brand, BLACK, (c) => reads(c, [g.card, paper], AA), 20);
+	// The label of a tonal or outlined button: the colour 90% with black,
+	// pulled on to AA on the card, the paper and the 15% tint it sits on.
+	const text = pull(
+		mixOklabBlack(primary, 0.9),
+		BLACK,
+		(c) => reads(c, [g.card, paper, tint15], AA),
+		100,
+	);
+	const out: Record<string, string> = {
+		'color-primary': primary,
+		'color-primary-foreground': textOn(primary),
+		'color-primary-text': text,
+		'color-primary-hover': mixOklabBlack(primary, 0.9),
+		'color-paper': paper,
+		'color-link': link,
+		'color-link-10': mix(g.card, link, 0.1),
+	};
+	for (const pct of TINTS) {
+		out[`color-primary-${pct}`] = mix(g.background, primary, pct / 100);
+	}
+	return out;
+}
+
+/** The dark side: the lifted button, its text, the dark tints, the dark paper, the dark link. */
+function darkLadder(
+	brand: string,
+	primary: string,
+	g: BrandGrounds,
+): Record<string, string> {
+	const readable = (c: string) => reads(textOn(c), [c], AA);
+	// The dark button's ground: the light one, lifted until it stands out from
+	// the dark card (3:1) and its text still reads (AA).
+	const primaryDark = pull(
+		primary,
+		WHITE,
+		(c) => contrast(c, g.cardDark) >= LARGE && readable(c),
+		100,
+	);
+	const paperDark = mix(g.backgroundDark, primary, 0.05);
+	const tint15 = mix(g.backgroundDark, primaryDark, 0.15);
+	const textGrounds = [g.cardDark, paperDark, tint15];
+	const lift = (
+		from: string,
+		bars: readonly number[],
+		grounds: readonly string[],
+	) => {
+		let out = from;
+		for (const bar of bars) {
+			out = pull(from, WHITE, (c) => reads(c, grounds, bar), 100);
+			if (reads(out, grounds, bar)) break;
+		}
+		return out;
+	};
+	const linkDark = lift(
+		brand,
+		[LINK_DARK_PREFERRED, AA],
+		[g.cardDark, paperDark],
+	);
+	const out: Record<string, string> = {
+		'color-primary-dark': primaryDark,
+		'color-primary-foreground-dark': textOn(primaryDark),
+		'color-primary-text-dark': lift(
+			primaryDark,
+			[LINK_DARK_PREFERRED, AA],
+			textGrounds,
+		),
+		'color-paper-dark': paperDark,
+		'color-link-dark': linkDark,
+		'color-link-10-dark': mix(g.cardDark, linkDark, 0.1),
+	};
+	for (const pct of DARK_TINTS) {
+		out[`color-primary-${pct}-dark`] = mix(
+			g.backgroundDark,
+			primaryDark,
+			pct / 100,
+		);
+	}
+	return out;
+}
 
 /**
- * Every token a brand colour sets, as lowercase `#rrggbb`:
+ * Every token a brand colour sets, as lowercase `#rrggbb`, each text colour
+ * and link reached at AA on the grounds it sits on:
  *
- * - the button's ground, darkened to the first step its text reads on at AA,
- *   the text on it, the label and hover colours, the page `paper`, and the
- *   tints over the page background;
- * - the inline link, reached at AA on the card and on the paper, and its hover
- *   tint over the card;
- * - the dark side: the button's ground lifted to 3:1 on the dark card, the text
- *   on it, the tints over the dark background, the dark paper, and the dark link
- *   reached at AA on the dark card and the dark paper.
+ * - light: the button's ground (darkened until its text reads on it and on
+ *   its hover), the text on it, the label colour (on the card, the paper and
+ *   the 15% tint), the tints, the paper, the link and its hover tint;
+ * - dark: the button's ground lifted to 3:1 on the dark card, the text on it,
+ *   the label colour and the link (7:1 on the dark card when the grounds
+ *   allow it, AA otherwise), the tints over the dark background, the paper.
  *
  * Throws a `TypeError` for a colour that is not `#rrggbb` and for grounds on
  * which AA cannot be reached.
@@ -273,86 +218,49 @@ export function brandColors(
 	if (!isBrandColor(color)) {
 		throw new TypeError('brandColors: color must be a colour as #rrggbb');
 	}
-	const g: BrandGrounds = { ...DEFAULT_GROUNDS, ...grounds };
-	for (const [name, ground] of Object.entries(g)) {
-		if (!isBrandColor(ground)) {
-			throw new TypeError(
-				`brandColors: grounds.${name} must be a colour as #rrggbb`,
-			);
-		}
-	}
-	const norm: BrandGrounds = {
-		background: g.background.toLowerCase(),
-		card: g.card.toLowerCase(),
-		backgroundDark: g.backgroundDark.toLowerCase(),
-		cardDark: g.cardDark.toLowerCase(),
-	};
+	const g = normalized(grounds);
 	const brand = color.toLowerCase();
-
-	// A mid-tone brand colour (`#6366f1`: 4.47:1 with white, 3.9:1 with
-	// near-black) fits neither text: the button's ground is darkened to the
-	// first step white reads on at AA.
-	const readable = (c: string) => contrast(textOn(c), c) >= AA;
-	const primary = pull(brand, BLACK, readable, 40);
-	const paper = mix(norm.background, primary, 0.05);
-	const paperDark = mix(norm.backgroundDark, primary, 0.05);
-
-	const link = pull(
-		brand,
-		BLACK,
-		(c) => contrast(c, norm.card) >= AA && contrast(c, paper) >= AA,
-		20,
-	);
-	const linkDark = pull(
-		brand,
-		WHITE,
-		(c) => contrast(c, norm.cardDark) >= AA && contrast(c, paperDark) >= AA,
-		20,
-	);
-	// The dark button's ground: the light one, lifted until it stands out from
-	// the dark card (3:1) and its text still reads (AA).
-	const primaryDark = pull(
-		primary,
-		WHITE,
-		(c) => contrast(c, norm.cardDark) >= LARGE && readable(c),
-		100,
-	);
-	if (
-		contrast(link, norm.card) < AA ||
-		contrast(link, paper) < AA ||
-		contrast(linkDark, norm.cardDark) < AA ||
-		contrast(linkDark, paperDark) < AA ||
-		contrast(primaryDark, norm.cardDark) < LARGE ||
-		!readable(primaryDark)
-	) {
+	const light = lightLadder(brand, g);
+	const out = {
+		...light,
+		...darkLadder(brand, light['color-primary'] as string, g),
+	};
+	const unread = BRAND_COLOR_TOKENS.some((token) => out[token] === undefined);
+	const checks = [
+		reads(
+			out['color-link'] as string,
+			[g.card, out['color-paper'] as string],
+			AA,
+		),
+		reads(
+			out['color-primary-text'] as string,
+			[g.card, out['color-paper'] as string, out['color-primary-15'] as string],
+			AA,
+		),
+		reads(
+			out['color-link-dark'] as string,
+			[g.cardDark, out['color-paper-dark'] as string],
+			AA,
+		),
+		reads(
+			out['color-primary-text-dark'] as string,
+			[
+				g.cardDark,
+				out['color-paper-dark'] as string,
+				out['color-primary-15-dark'] as string,
+			],
+			AA,
+		),
+		contrast(out['color-primary-dark'] as string, g.cardDark) >= LARGE,
+		reads(
+			out['color-primary-foreground-dark'] as string,
+			[out['color-primary-dark'] as string],
+			AA,
+		),
+	];
+	if (unread || !checks.every(Boolean)) {
 		throw new TypeError(
 			'brandColors: the grounds leave no colour that reads at AA on them',
-		);
-	}
-
-	const out: Record<string, string> = {
-		'color-primary': primary,
-		'color-primary-foreground': textOn(primary),
-		'color-primary-text': mixOklabBlack(primary, 0.9),
-		'color-primary-hover': mixOklabBlack(primary, 0.9),
-		'color-paper': paper,
-		'color-link': link,
-		'color-link-10': mix(norm.card, link, 0.1),
-		'color-primary-dark': primaryDark,
-		'color-primary-foreground-dark': textOn(primaryDark),
-		'color-primary-text-dark': primaryDark,
-		'color-paper-dark': paperDark,
-		'color-link-dark': linkDark,
-		'color-link-10-dark': mix(norm.cardDark, linkDark, 0.1),
-	};
-	for (const pct of TINTS) {
-		out[`color-primary-${pct}`] = mix(norm.background, primary, pct / 100);
-	}
-	for (const pct of DARK_TINTS) {
-		out[`color-primary-${pct}-dark`] = mix(
-			norm.backgroundDark,
-			primaryDark,
-			pct / 100,
 		);
 	}
 	return Object.freeze(

@@ -194,7 +194,7 @@ describe('the presets, built by a project', () => {
 			)?.[1] ?? '';
 		expect(link).toContain('color: #5e61e5');
 		expect(html).toMatch(
-			/\.nx-dark-text-link \{\n {2}color: #7375f2 !important/,
+			/\.nx-dark-text-link \{\n {2}color: #989af6 !important/,
 		);
 		expect(neutral).not.toContain('#6163eb');
 		// Without `presetLeadIns` the callout keeps its one sentence.

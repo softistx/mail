@@ -40,6 +40,8 @@ The samples below use the locales `en` and `fr`, the template
 - [`ui: brand.color must be a colour as #rrggbb, or BRAND_COLOR_AT_SEND`](#ui-brandcolor-must-be-a-colour-as-rrggbb-or-brand_color_at_send)
 - [`ui: theme.color-primary cannot be set with brand.color at send time — the colour sets it`](#ui-themecolor-primary-cannot-be-set-with-brandcolor-at-send-time--the-colour-sets-it)
 - [`ui: theme.color-card-dark must be #rrggbb with brand.color at send time`](#ui-themecolor-card-dark-must-be-rrggbb-with-brandcolor-at-send-time)
+- [`ui: theme grounds leave no colour that reads at AA`](#ui-theme-grounds-leave-no-colour-that-reads-at-aa-on-them-with-brandcolor-at-send-time)
+- [`ui: theme.<token> uses a #f10d.. colour`](#ui-themetoken-uses-a-f10d-colour-which-a-brand-colour-reserves-for-its-slots)
 - [`ui: brand.supportUrl must be an absolute http(s) URL, a mailto: address or one {{ placeholder }}`](#ui-brandsupporturl-must-be-an-absolute-https-url-a-mailto-address-or-one--placeholder-)
 - [`ui: brand.logo.alt must be a string`](#ui-brandlogoalt-must-be-a-string)
 - [`ui: brand.logo.darkSrc must be an absolute http(s) URL — a mail client loads nothing relative`](#ui-brandlogodarksrc-must-be-an-absolute-https-url--a-mail-client-loads-nothing-relative)
@@ -253,6 +255,23 @@ ui({
 	theme: { 'color-card-dark': '#0f172b' },
 });
 ```
+
+### `ui: theme grounds leave no colour that reads at AA on them with brand.color at send time`
+
+**When:** loading `maizzle.config.ts`, with `color: BRAND_COLOR_AT_SEND` and
+mid-tone `color-card`, `color-background`, `color-card-dark` or
+`color-background-dark` (`#555555`).
+**Why:** a link or a label must reach 4.5:1 on its ground, and no shade of any
+colour does on a mid-tone one; `recolor` would fail at the first send.
+**Fix:** a light page and card in light, a dark page and card in dark.
+
+### `ui: theme.<token> uses a #f10d.. colour, which a brand colour reserves for its slots`
+
+**When:** loading `maizzle.config.ts`, with any `brand.color` and a `theme`
+value such as `#f10d55`.
+**Why:** `#f10d10` to `#f10d29` are the colour slots `recolor` fills; the
+same colour elsewhere would be rewritten.
+**Fix:** change the colour by one digit (`#f20d55`).
 
 ### `ui: brand.logo.alt must be a string`
 

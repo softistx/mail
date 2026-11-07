@@ -101,6 +101,7 @@ in the starter's `.gitignore`. See
 | `uiCatalogues` | The shared messages in `en` and `fr`, for `i18n({ catalogues: [uiCatalogues] })` |
 | `uiFooterCatalogues` | The footer's optional lines in `en` and `fr` (`common.footer.sent-by`, `help`, `help-text`), for `i18n({ catalogues: [uiCatalogues, uiFooterCatalogues] })`; opt in |
 | `UI_CONTEXT` | `'nxgt:mail-ui'`, the Vue `provide` key a component reads the brand and the theme's CSS from |
+| `BRAND_COLOR_AT_SEND` | `'at-send'`, the value of `brand.color` for a mail coloured at send time by `recolor` of `@softistx/mail/brand-color` |
 | `COMPONENTS_DIR` | The absolute path of the package's `components/` folder |
 | `THEME_FILE` | The absolute path of the package's `theme.css` |
 | `Brand`, `UiOptions`, `UiContext` | The brand, the plugin's options, and what `UI_CONTEXT` provides |

@@ -5,10 +5,7 @@ no dates here, and the version something shipped in is the only number.
 
 ## Now
 
-- **A colour chosen at send time** — `brand.color: BRAND_COLOR_AT_SEND`
-  builds a mail once, and `recolor` of `@softistx/mail/brand-color` colours it
-  per sender. The brand colour also lifts the dark button to 3:1 on the dark
-  card and reaches the link at AA on the paper.
+Nothing yet.
 
 ## Next
 
@@ -61,6 +58,10 @@ Nothing yet. A request is welcome as an
 The last ten, newest first, each with the version it came in. Everything
 before is in the [CHANGELOG](../CHANGELOG.md).
 
+- **A colour chosen at send time, v1.5.0** ([#149](https://github.com/softistx/nxgt-mail/issues/149)) —
+  `brand.color: BRAND_COLOR_AT_SEND` builds a mail once, and `recolor` colours
+  it per sender. The brand colour also lifts the dark button to 3:1 on the dark
+  card and reaches labels and links at AA on the paper.
 - **Modern look** ([#127](https://github.com/softistx/nxgt-mail/issues/127)) —
   buttons, links and the OTP code drawn as `@softistx/material` draws them
   (its sizes, weights, pill radius, hover and link underline), a card with

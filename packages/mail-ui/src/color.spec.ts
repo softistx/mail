@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { BRAND_COLOR_TOKENS, colorSlots } from '@softistx/mail/brand-color';
 import { BRAND_COLOR_AT_SEND, checkBrand } from './brand';
-import { brandColorTokens, contrast, textOn } from './color';
+import { brandColorTokens, contrast } from './color';
 import { themeWithBrand, ui } from './plugin';
 
 describe('brandColorTokens', () => {
@@ -22,11 +22,6 @@ describe('brandColorTokens', () => {
 			).toBeGreaterThanOrEqual(4.5);
 		},
 	);
-
-	test('picks white on a dark ground and near-black on a light one', () => {
-		expect(textOn('#4338ca')).toBe('#ffffff');
-		expect(textOn('#facc15')).toBe('#18181b');
-	});
 
 	test('refuses a colour that is not #rrggbb', () => {
 		expect(() => checkBrand({ name: 'A', color: 'violet' })).toThrow(
@@ -57,7 +52,7 @@ describe('brandColorTokens', () => {
 	});
 
 	test('reaches AA on a project dark card passed in', () => {
-		const t = brandColorTokens('#6366f1', '#334155');
+		const t = brandColorTokens('#6366f1', { cardDark: '#334155' });
 		expect(
 			contrast(t['color-link-dark'] as string, '#334155'),
 		).toBeGreaterThanOrEqual(4.5);
@@ -126,6 +121,15 @@ describe('brand.color at send time', () => {
 		).toThrow(
 			`ui: theme.${token} must be #rrggbb with brand.color at send time`,
 		);
+	});
+
+	test('refuses grounds that leave no AA at build time, not at the first send', () => {
+		expect(() =>
+			ui({
+				brand: atSend,
+				theme: { 'color-card': '#555555', 'color-background': '#555555' },
+			}),
+		).toThrow('ui: theme grounds leave no colour that reads at AA');
 	});
 
 	test('reserves the #f10d family against a theme value', () => {
