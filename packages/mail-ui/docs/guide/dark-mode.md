@@ -97,7 +97,7 @@ The new look adds its own pairs, all checked by the build spec:
 | --- | --- | --- |
 | `NxKindBadge` `security` | `#92400e` on `#fef3c7`, 6.37:1 | `#fcd34d` on `#451a03`, 10.39:1 |
 | `NxKindBadge` `success` | `#166534` on `#dcfce7`, 6.49:1 | `#86efac` on `#052e16`, 10.62:1 |
-| `NxKindBadge` `action` | the `muted` pair | the `muted-dark` pair: 4.35:1 by default, over the 3:1 a 22px glyph needs |
+| `NxKindBadge` `action` | `#1e40af` on `#dbeafe`, 7.15:1 | `#93c5fd` on `#172554`, 8.15:1 |
 | a tonal, outlined or link `NxButton` | `color-primary-text` on the card | `color-primary-dark`, the project's to set |
 
 Every place primary paints carries the matching `nx-dark-*` class, at

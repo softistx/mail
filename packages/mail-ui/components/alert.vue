@@ -67,6 +67,15 @@ const BODY_DARK: Partial<Record<Variant, string>> = {
 	foreground: 'nx-dark-text-muted-foreground',
 };
 
+/**
+ * The title is a heading's size and weight, except in the `security` variant:
+ * there it is the e-mail's fact in a sentence, so it reads at body size and
+ * regular weight and never outranks the e-mail's own title.
+ */
+const TITLE: Partial<Record<Variant, string>> = {
+	security: 'text-sm font-normal leading-5',
+};
+
 const globals: Record<string, unknown> =
 	getCurrentInstance()?.appContext.config.globalProperties ?? {};
 const dir = computed(() => dirOf(globals));
@@ -89,7 +98,7 @@ const classes = computed(() =>
           <tr>
             <td v-if="slots.icon" :class="`w-6 align-top ${dir === 'rtl' ? 'pl-2' : 'pr-2'} ${ICON[props.variant]}`"><slot name="icon" /></td>
             <td class="align-top">
-              <p v-if="title || slots.title" :class="`m-0 mb-1 text-base font-bold text-foreground ${BODY_DARK[variant] ?? ''}`"><slot name="title">{{ title }}</slot></p>
+              <p v-if="title || slots.title" :class="`m-0 mb-1 ${TITLE[variant] ?? 'text-base font-bold'} text-foreground ${BODY_DARK[variant] ?? ''}`"><slot name="title">{{ title }}</slot></p>
               <p v-if="description || slots.description" :class="`m-0 text-sm ${variant === 'security' ? 'text-kind-security-foreground' : 'text-muted-foreground'} ${variant === 'foreground' ? 'nx-dark-text-muted-foreground' : (BODY_DARK[variant] ?? '')}`"><slot name="description">{{ description }}</slot></p>
               <slot />
             </td>

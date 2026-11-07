@@ -39,7 +39,8 @@ const VARIANT: Record<Variant, string> = {
 	// `nx-dark-text-muted-foreground`, not the base's `nx-dark-text-foreground`
 	// below: `classes` leaves that one out for `caption` so the two do not
 	// both end up on the element (docs/guide/dark-mode.md).
-	caption: 'text-[10px] text-muted-foreground nx-dark-text-muted-foreground',
+	caption:
+		'text-xs leading-[18px] text-muted-foreground nx-dark-text-muted-foreground',
 };
 
 const TAG: Partial<Record<Variant, string>> = {
@@ -56,7 +57,7 @@ const tag = computed(() => props.as ?? TAG[props.variant] ?? 'p');
 const classes = computed(() =>
 	twMerge(
 		props.variant === 'caption'
-			? 'm-0 mb-4 text-foreground'
+			? 'm-0 text-foreground'
 			: 'm-0 mb-4 text-foreground nx-dark-text-foreground',
 		VARIANT[props.variant],
 		attrs.class as string,

@@ -25,6 +25,7 @@
     <NxAlert variant="security" title="Security alert" description="Check your account." />
     <NxLink href="https://acme.example/help">Plain link</NxLink>
     <NxLink href="https://acme.example/help" underline>Underlined link</NxLink>
+    <NxTypography variant="caption">If you did not ask for this, ignore it.</NxTypography>
     <NxKindBadge kind="success" />
     <NxKindBadge kind="action" />
     <NxKindBadge kind="action" glyph="+" />

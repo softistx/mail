@@ -96,6 +96,17 @@ describe('a brand whose logo and help link are known at send time', () => {
 		);
 	});
 
+	test('sets the wordmark at a title size, aligned with the card like the logo', async () => {
+		const en = await html('en');
+		const at = en.indexOf('<img src="{{ logoUrl }}"');
+		const head = en.slice(en.lastIndexOf('<td', at), at);
+		expect(head).toContain('text-align: left');
+		expect(head).not.toContain('text-align: center');
+		expect(en).toMatch(
+			/<a href="https:\/\/acme\.example"[^>]*font-size: 24px; line-height: 32px; font-weight: 600;/,
+		);
+	});
+
 	test('keeps the markers in the minified build too', async () => {
 		const en = await Bun.file(`${root}/dist-production/en/welcome.html`).text();
 		for (const marker of [

@@ -115,6 +115,27 @@ describe('the presets, built by a project', () => {
 		},
 	);
 
+	test.each([
+		['en', 'If this was not you, secure your account now.'],
+		['fr', "Si ce n'était pas vous, sécurisez votre compte dès maintenant."],
+	])(
+		'says the not-you line at most once per e-mail, and keeps a button label short enough for one line at 360px in %s',
+		async (locale, notYou) => {
+			for (const preset of PRESETS) {
+				const html = await read(`dist/${locale}/${preset}.html`);
+				expect(html.split(notYou).length - 1, preset).toBeLessThanOrEqual(1);
+				for (const [, label] of html.matchAll(
+					/<span style="mso-text-raise: \d+px;">([^<]+)<\/span>/g,
+				)) {
+					expect(
+						(label as string).length,
+						`${preset}: ${label}`,
+					).toBeLessThanOrEqual(32);
+				}
+			}
+		},
+	);
+
 	test('writes each preset in each locale, with its placeholders kept', async () => {
 		const fr = await read('dist/fr/new-sign-in.html');
 		expect(fr).toContain('<html lang="fr"');

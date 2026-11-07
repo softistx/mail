@@ -13,6 +13,10 @@ import {
  * Maizzle's `<Button>`, which pads it for Outlook. Named `nx-button.vue`,
  * not `button.vue`: there, Vue would read `<Button>` as this file itself.
  *
+ * Below 480px wide a button fills the card's width and centres its label, so
+ * a long label wraps inside a bar rather than inside a pill. Not a `link`
+ * variant, nor a button in an `NxButtonGroup`, which stay as they are.
+ *
  * In an `NxButtonGroup`, as material-vue's group restyles its buttons, it is
  * `rounded` rather than a pill, and `tonal` unless it says its variant — or
  * `filled`, for the one marked `data-state="active"`.
@@ -98,6 +102,9 @@ const size = computed(() => {
 const classes = computed(() =>
 	twMerge(
 		`inline-block font-sans ${size.value.class}`,
+		inGroup || resolved.value === 'link'
+			? ''
+			: 'max-[480px]:block! max-[480px]:w-full! max-[480px]:box-border max-[480px]:text-center',
 		inGroup && resolved.value !== 'link' ? 'rounded' : '',
 		colourVariant(resolved.value, props.color, { outline: 90 }),
 		EXTRA[resolved.value],
