@@ -1,5 +1,11 @@
 # @nxgt/mail
 
+## 1.4.0
+
+### Minor Changes
+
+- [#150](https://github.com/softistx/nxgt-mail/pull/150) [`c549c4b`](https://github.com/softistx/nxgt-mail/commit/c549c4b4cfc59ca428cbf3cef78e0287467b55e9) Thanks [@SteveGT96](https://github.com/SteveGT96)! - New subpath `@softistx/mail/brand-color`: `recolor(html, '#rrggbb')` colours an e-mail built with `brand.color: BRAND_COLOR_AT_SEND` at send time, and `brandColors`, `contrast`, `isBrandColor`, `BRAND_COLOR_TOKENS`, `DEFAULT_GROUNDS`, `colorSlots`, `fillSlots` and `colorMarker` are the colour maths the build and the send share. No dependency and no Node built-in ([#149](https://github.com/softistx/nxgt-mail/issues/149)).
+
 ## 1.3.0
 
 ### Minor Changes

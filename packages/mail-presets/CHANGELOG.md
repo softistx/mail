@@ -1,5 +1,16 @@
 # @nxgt/mail-presets
 
+## 1.7.0
+
+### Minor Changes
+
+- [#150](https://github.com/softistx/nxgt-mail/pull/150) [`29d336a`](https://github.com/softistx/nxgt-mail/commit/29d336a294ff944eb0a4b5fc50546ebc943dd0fb) Thanks [@SteveGT96](https://github.com/SteveGT96)! - The fallback URL ("If the button does not work…") of the presets is underlined, so a link is told from its caption without colour, in dark mode too ([#149](https://github.com/softistx/nxgt-mail/issues/149)).
+
+### Patch Changes
+
+- Updated dependencies [[`c549c4b`](https://github.com/softistx/nxgt-mail/commit/c549c4b4cfc59ca428cbf3cef78e0287467b55e9)]:
+  - @softistx/mail-ui@1.5.0
+
 ## 1.6.0
 
 ### Minor Changes
