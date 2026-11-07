@@ -549,6 +549,9 @@ HTML comments between the build and `recolor`.
 records such grounds.
 **Why:** on a mid-tone card or background no link or label reaches 4.5:1.
 **Fix:** use a light page and card in light and a dark page and card in dark.
+**Escape hatch:** `brandColors(color, grounds, { strict: false })` keeps the
+best-effort colours instead of throwing (the labels may then sit below 4.5:1);
+`recolor` has no such option, since the marker's grounds come from the build.
 
 ### `brandColors: grounds.<name> must be a colour as #rrggbb`
 
