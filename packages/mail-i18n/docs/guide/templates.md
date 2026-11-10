@@ -129,7 +129,9 @@ variable out. The variable becomes optional at send time:
 
 The fallback is a string, often a message, which may hold the template's other
 placeholders (`t('invitation.preheader', { organization: placeholder('organization') })`):
-they are filled when the default is. The build records it in the manifest's
+they are filled when the default is, and stay required at every send even when
+the send passes the variable itself. A fallback holding the placeholder of
+another defaulted variable fails the build. The build records it in the manifest's
 [`defaults`](manifest.md#defaults) (format 2), and `rendererTypes()` writes the
 variable as optional (`readonly preheader?: string | number`) when every
 locale has a default. Two different fallbacks for one name in a template fail

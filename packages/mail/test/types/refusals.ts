@@ -10,7 +10,7 @@
  * The calls that **must keep compiling** are here too, unmarked: a refusal
  * that refuses the correct call is a bug.
  *
- * **33 plausible mistakes, 33 refused.**
+ * **35 plausible mistakes, 35 refused.**
  */
 
 import { recolor } from '../../src/brand-color';
@@ -151,6 +151,9 @@ interface MailEmails {
 	'sign-in-code': { readonly code: string | number };
 	'verify-email': { readonly link: string; readonly name: string | number };
 	welcome: Readonly<Record<string, never>>;
+	// Variables with a default in every locale (`placeholder(name, fallback)`).
+	preset: { readonly link: string; readonly preheader?: string | number };
+	'only-optional': { readonly preheader?: string | number };
 }
 const typed = createMailRenderer<MailEmails>({ dir: 'dist' });
 // Must keep compiling: a number for a variable that is not a URL, options, an
@@ -158,8 +161,18 @@ const typed = createMailRenderer<MailEmails>({ dir: 'dist' });
 void typed.render('sign-in-code', { code: 123456 }, { locale: 'fr' });
 void typed.render('verify-email', { link: 'https://app.example', name: 'Ada' });
 void typed.render('welcome');
-const names: readonly ('sign-in-code' | 'verify-email' | 'welcome')[] =
-	typed.emails;
+// An optional variable may be left out or given; an e-mail with only optional
+// variables is rendered without any.
+void typed.render('preset', { link: 'https://app.example' });
+void typed.render('preset', { link: 'https://app.example', preheader: 'Hi' });
+void typed.render('only-optional');
+const names: readonly (
+	| 'sign-in-code'
+	| 'verify-email'
+	| 'welcome'
+	| 'preset'
+	| 'only-optional'
+)[] = typed.emails;
 void names;
 
 // ── 13. An e-mail the build does not have ────────────────────────────────────
@@ -182,6 +195,10 @@ typed.render('sign-in-code');
 // A URL variable decides a link's scheme: it is a string, checked at render.
 // @ts-expect-error — link is a string.
 typed.render('verify-email', { link: 42, name: 'Ada' });
+
+// ── 35. A required variable left out beside an optional one ─────────────────
+// @ts-expect-error — preset needs its link, whatever it does with the preheader.
+typed.render('preset', { preheader: 'Hi' });
 
 // ── Attachments ──────────────────────────────────────────────────────────────
 // Must keep compiling: bytes from anywhere — a Uint8Array, a Buffer, what

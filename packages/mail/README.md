@@ -845,6 +845,9 @@ And the unsubscribe token:
 33. `verifyUnsubscribeToken` called with the claims where the token goes: the
     token is the text of the link, the secret comes second.
 34. `recolor` called with a colour that is not a `#rrggbb` string.
+35. A variable with a default left in or out is fine, but a required one left
+    out beside it is refused: the optional variables of a build (`preheader`)
+    are `?` in `MailEmails`, the others stay required.
 
 The same file holds the calls that must keep compiling: a refusal that refuses
 the correct call is a bug.

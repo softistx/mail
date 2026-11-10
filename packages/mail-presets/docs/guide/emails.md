@@ -129,7 +129,9 @@ Every preset also takes `preheader` as an optional variable when it is sent:
 `mails.render('verify-email', { name, link, preheader: 'Valid 10 minutes' })`
 replaces that line (the hidden preheader of the HTML and the first paragraph of
 the text part); left out, the catalogue's `<preset>.preheader` is shown. It needs
-`@softistx/mail-i18n` and `@softistx/mail` with manifest format 2.
+`@softistx/mail` 1.5.0 or later (the first renderer that reads manifest format 2) and
+the `@softistx/mail-i18n` of the same release. The placeholders a default holds
+(`organization`, `invitee`) stay required at every send, even when `preheader` is passed.
 
 ## `verify-email`
 

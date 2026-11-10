@@ -6,6 +6,7 @@
 
 import { MailRefused } from './errors';
 import { pickLocale, type WantedLocales } from './locale';
+import { fillDefaults, readDefaults } from './renderer-defaults';
 import {
 	type Built,
 	builtOf,
@@ -237,31 +238,6 @@ function readManifest(built: Built) {
 	};
 }
 
-/**
- * An entry's `defaults` (format 2: locale, then variable, then text; absent
- * for a build without any) as maps, or `null` when it is not that shape.
- */
-function readDefaults(
-	value: unknown,
-	locales: readonly string[],
-): Map<string, Map<string, string>> | null {
-	const defaults = new Map<string, Map<string, string>>();
-	if (value === undefined) return defaults;
-	if (!isObject(value)) return null;
-	for (const locale of locales) {
-		const names = value[locale];
-		if (names === undefined) continue;
-		if (!isObject(names)) return null;
-		const texts = new Map<string, string>();
-		for (const [name, text] of Object.entries(names)) {
-			if (typeof text !== 'string') return null;
-			texts.set(name, text);
-		}
-		defaults.set(locale, texts);
-	}
-	return defaults;
-}
-
 /** One e-mail of the manifest, with its files read in every locale. */
 function readEmail(
 	built: Built,
@@ -364,14 +340,9 @@ function checkVariables(
 			);
 		}
 	}
-	for (const [key, fallback] of defaults ?? []) {
-		if (email.variables.has(key) && !values.has(key)) {
-			values.set(
-				key,
-				fill(fallback, values, (value) => value),
-			);
-		}
-	}
+	fillDefaults(defaults, email.variables, values, (text) =>
+		fill(text, values, (value) => value),
+	);
 	return values;
 }
 

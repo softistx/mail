@@ -1,0 +1,23 @@
+{
+	"formatVersion": 2,
+	"locales": ["en", "fr"],
+	"fallbackLocale": "en",
+	"emails": {
+		"sign-in-code": {
+			"variables": ["code", "preheader"],
+			"urlVariables": [],
+			"defaults": {
+				"en": { "preheader": "Use <{{ code }}> now" },
+				"fr": { "preheader": "Utilisez {{ code }}" }
+			},
+			"subject": {
+				"en": "Your sign-in code: {{ code }}",
+				"fr": "Votre code de connexion : {{ code }}"
+			},
+			"files": {
+				"en": { "html": "en/sign-in-code.html", "text": "en/sign-in-code.txt" },
+				"fr": { "html": "fr/sign-in-code.html", "text": "fr/sign-in-code.txt" }
+			}
+		}
+	}
+}

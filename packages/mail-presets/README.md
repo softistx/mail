@@ -225,7 +225,13 @@ mails.render('verify-email', { name, link }); // "One click to confirm your addr
 mails.render('verify-email', { name, link, preheader: 'Valid for 10 minutes' });
 ```
 
-It needs `@softistx/mail-i18n` and `@softistx/mail` with manifest format 2.
+It needs `@softistx/mail` 1.5.0 or later, the first version whose renderer reads
+manifest format 2 (an older one refuses the build when it starts, or throws
+`needs the variable preheader`), and the `@softistx/mail-i18n` of the same
+release; `@softistx/mail` is a peer of this package for that reason. The
+placeholders the default holds (`organization` in the `invitation` preheader,
+`invitee` in `invitation-accepted`) stay required at every send, even when you
+pass `preheader`.
 
 ## Traps
 

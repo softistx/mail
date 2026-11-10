@@ -1,6 +1,7 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { isAbsolute, join, relative, sep } from 'node:path';
 import type { Messages } from './catalogues';
+import { checkDefaults, readDefaults } from './defaults';
 import { createFormatter } from './translator';
 import { type Entry, entryPath, type Layout, parseEntry } from './wrappers';
 
@@ -110,20 +111,6 @@ interface Built {
 	text: string | null;
 }
 
-/** What the template of `entry` gave `placeholder(name, fallback)`, as [name, fallback] pairs. */
-function defaultsOf(
-	dir: string | undefined,
-	entry: Entry,
-	layout: Layout,
-): [string, string][] {
-	if (dir === undefined) return [];
-	const file = `${join(dir, entryPath(entry, layout))}.json`;
-	if (!existsSync(file)) return [];
-	return Object.entries(
-		JSON.parse(readFileSync(file, 'utf8')) as object,
-	).filter((pair): pair is [string, string] => typeof pair[1] === 'string');
-}
-
 const sorted = (values: Iterable<string>) => [...new Set(values)].sort();
 
 /**
@@ -199,9 +186,10 @@ export function buildManifest(options: {
 				const text = readFileSync(join(options.outputDir, seen.text), 'utf8');
 				variables.push(...placeholdersIn(text));
 			}
-			const given = defaultsOf(options.defaultsDir, seen.entry, layout);
+			const given = readDefaults(options.defaultsDir, seen.entry, layout);
 			const used = given.filter(([name]) => variables.includes(name));
 			if (used.length > 0) {
+				checkDefaults(email, locale, used);
 				defaults[locale] = Object.fromEntries(used);
 				for (const [, text] of used) variables.push(...placeholdersIn(text));
 			}

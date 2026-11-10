@@ -426,63 +426,54 @@ describe('createMailRenderer — in-memory files', () => {
 });
 
 describe('createMailRenderer — a variable with a default (manifest format 2)', () => {
+	// test/built-defaults is a format-2 build, committed beside the format-1
+	// test/built, which stays as written.
+	const builtDefaults = fileURLToPath(
+		new URL('../test/built-defaults', import.meta.url),
+	);
 	let dir = '';
 	afterEach(() => rmSync(dir, { recursive: true, force: true }));
-	const withPreheader = (defaults: unknown = undefined) => {
+	const withDefaults = (defaults: unknown) => {
 		dir = mkdtempSync(join(tmpdir(), 'nxgt-mail-renderer-'));
-		cpSync(built, dir, { recursive: true });
-		for (const locale of ['en', 'fr']) {
-			writeFileSync(
-				join(dir, locale, 'sign-in-code.html'),
-				'<p>{{ preheader }}</p><p>{{ code }}</p>',
-			);
-			writeFileSync(
-				join(dir, locale, 'sign-in-code.txt'),
-				'{{ preheader }}\n\n{{ code }}',
-			);
-		}
+		cpSync(builtDefaults, dir, { recursive: true });
 		const file = join(dir, 'mail-manifest.json');
 		const manifest = JSON.parse(readFileSync(file, 'utf8'));
-		manifest.formatVersion = 2;
-		manifest.emails['sign-in-code'].variables = ['code', 'preheader'];
-		manifest.emails['sign-in-code'].defaults = defaults ?? {
-			en: { preheader: 'Use <{{ code }}> now' },
-			fr: { preheader: 'Utilisez {{ code }}' },
-		};
+		manifest.emails['sign-in-code'].defaults = defaults;
 		writeFileSync(file, JSON.stringify(manifest));
 		return createMailRenderer({ dir });
 	};
+	const mails = createMailRenderer({ dir: builtDefaults });
 
 	it('shows the default of the locale when the variable is left out', () => {
-		const mails = withPreheader();
 		expect(mails.render('sign-in-code', { code: 7 })).toMatchObject({
-			html: '<p>Use &lt;7&gt; now</p><p>7</p>',
-			text: 'Use <7> now\n\n7',
+			html: '<!DOCTYPE html>\n<html lang="en"><body><p>Use &lt;7&gt; now</p><p>7</p></body></html>\n',
+			text: 'Use <7> now\n\n7\n',
 		});
 		expect(
 			mails.render('sign-in-code', { code: 7 }, { locale: 'fr' }).text,
-		).toBe('Utilisez 7\n\n7');
+		).toBe('Utilisez 7\n\n7\n');
 	});
 
 	it('shows the value a send gives, escaped in the html', () => {
-		const mails = withPreheader();
 		expect(
 			mails.render('sign-in-code', { code: 7, preheader: 'A <b> line' }),
 		).toMatchObject({
-			html: '<p>A &lt;b&gt; line</p><p>7</p>',
-			text: 'A <b> line\n\n7',
+			html: '<!DOCTYPE html>\n<html lang="en"><body><p>A &lt;b&gt; line</p><p>7</p></body></html>\n',
+			text: 'A <b> line\n\n7\n',
 		});
 	});
 
 	it('still refuses a variable without a default that is left out', () => {
-		const mails = withPreheader();
 		expect(() => mails.render('sign-in-code', {})).toThrow(
 			'render: sign-in-code needs the variable code',
 		);
 	});
 
 	it('refuses a defaults field that is not locale to name to text', () => {
-		expect(() => withPreheader({ en: { preheader: 1 } })).toThrow(
+		expect(() => withDefaults({ en: { preheader: 1 } })).toThrow(
+			'describes sign-in-code in a shape its format does not have',
+		);
+		expect(() => withDefaults('x')).toThrow(
 			'describes sign-in-code in a shape its format does not have',
 		);
 	});

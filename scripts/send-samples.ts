@@ -27,13 +27,7 @@
  * under a temp dir instead of sending anything.
  */
 
-import {
-	mkdirSync,
-	mkdtempSync,
-	readFileSync,
-	rmSync,
-	writeFileSync,
-} from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -42,6 +36,7 @@ import { createMailRenderer } from '@softistx/mail/renderer';
 import { createResendMailer } from '@softistx/mail-resend';
 import { createSmtpMailer } from '@softistx/mail-smtp';
 import nodemailer from 'nodemailer';
+import { readManifest } from './samples-manifest';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -208,23 +203,6 @@ export function parseArgs(argv: readonly string[]): Args {
 		locale,
 		dryRun,
 	};
-}
-
-interface ManifestEmail {
-	readonly variables: readonly string[];
-	/** Per locale, the variables a send may leave out (manifest format 2). */
-	readonly defaults?: Readonly<
-		Record<string, Readonly<Record<string, string>>>
-	>;
-}
-
-interface Manifest {
-	readonly locales: readonly string[];
-	readonly emails: Readonly<Record<string, ManifestEmail>>;
-}
-
-function readManifest(dir: string): Manifest {
-	return JSON.parse(readFileSync(join(dir, 'mail-manifest.json'), 'utf8'));
 }
 
 /** One e-mail to send: a group and a name for the subject, the underlying build's e-mail key, and where it was built. */

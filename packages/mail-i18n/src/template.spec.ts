@@ -16,7 +16,7 @@ function props(
 	onDefault?: (name: string, fallback: string) => void,
 ) {
 	return templateProperties({
-		onDefault,
+		...(onDefault === undefined ? {} : { onDefault }),
 		email: 'welcome',
 		locale: 'en',
 		dir: 'ltr',

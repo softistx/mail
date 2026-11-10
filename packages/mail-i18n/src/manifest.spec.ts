@@ -257,3 +257,57 @@ describe('emailKey', () => {
 		expect(emailKey('auth/reset-password-2')).toBe('auth.reset-password-2');
 	});
 });
+
+describe('buildManifest — a default that cannot be filled', () => {
+	const html = '<p>{{ preheader }}</p><p>{{ team }}</p>';
+	const files = () => both(html);
+
+	test('fails the build when a default holds the placeholder of another defaulted variable', () => {
+		expect(() =>
+			manifestOf(files(), {
+				defaults: {
+					'en/welcome': { preheader: 'Join {{ team }}', team: 'Core' },
+					'fr/welcome': { preheader: 'Rejoignez', team: 'Core' },
+				},
+			}),
+		).toThrow(
+			'i18n: en: welcome gives the default of {{ preheader }} a placeholder {{ team }}, which has a default of its own',
+		);
+	});
+
+	test('fails the build when a default holds its own placeholder', () => {
+		expect(() =>
+			manifestOf(files(), {
+				defaults: { 'fr/welcome': { preheader: 'Encore {{ preheader }}' } },
+			}),
+		).toThrow('i18n: fr: welcome gives the default of {{ preheader }}');
+	});
+});
+
+describe('buildManifest — a corrupt defaults file', () => {
+	test('throws naming the file, the e-mail and the locale', () => {
+		out = mkdtempSync(join(tmpdir(), 'mail-i18n-manifest-'));
+		const defaultsDir = mkdtempSync(join(tmpdir(), 'mail-i18n-defaults-'));
+		defaultsFolders.push(defaultsDir);
+		mkdirSync(join(defaultsDir, 'en'));
+		writeFileSync(join(defaultsDir, 'en/welcome.json'), '{"preheader":');
+		for (const [path, content] of Object.entries(both('<p/>'))) {
+			mkdirSync(dirname(join(out, path)), { recursive: true });
+			writeFileSync(join(out, path), content);
+		}
+		expect(() =>
+			buildManifest({
+				files: Object.keys(both('<p/>')).map((path) => join(out, path)),
+				outputDir: out,
+				defaultsDir,
+				htmlExtension: 'html',
+				layout: 'nested',
+				locales: ['en', 'fr'],
+				fallbackLocale: 'en',
+				messages: checkCatalogues(catalogues, ['en', 'fr'], 'en'),
+			}),
+		).toThrow(
+			`i18n: ${join(defaultsDir, 'en/welcome.json')} is not valid JSON — it is written while welcome renders in en`,
+		);
+	});
+});
