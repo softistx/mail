@@ -1,5 +1,18 @@
 # @nxgt/mail-presets
 
+## 1.8.0
+
+### Minor Changes
+
+- [#153](https://github.com/softistx/nxgt-mail/pull/153) [`6978b9f`](https://github.com/softistx/nxgt-mail/commit/6978b9fbf2b3c5c9de6db9e8feb0b8055867bc61) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Every preset takes `preheader` as an optional variable at send time: `render('verify-email', { name, link, preheader: 'Valid for 10 minutes' })` replaces the hidden preheader line and the first paragraph of the text part; left out, the catalogue's `<preset>.preheader` stays the default. `@softistx/mail` becomes a peer, since the first version that reads manifest format 2 (1.5.0) is needed; the placeholders a default holds (`organization`, `invitee`) stay required ([#152](https://github.com/softistx/nxgt-mail/issues/152)).
+
+### Patch Changes
+
+- Updated dependencies [[`6978b9f`](https://github.com/softistx/nxgt-mail/commit/6978b9fbf2b3c5c9de6db9e8feb0b8055867bc61), [`6978b9f`](https://github.com/softistx/nxgt-mail/commit/6978b9fbf2b3c5c9de6db9e8feb0b8055867bc61)]:
+  - @softistx/mail-i18n@1.3.0
+  - @softistx/mail@1.5.0
+  - @softistx/mail-ui@1.5.0
+
 ## 1.7.0
 
 ### Minor Changes
