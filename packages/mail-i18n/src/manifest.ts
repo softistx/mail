@@ -189,7 +189,7 @@ export function buildManifest(options: {
 			const given = readDefaults(options.defaultsDir, seen.entry, layout);
 			const used = given.filter(([name]) => variables.includes(name));
 			if (used.length > 0) {
-				checkDefaults(email, locale, used);
+				checkDefaults(email, locale, used, urlVariables);
 				defaults[locale] = Object.fromEntries(used);
 				for (const [, text] of used) variables.push(...placeholdersIn(text));
 			}

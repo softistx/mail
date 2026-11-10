@@ -4,7 +4,6 @@
  * main entry, which every transport imports, stays free of Node built-ins.
  */
 
-import { MailRefused } from './errors';
 import { pickLocale, type WantedLocales } from './locale';
 import { fillDefaults, readDefaults } from './renderer-defaults';
 import {
@@ -13,6 +12,7 @@ import {
 	type MailFiles,
 	type MailRendererSource,
 } from './renderer-source';
+import { checkUrl } from './renderer-url';
 import type { Rendered } from './types';
 
 /** The manifest's name in the build's output folder, as `@softistx/mail-i18n` writes it. */
@@ -119,20 +119,6 @@ const PLACEHOLDER = /\{\{\s*([a-z][a-zA-Z0-9]*)\s*\}\}/g;
 
 /** A line break a header would split on: each run becomes one space. */
 const LINE_BREAKS = /[\r\n\v\f\u0085\u2028\u2029]+/g;
-
-/**
- * What a URL variable may hold: a scheme a mail client cannot run. Not
- * `cid:`: an inline image is named in the template, never by a value filled
- * at send time — a URL from outside would pick which attachment to show.
- */
-const SAFE_URL = /^(?:https?:\/\/|mailto:)/i;
-
-/** Whitespace, a control, a quote or a bracket: what no URL holds as is. */
-const hasUnsafeUrlChar = (value: string) =>
-	[...value].some((char) => {
-		const code = char.codePointAt(0) ?? 0;
-		return code < 0x21 || code === 0x7f || /[\s"'<>`]/.test(char);
-	});
 
 const HTML_ESCAPES: Readonly<Record<string, string>> = {
 	'&': '&amp;',
@@ -304,6 +290,8 @@ function checkVariables(
 	}
 	const values = new Map<string, string>();
 	for (const [key, value] of Object.entries(variables)) {
+		// An own `undefined` is a variable left out, when it has a default.
+		if (value === undefined && email.defaults.get(locale)?.has(key)) continue;
 		if (!email.variables.has(key)) {
 			throw new Error(
 				`render: ${name} has no variable ${key} — it takes ${[...email.variables].join(', ') || 'none'}`,
@@ -331,18 +319,15 @@ function checkVariables(
 		if (value === undefined) {
 			throw new Error(`render: ${name} needs the variable ${key}`);
 		}
-		if (
-			email.urlVariables.has(key) &&
-			(!SAFE_URL.test(value) || hasUnsafeUrlChar(value) || !URL.canParse(value))
-		) {
-			throw new MailRefused(
-				`render: ${name}: ${key} must be an http:, https: or mailto: URL`,
-			);
-		}
+		if (email.urlVariables.has(key)) checkUrl(name, key, value);
 	}
-	fillDefaults(defaults, email.variables, values, (text) =>
+	// A default may sit on a URL variable only in a manifest written by hand
+	// (the build refuses it): its final value is checked like any other.
+	for (const key of fillDefaults(defaults, email.variables, values, (text) =>
 		fill(text, values, (value) => value),
-	);
+	)) {
+		if (email.urlVariables.has(key)) checkUrl(name, key, values.get(key) ?? '');
+	}
 	return values;
 }
 

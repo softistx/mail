@@ -469,6 +469,35 @@ describe('createMailRenderer — a variable with a default (manifest format 2)',
 		);
 	});
 
+	it('counts an own undefined as left out when the variable has a default, and refuses it otherwise', () => {
+		expect(
+			mails.render('sign-in-code', { code: 7, preheader: undefined as never })
+				.text,
+		).toBe('Use <7> now\n\n7\n');
+		expect(() =>
+			mails.render('sign-in-code', { code: undefined as never }),
+		).toThrow(TypeError);
+	});
+
+	it('checks the scheme of a default on a URL variable, in a manifest written by hand', () => {
+		dir = mkdtempSync(join(tmpdir(), 'nxgt-mail-renderer-'));
+		cpSync(builtDefaults, dir, { recursive: true });
+		const file = join(dir, 'mail-manifest.json');
+		const manifest = JSON.parse(readFileSync(file, 'utf8'));
+		const email = manifest.emails['sign-in-code'];
+		email.variables = ['base', 'code', 'preheader'];
+		email.urlVariables = ['preheader'];
+		email.defaults.en.preheader = '{{ base }}/x';
+		writeFileSync(file, JSON.stringify(manifest));
+		const hand = createMailRenderer({ dir });
+		expect(() =>
+			hand.render('sign-in-code', { base: 'javascript:alert(1)', code: 1 }),
+		).toThrow(MailRefused);
+		expect(
+			hand.render('sign-in-code', { base: 'https://a.test', code: 1 }).text,
+		).toContain('https://a.test/x');
+	});
+
 	it('refuses a defaults field that is not locale to name to text', () => {
 		expect(() => withDefaults({ en: { preheader: 1 } })).toThrow(
 			'describes sign-in-code in a shape its format does not have',

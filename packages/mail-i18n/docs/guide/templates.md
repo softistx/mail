@@ -131,11 +131,16 @@ The fallback is a string, often a message, which may hold the template's other
 placeholders (`t('invitation.preheader', { organization: placeholder('organization') })`):
 they are filled when the default is, and stay required at every send even when
 the send passes the variable itself. A fallback holding the placeholder of
-another defaulted variable fails the build. The build records it in the manifest's
+another defaulted variable fails the build, and so does a fallback on a variable a
+URL attribute starts with (the scheme of a link is the send's to give). The build
+records it in the manifest's
 [`defaults`](manifest.md#defaults) (format 2), and `rendererTypes()` writes the
 variable as optional (`readonly preheader?: string | number`) when every
 locale has a default. Two different fallbacks for one name in a template fail
 the build.
+
+**A build with a fallback is manifest format 2: render it with
+`@softistx/mail` 1.5.0 or later.** A build with none stays format 1.
 
 **In an attribute** — bind it, with `:`:
 

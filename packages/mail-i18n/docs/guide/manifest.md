@@ -162,7 +162,9 @@ Per locale, the text a variable shows when a send leaves it out, from
 A default for a name the built files do not hold is dropped, and the
 placeholders inside a default are variables of the e-mail, **required at every
 send** even when the send passes the defaulted variable. A default that holds
-the placeholder of another defaulted variable (or its own) fails the build. `@softistx/mail`'s
+the placeholder of another defaulted variable (or its own) fails the build, as does
+one on a URL variable (`href`, `src`, …). A build with a default is manifest format 2:
+render it with `@softistx/mail` 1.5.0 or later. `@softistx/mail`'s
 renderer fills a default with the send's other variables, then writes it as
 any value (escaped in the HTML). The template leaves each default in
 `.maizzle/defaults/` for the manifest; that folder is generated, never

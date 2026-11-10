@@ -275,6 +275,16 @@ describe('buildManifest — a default that cannot be filled', () => {
 		);
 	});
 
+	test('fails the build for a default on a variable a URL attribute starts with', () => {
+		expect(() =>
+			manifestOf(both('<a href="{{ link }}">x</a>'), {
+				defaults: { 'fr/welcome': { link: 'https://a.test' } },
+			}),
+		).toThrow(
+			'i18n: fr: welcome gives {{ link }} a default, but a URL attribute starts with it',
+		);
+	});
+
 	test('fails the build when a default holds its own placeholder', () => {
 		expect(() =>
 			manifestOf(files(), {

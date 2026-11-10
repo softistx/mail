@@ -192,6 +192,9 @@ Every package is `1.x`, and follows the policies of
   cosmetic change to rendered HTML (spacing, colour) is a minor.
 - **A renamed export keeps its old name as a `@deprecated` alias until the
   next major**, and its doc comment says so.
+- **`@softistx/mail-presets` peers `@softistx/mail` for one reason**: to gate the
+  manifest-format floor (its builds are format 2, which a renderer before 1.5.0
+  does not read). It imports nothing from it.
 - **Internal peers are `workspace:^`**, published as `^1.0.0`, and move to
   the next major together, in one release.
 - **TypeScript peer**: `^6.0.3 || ^7.0.0` for `@softistx/mail`, `-smtp`, `-resend` and `-config`. The Vue template packages (`-i18n`, `-ui`, `-presets`) stay `^6.0.3` until vue-tsc supports TypeScript 7: vue-tsc 3.3.11 and 3.3.13 (last tried 2026-10-14, TypeScript 7.0.2) both fail `bun run typecheck:templates` with `Error [ERR_PACKAGE_PATH_NOT_EXPORTED]: Package subpath './lib/tsc' is not defined by "exports"` (`resolveTscPath` in `vue-tsc/index.js`). Retry on the next vue-tsc release.

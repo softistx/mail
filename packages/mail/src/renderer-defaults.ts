@@ -35,17 +35,21 @@ export function readDefaults(
 /**
  * Gives each variable of the e-mail that a send left out its default, with
  * the send's own values filled into it by `fill`. A default never holds a
- * variable that is defaulted itself: the build refuses it.
+ * variable that is defaulted itself: the build refuses it. Answers the names
+ * it filled, so the caller can check those that are URLs.
  */
 export function fillDefaults(
 	defaults: ReadonlyMap<string, string> | undefined,
 	variables: ReadonlySet<string>,
 	values: Map<string, string>,
 	fill: (text: string) => string,
-): void {
+): string[] {
+	const filled: string[] = [];
 	for (const [key, fallback] of defaults ?? []) {
 		if (variables.has(key) && !values.has(key)) {
 			values.set(key, fill(fallback));
+			filled.push(key);
 		}
 	}
+	return filled;
 }
