@@ -41,7 +41,11 @@ declare module 'vue' {
 		readonly locale: string;
 		/** `'rtl'` for a right-to-left locale (`ar`, `he`, `fa`, `ur`, …), else `'ltr'`. */
 		readonly dir: 'ltr' | 'rtl';
-		/** `{{ name }}` in the built file, filled at send time. `name` is camelCase. */
-		placeholder(name: string): string;
+		/**
+		 * `{{ name }}` in the built file, filled at send time. `name` is camelCase.
+		 * With a `fallback`, the variable is optional: a send that leaves it out
+		 * shows the fallback, as `:preheader="placeholder('preheader', t('welcome.preheader'))"`.
+		 */
+		placeholder(name: string, fallback?: string): string;
 	}
 }

@@ -60,7 +60,8 @@ export const RENDERER_TYPES_FILE = 'generated/mail.ts';
  * The module that types the renderer: `MailEmails`, each e-mail of the build
  * with the variables it takes at send time, for
  * `createMailRenderer<MailEmails>(…)`. A URL variable takes a string; any
- * other a string or a number, as `render` writes it. `@softistx/mail`'s
+ * other a string or a number, as `render` writes it. A variable with a
+ * default in every locale is optional (`readonly preheader?: string | number`). `@softistx/mail`'s
  * `RenderArguments` reads `Readonly<Record<string, never>>` as an e-mail
  * without variables, and its type specs copy this output: change them
  * together.
@@ -68,10 +69,15 @@ export const RENDERER_TYPES_FILE = 'generated/mail.ts';
 export function rendererTypes(manifest: Manifest): string {
 	const entries = Object.entries(manifest.emails)
 		.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-		.map(([email, { variables, urlVariables }]) => {
+		.map(([email, { variables, urlVariables, defaults }]) => {
+			// A variable with a default in every locale may be left out of a send.
+			const optional = (name: string) =>
+				manifest.locales.every(
+					(locale) => defaults?.[locale]?.[name] !== undefined,
+				);
 			const fields = variables.map(
 				(name) =>
-					`readonly ${name}: ${urlVariables.includes(name) ? 'string' : 'string | number'}`,
+					`readonly ${name}${optional(name) ? '?' : ''}: ${urlVariables.includes(name) ? 'string' : 'string | number'}`,
 			);
 			const type =
 				fields.length > 0

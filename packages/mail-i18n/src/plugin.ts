@@ -1,5 +1,5 @@
-import { writeFileSync } from 'node:fs';
-import { join, relative, resolve, sep } from 'node:path';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { isMainThread } from 'node:worker_threads';
 import {
 	loadMessages,
@@ -84,6 +84,9 @@ export interface I18nOptions {
 
 /** Where the wrappers go, under the project. */
 export const WRAPPERS_DIR = '.maizzle/emails';
+
+/** Where a template leaves the defaults it gave `placeholder(name, fallback)`, for the manifest. */
+export const DEFAULTS_DIR = '.maizzle/defaults';
 
 /** The manifest's name, in the output folder. */
 export const MANIFEST_FILE = 'mail-manifest.json';
@@ -182,6 +185,7 @@ function buildPlugin(options: I18nOptions, own: ReadCatalogues): MailPlugin {
 	const cwd = process.cwd();
 	const emailsDir = resolve(cwd, emailsName);
 	const wrappersDir = resolve(cwd, WRAPPERS_DIR);
+	const defaultsDir = resolve(cwd, DEFAULTS_DIR);
 
 	const messages = checkCatalogues(
 		layerCatalogues(options.catalogues ?? [], own.catalogues),
@@ -234,6 +238,11 @@ function buildPlugin(options: I18nOptions, own: ReadCatalogues): MailPlugin {
 					`i18n: ${relative(cwd, join(template.path.dir, template.path.base))} is not built through the i18n plugin — leave content to it, and put templates in ${emailsName}/`,
 				);
 			}
+			// The defaults travel in a file, not in memory: a parallel build renders
+			// in workers, and the manifest is written by the main thread.
+			const defaultsFile = `${join(defaultsDir, path)}.json`;
+			rmSync(defaultsFile, { force: true });
+			const given: Record<string, string> = {};
 			config.vue ??= {};
 			config.vue.globalProperties = {
 				...config.vue.globalProperties,
@@ -243,6 +252,11 @@ function buildPlugin(options: I18nOptions, own: ReadCatalogues): MailPlugin {
 					messages: messages.get(entry.locale) as Messages,
 					reference,
 					format,
+					onDefault(name, fallback) {
+						given[name] = fallback;
+						mkdirSync(dirname(defaultsFile), { recursive: true });
+						writeFileSync(defaultsFile, JSON.stringify(given));
+					},
 				}),
 			};
 		},
@@ -256,6 +270,7 @@ function buildPlugin(options: I18nOptions, own: ReadCatalogues): MailPlugin {
 				locales,
 				fallbackLocale,
 				messages,
+				defaultsDir,
 			});
 			writeFileSync(
 				join(outputDir, MANIFEST_FILE),

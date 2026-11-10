@@ -99,7 +99,7 @@ declare module 'vue' {
 		t<K extends TemplateKey>(key: K, ...args: TemplateArgs<K>): string;
 		has(key: string): boolean;
 		readonly locale: string;
-		placeholder(name: string): string;
+		placeholder(name: string, fallback?: string): string;
 	}
 }
 

@@ -100,7 +100,7 @@ from any earlier `@softistx/mail-i18n` keeps working with a newer `@softistx/mai
 a package that ships a prebuilt format-1 build can peer `@softistx/mail`
 `>=0.1.0 <2` — the lower bound is the first `@softistx/mail` that
 reads the build's format. A build in a newer format fails at start-up with
-`… is manifest format 2, newer than this @softistx/mail reads (1) — upgrade
+`… is manifest format 3, newer than this @softistx/mail reads (2) — upgrade
 @softistx/mail`. See
 [Rendering — which builds it reads](docs/guide/rendering.md#which-builds-it-reads--manifest_format).
 

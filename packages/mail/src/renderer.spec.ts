@@ -268,20 +268,20 @@ describe('createMailRenderer — wiring and a broken build', () => {
 	});
 
 	it('reads every format up to its own, and refuses a newer one, saying which', () => {
-		expect(MANIFEST_FORMAT).toBe(1);
+		expect(MANIFEST_FORMAT).toBe(2);
 		const newer = editManifest((m) => {
 			m.formatVersion = MANIFEST_FORMAT + 1;
 		});
 		expect(() => createMailRenderer({ dir: newer })).toThrow(
-			`createMailRenderer: ${join(newer, 'mail-manifest.json')} is manifest format 2, newer than this @softistx/mail reads (1) — upgrade @softistx/mail`,
+			`createMailRenderer: ${join(newer, 'mail-manifest.json')} is manifest format 3, newer than this @softistx/mail reads (2) — upgrade @softistx/mail`,
 		);
 		// A newer format may change any field: it is refused as newer first.
 		const reshaped = editManifest((m) => {
-			m.formatVersion = 2;
+			m.formatVersion = 3;
 			delete m.locales;
 		});
 		expect(() => createMailRenderer({ dir: reshaped })).toThrow(
-			`createMailRenderer: ${join(reshaped, 'mail-manifest.json')} is manifest format 2, newer than this @softistx/mail reads (1) — upgrade @softistx/mail`,
+			`createMailRenderer: ${join(reshaped, 'mail-manifest.json')} is manifest format 3, newer than this @softistx/mail reads (2) — upgrade @softistx/mail`,
 		);
 	});
 
@@ -421,6 +421,69 @@ describe('createMailRenderer — in-memory files', () => {
 		const { 'mail-manifest.json': _manifest, ...noManifest } = files;
 		expect(() => createMailRenderer({ files: noManifest })).toThrow(
 			'createMailRenderer: mail-manifest.json cannot be read',
+		);
+	});
+});
+
+describe('createMailRenderer — a variable with a default (manifest format 2)', () => {
+	let dir = '';
+	afterEach(() => rmSync(dir, { recursive: true, force: true }));
+	const withPreheader = (defaults: unknown = undefined) => {
+		dir = mkdtempSync(join(tmpdir(), 'nxgt-mail-renderer-'));
+		cpSync(built, dir, { recursive: true });
+		for (const locale of ['en', 'fr']) {
+			writeFileSync(
+				join(dir, locale, 'sign-in-code.html'),
+				'<p>{{ preheader }}</p><p>{{ code }}</p>',
+			);
+			writeFileSync(
+				join(dir, locale, 'sign-in-code.txt'),
+				'{{ preheader }}\n\n{{ code }}',
+			);
+		}
+		const file = join(dir, 'mail-manifest.json');
+		const manifest = JSON.parse(readFileSync(file, 'utf8'));
+		manifest.formatVersion = 2;
+		manifest.emails['sign-in-code'].variables = ['code', 'preheader'];
+		manifest.emails['sign-in-code'].defaults = defaults ?? {
+			en: { preheader: 'Use <{{ code }}> now' },
+			fr: { preheader: 'Utilisez {{ code }}' },
+		};
+		writeFileSync(file, JSON.stringify(manifest));
+		return createMailRenderer({ dir });
+	};
+
+	it('shows the default of the locale when the variable is left out', () => {
+		const mails = withPreheader();
+		expect(mails.render('sign-in-code', { code: 7 })).toMatchObject({
+			html: '<p>Use &lt;7&gt; now</p><p>7</p>',
+			text: 'Use <7> now\n\n7',
+		});
+		expect(
+			mails.render('sign-in-code', { code: 7 }, { locale: 'fr' }).text,
+		).toBe('Utilisez 7\n\n7');
+	});
+
+	it('shows the value a send gives, escaped in the html', () => {
+		const mails = withPreheader();
+		expect(
+			mails.render('sign-in-code', { code: 7, preheader: 'A <b> line' }),
+		).toMatchObject({
+			html: '<p>A &lt;b&gt; line</p><p>7</p>',
+			text: 'A <b> line\n\n7',
+		});
+	});
+
+	it('still refuses a variable without a default that is left out', () => {
+		const mails = withPreheader();
+		expect(() => mails.render('sign-in-code', {})).toThrow(
+			'render: sign-in-code needs the variable code',
+		);
+	});
+
+	it('refuses a defaults field that is not locale to name to text', () => {
+		expect(() => withPreheader({ en: { preheader: 1 } })).toThrow(
+			'describes sign-in-code in a shape its format does not have',
 		);
 	});
 });

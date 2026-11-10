@@ -1,5 +1,5 @@
 <template>
-  <NxLayout kind="success" :preheader="t('two-factor-enabled.preheader')" :reason="has('two-factor-enabled.reason') ? t('two-factor-enabled.reason', { brand: brand.name }) : undefined">
+  <NxLayout kind="success" :preheader="placeholder('preheader', t('two-factor-enabled.preheader'))" :reason="has('two-factor-enabled.reason') ? t('two-factor-enabled.reason', { brand: brand.name }) : undefined">
     <NxTypography variant="headline-small">{{ t('two-factor-enabled.title') }}</NxTypography>
     <NxTypography>{{ t('common.greeting', { name: placeholder('name') }) }}</NxTypography>
     <NxTypography>{{ t('two-factor-enabled.body', { brand: brand.name }) }}</NxTypography>

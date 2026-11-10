@@ -1,5 +1,5 @@
 <template>
-  <NxLayout kind="action" :preheader="t('confirm-action.preheader')" :reason="has('confirm-action.reason') ? t('confirm-action.reason', { brand: brand.name }) : undefined">
+  <NxLayout kind="action" :preheader="placeholder('preheader', t('confirm-action.preheader'))" :reason="has('confirm-action.reason') ? t('confirm-action.reason', { brand: brand.name }) : undefined">
     <NxTypography variant="headline-small">{{ t('confirm-action.title') }}</NxTypography>
     <NxTypography>{{ t('common.greeting', { name: placeholder('name') }) }}</NxTypography>
     <NxTypography>{{ t('confirm-action.body', { brand: brand.name }) }}</NxTypography>

@@ -212,6 +212,10 @@ export function parseArgs(argv: readonly string[]): Args {
 
 interface ManifestEmail {
 	readonly variables: readonly string[];
+	/** Per locale, the variables a send may leave out (manifest format 2). */
+	readonly defaults?: Readonly<
+		Record<string, Readonly<Record<string, string>>>
+	>;
 }
 
 interface Manifest {
@@ -264,6 +268,8 @@ export function variablesFor(
 	const examples = EXAMPLES[locale] ?? {};
 	const values: Record<string, string> = {};
 	for (const key of entry.variables) {
+		// A variable with a default is left out: the sample shows the catalogue's.
+		if (entry.defaults?.[locale]?.[key] !== undefined) continue;
 		const value =
 			(key === 'link' ? LINKS[emailKey] : undefined) ??
 			(key === 'expiresIn' ? EXPIRES_IN[emailKey]?.[locale] : undefined) ??

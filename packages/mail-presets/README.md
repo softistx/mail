@@ -188,7 +188,7 @@ untyped.
 ```vue
 <!-- emails/welcome.vue — built instead of the package's welcome -->
 <template>
-  <NxLayout :preheader="t('welcome.preheader')">
+  <NxLayout :preheader="placeholder('preheader', t('welcome.preheader'))">
     <NxTypography variant="headline-small">{{ t('welcome.title', { brand: brand.name }) }}</NxTypography>
     <NxTypography>{{ t('common.greeting', { name: placeholder('name') }) }}</NxTypography>
     <NxButton :href="placeholder('link')">{{ t('welcome.action') }}</NxButton>
@@ -212,6 +212,20 @@ from `TEMPLATES_DIR`.
 Your catalogues go over the package's, key by key, in each locale. The
 `fr` button stays `Confirmer mon adresse`. See
 [Wiring the presets](docs/guide/presets.md#overriding-a-message).
+
+## The preheader, at send time
+
+Every preset takes `preheader` as an optional variable: left out, the line mail
+clients show after the subject is the catalogue's `<preset>.preheader`; given,
+it replaces it in the HTML's hidden preheader and in the first paragraph of the
+text part.
+
+```ts
+mails.render('verify-email', { name, link }); // "One click to confirm your address."
+mails.render('verify-email', { name, link, preheader: 'Valid for 10 minutes' });
+```
+
+It needs `@softistx/mail-i18n` and `@softistx/mail` with manifest format 2.
 
 ## Traps
 

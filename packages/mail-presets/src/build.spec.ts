@@ -222,6 +222,7 @@ describe('the presets, built by a project', () => {
 			'inviter',
 			'link',
 			'organization',
+			'preheader',
 		]);
 		expect(emails.invitation.subject.fr).toBe(
 			'{{ inviter }} vous invite à rejoindre {{ organization }}',
@@ -231,6 +232,7 @@ describe('the presets, built by a project', () => {
 			'device',
 			'link',
 			'name',
+			'preheader',
 			'time',
 		]);
 		expect(emails['sign-up-attempted'].urlVariables).toEqual(['link']);
@@ -285,6 +287,65 @@ describe('the presets, built by a project', () => {
 
 	test('the renderer reads the manifest format the plugin writes: the two copies of MANIFEST_FORMAT agree', () => {
 		expect(READS).toBe(WRITES);
+	});
+
+	test('every preset takes `preheader` as an optional variable, the catalogue text being its default', async () => {
+		const { emails } = JSON.parse(await read('dist/mail-manifest.json'));
+		for (const name of PRESETS) {
+			expect(emails[name].variables, name).toContain('preheader');
+			for (const locale of ['en', 'fr']) {
+				expect(
+					typeof emails[name].defaults[locale].preheader,
+					`${name} ${locale}`,
+				).toBe('string');
+			}
+		}
+		expect(await read('generated/mail.ts')).toContain(
+			'readonly preheader?: string | number',
+		);
+	});
+
+	test('a send gives the hidden preheader line and the first paragraph of the text part, else the catalogue text stays', () => {
+		const mails = createMailRenderer({ dir: `${fixture}/dist` });
+		const base = {
+			name: 'Ada',
+			link: 'https://acme.example/v',
+			expiresIn: '1 h',
+		};
+		const hidden = (html: string) =>
+			/<div style="display:none;">(.*?)&#8199;/.exec(html)?.[1];
+
+		const kept = mails.render('verify-email', base);
+		expect(hidden(kept.html)).toBe('One click to confirm your address.');
+		expect(kept.text.startsWith('One click to confirm your address.\n')).toBe(
+			true,
+		);
+
+		const custom = mails.render('verify-email', {
+			...base,
+			preheader: 'Custom <line> & more',
+		});
+		expect(hidden(custom.html)).toBe('Custom &lt;line&gt; &amp; more');
+		expect(custom.text.startsWith('Custom <line> & more\n')).toBe(true);
+		expect(custom.html).not.toContain('One click to confirm');
+		expect(custom.html).not.toContain('{{');
+
+		const fr = mails.render('verify-email', base, { locale: 'fr' });
+		expect(fr.text.startsWith('Un clic pour confirmer votre adresse.')).toBe(
+			true,
+		);
+	});
+
+	test("a default preheader with arguments is filled from the send's variables", () => {
+		const mails = createMailRenderer({ dir: `${fixture}/dist` });
+		const sent = mails.render('invitation', {
+			inviter: 'Grace',
+			organization: 'Analytical & Co',
+			link: 'https://acme.example/join',
+			expiresIn: '7 days',
+		});
+		expect(sent.text.startsWith('Join Analytical & Co on Acme.')).toBe(true);
+		expect(sent.html).toContain('>Join Analytical &amp; Co on Acme.');
 	});
 
 	test('@softistx/mail renders the build in both locales, filling and escaping each value', () => {

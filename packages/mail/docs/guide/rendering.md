@@ -57,18 +57,19 @@ newest format it reads:
 ```ts
 import { MANIFEST_FORMAT } from '@softistx/mail/renderer';
 
-MANIFEST_FORMAT; // 1 — the newest manifest format this @softistx/mail reads
+MANIFEST_FORMAT; // 2 — the newest manifest format this @softistx/mail reads
 ```
 
 ```ts
-const MANIFEST_FORMAT = 1;
+const MANIFEST_FORMAT = 2;
 ```
 
 The promise:
 
 - **A renderer reads every format up to its own.** A build from any earlier
   `@softistx/mail-i18n` keeps working with a newer `@softistx/mail`: a package that
-  ships a prebuilt format-1 build can peer `@softistx/mail` `>=0.1.0 <2`.
+  ships a prebuilt format-1 build can peer `@softistx/mail` `>=0.1.0 <2`. Format 2 adds optional variables
+  ([Optional variables](#optional-variables)).
   The peer's lower bound is the first `@softistx/mail` that reads the build's
   format.
 - **A manifest without `formatVersion` is format 1**, as `@softistx/mail-i18n`
@@ -208,6 +209,20 @@ mails.render('sign-in-code', { code: 123456 }, { locale: 'fr' });
   Untyped, the compiler checks that each value is a string or a number, not
   that `verify-email` takes `link`; given the build's `MailEmails`, it checks
   that too — see [Typing the renderer](#typing-the-renderer).
+
+### Optional variables
+
+A variable a template gave a default (`placeholder('preheader', t('…'))` with
+`@softistx/mail-i18n`, manifest format 2) may be left out of `variables`: the
+renderer shows the default of the locale instead, after filling the e-mail's
+other variables into it. A value that is passed replaces it in the HTML (escaped)
+and in the text. `MailEmails` types such a variable as optional. Any other
+missing variable still throws.
+
+```ts
+mails.render('verify-email', { name, link }); // the catalogue's preheader
+mails.render('verify-email', { name, link, preheader: 'Valid 10 minutes' });
+```
 
 ## Typing the renderer
 

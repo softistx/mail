@@ -125,6 +125,12 @@ Each preset below has its own group, named after its file: `verify-email`'s
 messages are under `verify-email`. `subject` is its subject; `preheader` is the line a mail
 client shows after the subject in the inbox.
 
+Every preset also takes `preheader` as an optional variable when it is sent:
+`mails.render('verify-email', { name, link, preheader: 'Valid 10 minutes' })`
+replaces that line (the hidden preheader of the HTML and the first paragraph of
+the text part); left out, the catalogue's `<preset>.preheader` is shown. It needs
+`@softistx/mail-i18n` and `@softistx/mail` with manifest format 2.
+
 ## `verify-email`
 
 <img src="https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/en/verify-email.png" width="420" alt="The verify-email e-mail, in English">

@@ -1,5 +1,5 @@
 <template>
-  <NxLayout kind="security" :preheader="t('password-changed.preheader')" :reason="has('password-changed.reason') ? t('password-changed.reason', { brand: brand.name }) : undefined">
+  <NxLayout kind="security" :preheader="placeholder('preheader', t('password-changed.preheader'))" :reason="has('password-changed.reason') ? t('password-changed.reason', { brand: brand.name }) : undefined">
     <NxTypography variant="headline-small">{{ t('password-changed.title') }}</NxTypography>
     <NxTypography>{{ t('common.greeting', { name: placeholder('name') }) }}</NxTypography>
     <NxTypography>{{ t('password-changed.body', { brand: brand.name }) }}</NxTypography>

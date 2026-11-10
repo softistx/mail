@@ -11,7 +11,12 @@ const catalogues: Catalogues = {
 };
 
 let out = '';
-afterEach(() => rmSync(out, { recursive: true, force: true }));
+const defaultsFolders: string[] = [];
+afterEach(() => {
+	rmSync(out, { recursive: true, force: true });
+	for (const dir of defaultsFolders.splice(0))
+		rmSync(dir, { recursive: true, force: true });
+});
 
 /** Writes `files` under a fresh output folder and builds the manifest of what is there. */
 function manifestOf(
@@ -20,8 +25,16 @@ function manifestOf(
 		catalogues?: Catalogues;
 		layout?: 'nested' | 'flat';
 		extra?: string[];
+		/** What a template gave `placeholder(name, fallback)`, by built file without its extension. */
+		defaults?: Record<string, Record<string, string>>;
 	} = {},
 ) {
+	const defaultsDir = mkdtempSync(join(tmpdir(), 'mail-i18n-defaults-'));
+	for (const [base, names] of Object.entries(options.defaults ?? {})) {
+		mkdirSync(dirname(join(defaultsDir, base)), { recursive: true });
+		writeFileSync(`${join(defaultsDir, base)}.json`, JSON.stringify(names));
+	}
+	defaultsFolders.push(defaultsDir);
 	out = mkdtempSync(join(tmpdir(), 'mail-i18n-manifest-'));
 	for (const [path, content] of Object.entries(files)) {
 		mkdirSync(dirname(join(out, path)), { recursive: true });
@@ -33,6 +46,7 @@ function manifestOf(
 			...(options.extra ?? []),
 		],
 		outputDir: out,
+		defaultsDir,
 		htmlExtension: 'html',
 		layout: options.layout ?? 'nested',
 		locales: ['en', 'fr'],
@@ -76,6 +90,43 @@ describe('buildManifest', () => {
 					},
 				},
 			},
+		});
+	});
+
+	test('records the default a template gave a variable, and writes format 2 only then', () => {
+		const html = '<p>{{ preheader }}</p>';
+		const manifest = manifestOf(both(html, '{{ preheader }}'), {
+			defaults: {
+				'en/welcome': { preheader: 'Hello {{ name }}' },
+				'fr/welcome': { preheader: 'Bonjour {{ name }}' },
+			},
+		});
+		expect(manifest.formatVersion).toBe(2);
+		expect(manifest.emails.welcome?.defaults).toEqual({
+			en: { preheader: 'Hello {{ name }}' },
+			fr: { preheader: 'Bonjour {{ name }}' },
+		});
+		expect(manifest.emails.welcome?.variables).toEqual(['name', 'preheader']);
+		expect(manifestOf(both(html)).formatVersion).toBe(1);
+		expect(manifestOf(both(html)).emails.welcome).not.toHaveProperty(
+			'defaults',
+		);
+	});
+
+	test("a default's own placeholders are variables, and a default for a name the files lack is dropped", () => {
+		const manifest = manifestOf(both('<p>{{ preheader }}</p>'), {
+			defaults: {
+				'en/welcome': { preheader: 'Join {{ team }}', unused: 'x' },
+				'fr/welcome': { preheader: 'Rejoignez {{ team }}' },
+			},
+		});
+		expect(manifest.emails.welcome?.variables).toEqual([
+			'name',
+			'preheader',
+			'team',
+		]);
+		expect(manifest.emails.welcome?.defaults?.en).toEqual({
+			preheader: 'Join {{ team }}',
 		});
 	});
 

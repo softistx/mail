@@ -23,7 +23,7 @@ const MANIFEST_FILE = 'mail-manifest.json';
  * `@softistx/mail-i18n` 0.1 and 0.2 wrote it. Copied in
  * packages/mail-i18n/src/manifest.ts: change both.
  */
-export const MANIFEST_FORMAT = 1;
+export const MANIFEST_FORMAT = 2;
 
 /**
  * A value only known at send time. A number is written as `String(n)`; any
@@ -104,6 +104,8 @@ interface Parts {
 interface Email {
 	readonly variables: ReadonlySet<string>;
 	readonly urlVariables: ReadonlySet<string>;
+	/** Per locale, the text a variable shows when a send leaves it out (format 2). */
+	readonly defaults: ReadonlyMap<string, ReadonlyMap<string, string>>;
 	readonly locales: ReadonlyMap<string, Parts>;
 }
 
@@ -235,6 +237,31 @@ function readManifest(built: Built) {
 	};
 }
 
+/**
+ * An entry's `defaults` (format 2: locale, then variable, then text; absent
+ * for a build without any) as maps, or `null` when it is not that shape.
+ */
+function readDefaults(
+	value: unknown,
+	locales: readonly string[],
+): Map<string, Map<string, string>> | null {
+	const defaults = new Map<string, Map<string, string>>();
+	if (value === undefined) return defaults;
+	if (!isObject(value)) return null;
+	for (const locale of locales) {
+		const names = value[locale];
+		if (names === undefined) continue;
+		if (!isObject(names)) return null;
+		const texts = new Map<string, string>();
+		for (const [name, text] of Object.entries(names)) {
+			if (typeof text !== 'string') return null;
+			texts.set(name, text);
+		}
+		defaults.set(locale, texts);
+	}
+	return defaults;
+}
+
 /** One e-mail of the manifest, with its files read in every locale. */
 function readEmail(
 	built: Built,
@@ -255,6 +282,8 @@ function readEmail(
 	) {
 		throw broken();
 	}
+	const defaults = readDefaults(entry.defaults, locales);
+	if (defaults === null) throw broken();
 	const parts = new Map<string, Parts>();
 	for (const locale of locales) {
 		const subject = entry.subject[locale];
@@ -280,6 +309,7 @@ function readEmail(
 	return {
 		variables: new Set(entry.variables),
 		urlVariables: new Set(entry.urlVariables),
+		defaults,
 		locales: parts,
 	};
 }
@@ -288,6 +318,7 @@ function readEmail(
 function checkVariables(
 	name: string,
 	email: Email,
+	locale: string,
 	variables: unknown,
 ): Map<string, string> {
 	if (!isObject(variables)) {
@@ -312,7 +343,14 @@ function checkVariables(
 			);
 		}
 	}
+	const defaults = email.defaults.get(locale);
 	for (const key of email.variables) {
+		const fallback = defaults?.get(key);
+		if (fallback !== undefined && !values.has(key)) {
+			// A default may hold the e-mail's other variables; they are filled
+			// once the others are known, below.
+			continue;
+		}
 		const value = values.get(key);
 		if (value === undefined) {
 			throw new Error(`render: ${name} needs the variable ${key}`);
@@ -323,6 +361,14 @@ function checkVariables(
 		) {
 			throw new MailRefused(
 				`render: ${name}: ${key} must be an http:, https: or mailto: URL`,
+			);
+		}
+	}
+	for (const [key, fallback] of defaults ?? []) {
+		if (email.variables.has(key) && !values.has(key)) {
+			values.set(
+				key,
+				fill(fallback, values, (value) => value),
 			);
 		}
 	}
@@ -396,7 +442,7 @@ export function createMailRenderer<E extends MailEmailsOf<E> = AnyMailEmails>(
 					`render: the locale asked for is not one of the build's, ${manifest.locales.join(', ')}`,
 				);
 			}
-			const values = checkVariables(name, email, variables);
+			const values = checkVariables(name, email, locale, variables);
 			return {
 				subject: fill(parts.subject, values, (value) => value)
 					.replace(LINE_BREAKS, ' ')
