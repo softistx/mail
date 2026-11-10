@@ -53,7 +53,8 @@ The placeholders are the manifest's `variables`, and the URL ones its
 `urlVariables`: the sender fills a URL one with an `http:` or `https:` URL,
 and the others with text, which the renderer HTML-escapes. `{brand}` in a
 message is not a placeholder: it is your `ui({ brand })` name, written at
-build time.
+build time. Every preset also accepts the optional `preheader`, which replaces
+its catalogue preheader when a send gives it (see below).
 
 ## `expiresIn`: how long the link or the code lives
 

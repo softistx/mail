@@ -82,7 +82,8 @@ Each value is HTML-escaped in `html` and written as is in `text` and the
 subject; line breaks in the subject become a space. A variable that starts an
 `href` or a `src` must be an `http:`, `https:` or `mailto:` URL, or `render`
 throws `MailRefused`. A missing or unknown variable, e-mail or locale throws an
-`Error`.
+`Error`. A variable the template gave a default (the presets' `preheader`) may be
+left out: see [Optional variables](docs/guide/rendering.md#optional-variables).
 
 `<MailEmails>` is optional. `@softistx/mail-i18n` writes it after each build, in
 `generated/mail.ts`, from the manifest; git-ignore it, and build before
@@ -845,9 +846,9 @@ And the unsubscribe token:
 33. `verifyUnsubscribeToken` called with the claims where the token goes: the
     token is the text of the link, the secret comes second.
 34. `recolor` called with a colour that is not a `#rrggbb` string.
-35. A variable with a default left in or out is fine, but a required one left
-    out beside it is refused: the optional variables of a build (`preheader`)
-    are `?` in `MailEmails`, the others stay required.
+35. `render` of a build with an optional variable (`preheader`), leaving out a
+    required one beside it: the optional variables are `?` in `MailEmails`,
+    the others stay required.
 
 The same file holds the calls that must keep compiling: a refusal that refuses
 the correct call is a bug.

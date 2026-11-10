@@ -71,7 +71,28 @@ export function readDefaults(
 
 /**
  * A default never sits on a URL variable (the scheme of a link is the send's to
- * give), and is filled with the send's values, never with another default: one
+ * give): `defaults` per locale, checked against the URL variables of every
+ * locale of the e-mail, so a variable that is a URL only in a later locale is
+ * caught too. **Fails the build** otherwise.
+ */
+export function checkUrlDefaults(
+	email: string,
+	defaults: Readonly<Record<string, Readonly<Record<string, string>>>>,
+	urlVariables: readonly string[],
+): void {
+	for (const [locale, names] of Object.entries(defaults)) {
+		for (const name of Object.keys(names)) {
+			if (urlVariables.includes(name)) {
+				throw new Error(
+					`i18n: ${locale}: ${email} gives {{ ${name} }} a default, but a URL attribute starts with it — the renderer checks the scheme of a value a send gives, never of a default; leave the fallback out`,
+				);
+			}
+		}
+	}
+}
+
+/**
+ * A default is filled with the send's values, never with another default: one
  * that holds a placeholder of a defaulted variable (itself included) **fails
  * the build**, since the e-mail would go out with a literal `{{ name }}`.
  */
@@ -79,15 +100,7 @@ export function checkDefaults(
 	email: string,
 	locale: string,
 	used: readonly (readonly [string, string])[],
-	urlVariables: readonly string[],
 ): void {
-	for (const [name] of used) {
-		if (urlVariables.includes(name)) {
-			throw new Error(
-				`i18n: ${locale}: ${email} gives {{ ${name} }} a default, but a URL attribute starts with it — the renderer checks the scheme of a value a send gives, never of a default; leave the fallback out`,
-			);
-		}
-	}
 	const defaulted = new Set(used.map(([name]) => name));
 	for (const [name, text] of used) {
 		for (const [, inner] of text.matchAll(PLACEHOLDER)) {

@@ -54,11 +54,13 @@ values in its placeholders. Click one for full size; `fr` is the French build.
 ## Install
 
 ```sh
-bun add @softistx/mail-presets @softistx/mail-i18n @softistx/mail-ui @softistx/mail-config @maizzle/framework @maizzle/tailwindcss vue
+bun add @softistx/mail-presets @softistx/mail @softistx/mail-i18n @softistx/mail-ui @softistx/mail-config @maizzle/framework @maizzle/tailwindcss vue
 ```
 
 Peers, all required:
 
+- `@softistx/mail` (`^1.5.0`) — the renderer; 1.5.0 is the first to read
+  manifest format 2, which the preheader default needs.
 - `@softistx/mail-i18n` — builds the templates once per locale, from the folder
   `presets()` names, with the messages it gives.
 - `@softistx/mail-ui` — the templates are written with its `Nx*` components, and

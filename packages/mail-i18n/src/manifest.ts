@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { isAbsolute, join, relative, sep } from 'node:path';
 import type { Messages } from './catalogues';
-import { checkDefaults, readDefaults } from './defaults';
+import { checkDefaults, checkUrlDefaults, readDefaults } from './defaults';
 import { createFormatter } from './translator';
 import { type Entry, entryPath, type Layout, parseEntry } from './wrappers';
 
@@ -189,7 +189,7 @@ export function buildManifest(options: {
 			const given = readDefaults(options.defaultsDir, seen.entry, layout);
 			const used = given.filter(([name]) => variables.includes(name));
 			if (used.length > 0) {
-				checkDefaults(email, locale, used, urlVariables);
+				checkDefaults(email, locale, used);
 				defaults[locale] = Object.fromEntries(used);
 				for (const [, text] of used) variables.push(...placeholdersIn(text));
 			}
@@ -202,6 +202,7 @@ export function buildManifest(options: {
 			variables.push(...placeholdersIn(subject[locale]));
 			files[locale] = { html: seen.html, text: seen.text };
 		}
+		checkUrlDefaults(email, defaults, urlVariables);
 		emails[email] = {
 			variables: sorted(variables),
 			urlVariables: sorted(urlVariables),

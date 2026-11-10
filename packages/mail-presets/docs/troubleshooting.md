@@ -68,6 +68,7 @@ and the brand `Acme`.
 
 **Sending**: when your code renders a built preset
 - [`render: reset-password needs the variable expiresIn`](#render-reset-password-needs-the-variable-expiresin)
+- [`createMailRenderer: … is manifest format 2, newer than this @softistx/mail reads (1)`, or `render: verify-email needs the variable preheader`](#an-older-softistxmail-reads-the-build-manifest-format-2-or-needs-the-variable-preheader)
 
 **Upgrading**
 - [`i18n: en: verify-email calls t('presets.linkExpires'), which is not a key of the catalogues`](#i18n-en-verify-email-calls-tpresetslinkexpires-which-is-not-a-key-of-the-catalogues)
@@ -401,6 +402,20 @@ Pass text, not a number: `expiresIn: 3600` renders
 `This link expires in 3600.` To say nothing about expiry, replace the
 template with your own in `emails/`; see
 [Replacing a template](guide/presets.md#replacing-a-template).
+
+### An older `@softistx/mail` reads the build: `manifest format 2`, or `needs the variable preheader`
+
+**When:** start-up or `render`, after upgrading `@softistx/mail-presets` (or
+`@softistx/mail-i18n`) alone, with `@softistx/mail` older than 1.5.0:
+`createMailRenderer: … is manifest format 2, newer than this @softistx/mail
+reads (1) — upgrade @softistx/mail` (0.5.1 to 1.4), or `render: verify-email
+needs the variable preheader` (0.1 to 0.5.0, which know no format).
+**Why:** every preset passes its catalogue preheader as the default of the
+optional variable `preheader`, which the build records in manifest format 2.
+A renderer that predates it cannot read that field.
+**Fix:** upgrade `@softistx/mail` to 1.5.0 or later, the first version that
+reads format 2 (it is a peer of this package for that reason). See
+[`@softistx/mail`'s entries](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/troubleshooting.md#createmailrenderer-dirmail-manifestjson-is-manifest-format-format-newer-than-this-nxgtmail-reads-newest--upgrade-nxgtmail).
 
 ---
 

@@ -158,7 +158,7 @@ One template, every language:
   a fallback list of right-to-left scripts for a runtime or a locale it
   cannot answer. `@softistx/mail-ui`'s `NxLayout` writes it on `<html>` and its
   wrapper table already; see [Right-to-left languages](../mail-ui/docs/guide/right-to-left.md).
-- `placeholder('name', fallback?)` writes `{{ name }}` in the built file, for a value that
+- `placeholder('name', fallback?)` writes `{{ name }}` in the built file (with a fallback, the variable is optional at send time: see [Templates — with a default](docs/guide/templates.md#placeholdername-fallback); format 2 needs `@softistx/mail` 1.5.0 or later), for a value that
   is only known at send time. Write it in text, in an attribute, or pass it as
   an argument.
 

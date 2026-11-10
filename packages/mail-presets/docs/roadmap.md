@@ -33,6 +33,9 @@ Nothing yet. A request is welcome as an
 The last ten, newest first, each with the version it came in. Everything
 before is in the [CHANGELOG](../CHANGELOG.md).
 
+- **A preheader per send** ([#152](https://github.com/softistx/nxgt-mail/issues/152)) —
+  every preset takes `preheader` as an optional variable at send time; the
+  catalogue's preheader stays the default.
 - **Modern look** ([#127](https://github.com/softistx/nxgt-mail/issues/127)) —
   every preset sets its `kind` (`security`, `success` or `action`) for the
   badge at the top of the card, says why it came with a `<name>.reason`

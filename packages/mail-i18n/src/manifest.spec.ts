@@ -285,6 +285,20 @@ describe('buildManifest — a default that cannot be filled', () => {
 		);
 	});
 
+	test('fails the build when the variable is a URL attribute only in a later locale', () => {
+		expect(() =>
+			manifestOf(
+				{
+					'en/welcome.html': '<p>{{ link }}</p>',
+					'fr/welcome.html': '<a href="{{ link }}">x</a>',
+				},
+				{ defaults: { 'en/welcome': { link: 'https://a.test' } } },
+			),
+		).toThrow(
+			'i18n: en: welcome gives {{ link }} a default, but a URL attribute starts with it',
+		);
+	});
+
 	test('fails the build when a default holds its own placeholder', () => {
 		expect(() =>
 			manifestOf(files(), {
