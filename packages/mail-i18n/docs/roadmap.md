@@ -38,6 +38,8 @@ Nothing yet. A request is welcome as an
 The last ten, newest first, each with the version it came in. Everything
 before is in the [CHANGELOG](../CHANGELOG.md).
 
+- **Optional variables** — `placeholder(name, fallback)` gives a variable a
+  default text, recorded per locale in the manifest (format 2) and typed as optional.
 - **`has(key)` in templates** — a component or template can ask whether the
   catalogues have a key in the template's locale, and write a line only when
   they do, instead of catching the failure `t` raises for an unknown key.

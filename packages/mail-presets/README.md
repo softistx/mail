@@ -54,11 +54,13 @@ values in its placeholders. Click one for full size; `fr` is the French build.
 ## Install
 
 ```sh
-bun add @softistx/mail-presets @softistx/mail-i18n @softistx/mail-ui @softistx/mail-config @maizzle/framework @maizzle/tailwindcss vue
+bun add @softistx/mail-presets @softistx/mail @softistx/mail-i18n @softistx/mail-ui @softistx/mail-config @maizzle/framework @maizzle/tailwindcss vue
 ```
 
 Peers, all required:
 
+- `@softistx/mail` (`^1.5.0`) — the renderer; 1.5.0 is the first to read
+  manifest format 2, which the preheader default needs.
 - `@softistx/mail-i18n` — builds the templates once per locale, from the folder
   `presets()` names, with the messages it gives.
 - `@softistx/mail-ui` — the templates are written with its `Nx*` components, and
@@ -188,7 +190,7 @@ untyped.
 ```vue
 <!-- emails/welcome.vue — built instead of the package's welcome -->
 <template>
-  <NxLayout :preheader="t('welcome.preheader')">
+  <NxLayout :preheader="placeholder('preheader', t('welcome.preheader'))">
     <NxTypography variant="headline-small">{{ t('welcome.title', { brand: brand.name }) }}</NxTypography>
     <NxTypography>{{ t('common.greeting', { name: placeholder('name') }) }}</NxTypography>
     <NxButton :href="placeholder('link')">{{ t('welcome.action') }}</NxButton>
@@ -212,6 +214,26 @@ from `TEMPLATES_DIR`.
 Your catalogues go over the package's, key by key, in each locale. The
 `fr` button stays `Confirmer mon adresse`. See
 [Wiring the presets](docs/guide/presets.md#overriding-a-message).
+
+## The preheader, at send time
+
+Every preset takes `preheader` as an optional variable: left out, the line mail
+clients show after the subject is the catalogue's `<preset>.preheader`; given,
+it replaces it in the HTML's hidden preheader and in the first paragraph of the
+text part.
+
+```ts
+mails.render('verify-email', { name, link }); // "One click to confirm your address."
+mails.render('verify-email', { name, link, preheader: 'Valid for 10 minutes' });
+```
+
+It needs `@softistx/mail` 1.5.0 or later, the first version whose renderer reads
+manifest format 2 (an older one refuses the build when it starts, or throws
+`needs the variable preheader`), and the `@softistx/mail-i18n` of the same
+release; `@softistx/mail` is a peer of this package for that reason. The
+placeholders the default holds (`organization` in the `invitation` preheader,
+`invitee` in `invitation-accepted`) stay required at every send, even when you
+pass `preheader`.
 
 ## Traps
 

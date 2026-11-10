@@ -87,7 +87,10 @@ describe('fillImages', () => {
 });
 
 /** A fake manifest naming one e-mail, so `variablesFor` is tested with no real build. */
-function manifestFixture(variables: readonly string[]): string {
+function manifestFixture(
+	variables: readonly string[],
+	defaults?: Record<string, Record<string, string>>,
+): string {
 	const dir = mkdtempSync(join(tmpdir(), 'nxgt-mail-samples-manifest-'));
 	writeFileSync(
 		join(dir, 'mail-manifest.json'),
@@ -98,6 +101,7 @@ function manifestFixture(variables: readonly string[]): string {
 			emails: {
 				demo: {
 					variables,
+					...(defaults === undefined ? {} : { defaults }),
 					urlVariables: [],
 					subject: { en: 'Demo' },
 					files: { en: { html: 'en/demo.html', text: 'en/demo.txt' } },
@@ -111,6 +115,17 @@ function manifestFixture(variables: readonly string[]): string {
 describe('variablesFor', () => {
 	test('fills a declared variable from EXAMPLES', () => {
 		const dir = manifestFixture(['name']);
+		try {
+			expect(variablesFor(dir, 'demo', 'en')).toEqual({ name: 'Ada' });
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	});
+
+	test('leaves out a variable that has a default, as the preheader of a preset', () => {
+		const dir = manifestFixture(['name', 'preheader'], {
+			en: { preheader: 'Hello' },
+		});
 		try {
 			expect(variablesFor(dir, 'demo', 'en')).toEqual({ name: 'Ada' });
 		} finally {

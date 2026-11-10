@@ -105,7 +105,7 @@ file is how the editor learns them. See
 | `createTranslator(catalogues, getLanguage)` | `t(key, args?, language?)` outside templates, shaped like `@nxgt/i18n`, but it throws on a missing key |
 | `emailKey(email)` | Where an e-mail's messages live: `auth/reset-password` → `auth.reset-password` |
 | `MANIFEST_FILE` | `'mail-manifest.json'`, the manifest's name in the output folder |
-| `MANIFEST_FORMAT` | `1`, the manifest format this version writes as `formatVersion`: it changes only with the manifest's shape, and `@softistx/mail`'s renderer reads every format up to its own within 0.x |
+| `MANIFEST_FORMAT` | `2`, the newest manifest format this version writes as `formatVersion` (`1` for a build with no `defaults`): it changes only with the manifest's shape, and `@softistx/mail`'s renderer reads every format up to its own within 0.x |
 | `WRAPPERS_DIR` | `'.maizzle/emails'`, where the generated files go |
 | `I18nOptions`, `Layout`, `TemplateSource` | The plugin's options, `'nested' \| 'flat'`, and a package's folder of templates for `templates` |
 | `Catalogue`, `Catalogues`, `ArgumentKind` | A catalogue as written, catalogues by locale, and `'string' \| 'number' \| 'date'` |
@@ -158,7 +158,7 @@ One template, every language:
   a fallback list of right-to-left scripts for a runtime or a locale it
   cannot answer. `@softistx/mail-ui`'s `NxLayout` writes it on `<html>` and its
   wrapper table already; see [Right-to-left languages](../mail-ui/docs/guide/right-to-left.md).
-- `placeholder('name')` writes `{{ name }}` in the built file, for a value that
+- `placeholder('name', fallback?)` writes `{{ name }}` in the built file (with a fallback, the variable is optional at send time: see [Templates — with a default](docs/guide/templates.md#placeholdername-fallback); format 2 needs `@softistx/mail` 1.5.0 or later), for a value that
   is only known at send time. Write it in text, in an attribute, or pass it as
   an argument.
 

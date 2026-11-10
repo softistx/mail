@@ -48,7 +48,7 @@ declare module 'vue' {
 		t<K extends TemplateKey>(key: K, ...args: TemplateArgs<K>): string;
 		has(key: string): boolean;
 		readonly locale: string;
-		placeholder(name: string): string;
+		placeholder(name: string, fallback?: string): string;
 	}
 }
 ```
@@ -106,7 +106,7 @@ catching the build failure `t` raises for an unknown key.
 <p v-if="has('common.footer.sent-by')">{{ t('common.footer.sent-by', { brand: brand.name }) }}</p>
 ```
 
-### `placeholder(name)`
+### `placeholder(name, fallback?)`
 
 Answers `{{ name }}`, a mark kept as it is through inlining, minification and
 plain text, for the sending side to fill with a value only known then: a
@@ -118,6 +118,29 @@ name, a link, a code. `name` is `camelCase`.
 <Text>{{ placeholder('code') }}</Text>
 <!-- <p>{{ code }}</p> -->
 ```
+
+**With a default** — pass the text the e-mail shows when a send leaves the
+variable out. The variable becomes optional at send time:
+
+```vue
+<NxLayout :preheader="placeholder('preheader', t('verify-email.preheader'))">
+<!-- built: {{ preheader }}; the manifest keeps "One click to confirm your address." as its default -->
+```
+
+The fallback is a string, often a message, which may hold the template's other
+placeholders (`t('invitation.preheader', { organization: placeholder('organization') })`):
+they are filled when the default is, and stay required at every send even when
+the send passes the variable itself. A fallback holding the placeholder of
+another defaulted variable fails the build, and so does a fallback on a variable a
+URL attribute starts with (the scheme of a link is the send's to give). The build
+records it in the manifest's
+[`defaults`](manifest.md#defaults) (format 2), and `rendererTypes()` writes the
+variable as optional (`readonly preheader?: string | number`) when every
+locale has a default. Two different fallbacks for one name in a template fail
+the build.
+
+**A build with a fallback is manifest format 2: render it with
+`@softistx/mail` 1.5.0 or later.** A build with none stays format 1.
 
 **In an attribute** — bind it, with `:`:
 

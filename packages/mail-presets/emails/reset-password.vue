@@ -1,5 +1,5 @@
 <template>
-  <NxLayout kind="action" :preheader="t('reset-password.preheader')" :reason="has('reset-password.reason') ? t('reset-password.reason', { brand: brand.name }) : undefined">
+  <NxLayout kind="action" :preheader="placeholder('preheader', t('reset-password.preheader'))" :reason="has('reset-password.reason') ? t('reset-password.reason', { brand: brand.name }) : undefined">
     <NxTypography variant="headline-small">{{ t('reset-password.title') }}</NxTypography>
     <NxTypography>{{ t('common.greeting', { name: placeholder('name') }) }}</NxTypography>
     <NxTypography>{{ t('reset-password.body', { brand: brand.name }) }}</NxTypography>

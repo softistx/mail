@@ -57,18 +57,19 @@ newest format it reads:
 ```ts
 import { MANIFEST_FORMAT } from '@softistx/mail/renderer';
 
-MANIFEST_FORMAT; // 1 — the newest manifest format this @softistx/mail reads
+MANIFEST_FORMAT; // 2 — the newest manifest format this @softistx/mail reads
 ```
 
 ```ts
-const MANIFEST_FORMAT = 1;
+const MANIFEST_FORMAT = 2;
 ```
 
 The promise:
 
 - **A renderer reads every format up to its own.** A build from any earlier
   `@softistx/mail-i18n` keeps working with a newer `@softistx/mail`: a package that
-  ships a prebuilt format-1 build can peer `@softistx/mail` `>=0.1.0 <2`.
+  ships a prebuilt format-1 build can peer `@softistx/mail` `>=0.1.0 <2`. Format 2 adds optional variables
+  ([Optional variables](#optional-variables)).
   The peer's lower bound is the first `@softistx/mail` that reads the build's
   format.
 - **A manifest without `formatVersion` is format 1**, as `@softistx/mail-i18n`
@@ -85,7 +86,7 @@ later format must peer at least the first `@softistx/mail` that reads it.
 | --- | --- |
 | absent | Read as format 1 |
 | `1` to `MANIFEST_FORMAT` | Read |
-| an integer above `MANIFEST_FORMAT` | `Error`: `createMailRenderer: dist/mail-manifest.json is manifest format 2, newer than this @softistx/mail reads (1) — upgrade @softistx/mail` |
+| an integer above `MANIFEST_FORMAT` | `Error`: `createMailRenderer: dist/mail-manifest.json is manifest format 3, newer than this @softistx/mail reads (2) — upgrade @softistx/mail` |
 | anything else — `0`, `1.5`, `'1'`, `null` | `Error`: `createMailRenderer: dist/mail-manifest.json is not a manifest of @softistx/mail-i18n — build with its i18n() plugin` |
 
 `@softistx/mail` 0.5.0 and earlier do not export `MANIFEST_FORMAT` and ignore
@@ -208,6 +209,24 @@ mails.render('sign-in-code', { code: 123456 }, { locale: 'fr' });
   Untyped, the compiler checks that each value is a string or a number, not
   that `verify-email` takes `link`; given the build's `MailEmails`, it checks
   that too — see [Typing the renderer](#typing-the-renderer).
+
+### Optional variables
+
+A variable a template gave a default (`placeholder('preheader', t('…'))` with
+`@softistx/mail-i18n`, manifest format 2) may be left out of `variables`: the
+renderer shows the default of the locale instead, after filling the e-mail's
+other variables into it. A value that is passed replaces it in the HTML (escaped)
+and in the text; a variable given as `undefined` counts as left out (a variable
+without a default given `undefined` still throws). `MailEmails` types such a
+variable as optional. Any other missing variable still throws. A default never
+sits on a URL variable: the build refuses it, and a hand-written manifest that
+does is checked like any value, so a `javascript:` URL is refused with
+`MailRefused`.
+
+```ts
+mails.render('verify-email', { name, link }); // the catalogue's preheader
+mails.render('verify-email', { name, link, preheader: 'Valid 10 minutes' });
+```
 
 ## Typing the renderer
 
@@ -475,7 +494,7 @@ read. The paths are `dir` joined with the file, as you passed `dir`; with
 | `createMailRenderer: dist/mail-manifest.json cannot be read — run maizzle build, and deploy its output folder` | `Error` | No build at `dir`: not built, not deployed, or `dir` read from another working directory |
 | `createMailRenderer: dist/mail-manifest.json is not valid JSON` | `Error` | The manifest was cut or edited |
 | `createMailRenderer: dist/mail-manifest.json is not a manifest of @softistx/mail-i18n — build with its i18n() plugin` | `Error` | A JSON file without `locales`, `fallbackLocale` and `emails`, or with a `formatVersion` that is not a positive integer |
-| `createMailRenderer: dist/mail-manifest.json is manifest format 2, newer than this @softistx/mail reads (1) — upgrade @softistx/mail` | `Error` | A build from a newer `@softistx/mail-i18n`, whose manifest format this renderer predates — see [which builds it reads](#which-builds-it-reads--manifest_format) |
+| `createMailRenderer: dist/mail-manifest.json is manifest format 3, newer than this @softistx/mail reads (2) — upgrade @softistx/mail` | `Error` | A build from a newer `@softistx/mail-i18n`, whose manifest format this renderer predates — see [which builds it reads](#which-builds-it-reads--manifest_format) |
 | `createMailRenderer: fallbackLocale must be one of the build's locales, en, fr` | `TypeError` | `fallbackLocale` names a locale the build does not have |
 | `createMailRenderer: mail-manifest.json describes verify-email in a shape its format does not have — it was changed after the build; run maizzle build again` | `Error` | An entry of the manifest lacks a field, or a locale: every format has them, so the file was edited, merged or cut after `maizzle build` wrote it |
 | `createMailRenderer: verify-email has no text part in fr — keep Maizzle's plaintext on, as @softistx/mail-config sets it` | `Error` | The project turned Maizzle's `plaintext` off; every e-mail sent has a text part |

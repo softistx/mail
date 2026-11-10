@@ -27,13 +27,7 @@
  * under a temp dir instead of sending anything.
  */
 
-import {
-	mkdirSync,
-	mkdtempSync,
-	readFileSync,
-	rmSync,
-	writeFileSync,
-} from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -42,6 +36,7 @@ import { createMailRenderer } from '@softistx/mail/renderer';
 import { createResendMailer } from '@softistx/mail-resend';
 import { createSmtpMailer } from '@softistx/mail-smtp';
 import nodemailer from 'nodemailer';
+import { readManifest } from './samples-manifest';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -210,19 +205,6 @@ export function parseArgs(argv: readonly string[]): Args {
 	};
 }
 
-interface ManifestEmail {
-	readonly variables: readonly string[];
-}
-
-interface Manifest {
-	readonly locales: readonly string[];
-	readonly emails: Readonly<Record<string, ManifestEmail>>;
-}
-
-function readManifest(dir: string): Manifest {
-	return JSON.parse(readFileSync(join(dir, 'mail-manifest.json'), 'utf8'));
-}
-
 /** One e-mail to send: a group and a name for the subject, the underlying build's e-mail key, and where it was built. */
 export interface Job {
 	readonly group: 'mail-presets' | 'mail-ui' | 'mail-ui-rtl';
@@ -264,6 +246,8 @@ export function variablesFor(
 	const examples = EXAMPLES[locale] ?? {};
 	const values: Record<string, string> = {};
 	for (const key of entry.variables) {
+		// A variable with a default is left out: the sample shows the catalogue's.
+		if (entry.defaults?.[locale]?.[key] !== undefined) continue;
 		const value =
 			(key === 'link' ? LINKS[emailKey] : undefined) ??
 			(key === 'expiresIn' ? EXPIRES_IN[emailKey]?.[locale] : undefined) ??

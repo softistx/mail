@@ -1,5 +1,5 @@
 <template>
-  <NxLayout kind="action" :preheader="t('magic-link.preheader')" :reason="has('magic-link.reason') ? t('magic-link.reason', { brand: brand.name }) : undefined">
+  <NxLayout kind="action" :preheader="placeholder('preheader', t('magic-link.preheader'))" :reason="has('magic-link.reason') ? t('magic-link.reason', { brand: brand.name }) : undefined">
     <NxTypography variant="headline-small">{{ t('magic-link.title', { brand: brand.name }) }}</NxTypography>
     <NxTypography>{{ t('magic-link.body') }}</NxTypography>
     <NxButton :href="placeholder('link')">{{ t('magic-link.action') }}</NxButton>

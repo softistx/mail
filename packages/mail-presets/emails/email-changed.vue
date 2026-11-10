@@ -1,5 +1,5 @@
 <template>
-  <NxLayout kind="security" :preheader="t('email-changed.preheader')" :reason="has('email-changed.reason') ? t('email-changed.reason', { brand: brand.name }) : undefined">
+  <NxLayout kind="security" :preheader="placeholder('preheader', t('email-changed.preheader'))" :reason="has('email-changed.reason') ? t('email-changed.reason', { brand: brand.name }) : undefined">
     <NxTypography variant="headline-small">{{ t('email-changed.title') }}</NxTypography>
     <NxTypography>{{ t('common.greeting', { name: placeholder('name') }) }}</NxTypography>
     <NxTypography>{{ t('email-changed.body', { brand: brand.name, newEmail: placeholder('newEmail') }) }}</NxTypography>

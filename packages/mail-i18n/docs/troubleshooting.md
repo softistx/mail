@@ -87,6 +87,12 @@ template `emails/verify-email.vue`, and keys such as `verify-email.title`.
 - [`i18n: en: verify-email calls t('verify-email.title') with arguments that are not an object, as { name: placeholder('name') }`](#i18n-en-verify-email-calls-tverify-emailtitle-with-arguments-that-are-not-an-object-as--name-placeholdername-)
 - [`i18n: en: verify-email passes a placeholder to {plan}, which verify-email.title chooses on with a select — a placeholder always chooses other`](#i18n-en-verify-email-passes-a-placeholder-to-plan-which-verify-emailtitle-chooses-on-with-a-select--a-placeholder-always-chooses-other)
 - [`i18n: en: verify-email calls placeholder() with a name that is not camelCase — as placeholder('firstName')`](#i18n-en-verify-email-calls-placeholder-with-a-name-that-is-not-camelcase--as-placeholderfirstname)
+- [`i18n: fr: welcome gives {{ link }} a default, but a URL attribute starts with it — the renderer checks the scheme of a value a send gives, never of a default; leave the fallback out`](#i18n-fr-welcome-gives--link--a-default-but-a-url-attribute-starts-with-it--the-renderer-checks-the-scheme-of-a-value-a-send-gives-never-of-a-default-leave-the-fallback-out)
+- [`i18n: en: welcome gives the default of {{ preheader }} a placeholder {{ team }}, which has a default of its own — a default is filled with the values of the send only; pass a value the build knows`](#i18n-en-welcome-gives-the-default-of--preheader--a-placeholder--team--which-has-a-default-of-its-own--a-default-is-filled-with-the-values-of-the-send-only-pass-a-value-the-build-knows)
+- [`i18n: <file> is not valid JSON — it is written while welcome renders in en; delete .maizzle/defaults and build again`](#i18n-file-is-not-valid-json--it-is-written-while-welcome-renders-in-en-delete-maizzledefaults-and-build-again)
+- [`i18n: <file> does not hold an object of defaults — delete .maizzle/defaults and build again`](#i18n-file-does-not-hold-an-object-of-defaults--delete-maizzledefaults-and-build-again)
+- [`i18n: en: welcome calls placeholder('preheader', …) with a fallback that is not text — as placeholder('preheader', t('welcome.preheader'))`](#i18n-en-welcome-calls-placeholderpreheader--with-a-fallback-that-is-not-text--as-placeholderpreheader-twelcomepreheader)
+- [`i18n: en: welcome gives placeholder('preheader', …) two different fallbacks — a variable has one default`](#i18n-en-welcome-gives-placeholderpreheader--two-different-fallbacks--a-variable-has-one-default)
 - [`i18n: en: verify-email.sent-on could not be formatted`](#i18n-en-verify-emailsent-on-could-not-be-formatted)
 
 **Manifest and subject** — after the build
@@ -928,6 +934,79 @@ with a space, in snake_case or kebab-case, or starting with a capital.
 
 ```vue
 <Text>{{ t('verify-email.greeting', { name: placeholder('firstName') }) }}</Text>
+```
+
+### `i18n: fr: welcome gives {{ link }} a default, but a URL attribute starts with it — the renderer checks the scheme of a value a send gives, never of a default; leave the fallback out`
+
+**When:** `maizzle build`, for `placeholder('link', 'https://…')` where a URL
+attribute (`href`, `src`, `background`, `poster`, `action`) starts with
+`{{ link }}` in any locale of the e-mail.
+**Why:** the renderer checks that a URL variable a send gives is an `http:`,
+`https:` or `mailto:` URL. A default would skip that check, and the scheme of a
+link is the send's to give.
+**Fix:** drop the fallback and pass the URL at every send:
+
+```vue
+<NxButton :href="placeholder('link')">{{ t('verify-email.action') }}</NxButton>
+```
+
+### `i18n: en: welcome gives the default of {{ preheader }} a placeholder {{ team }}, which has a default of its own — a default is filled with the values of the send only; pass a value the build knows`
+
+**When:** `maizzle build`, for a fallback that holds the placeholder of another
+variable that has a default too, or its own.
+**Why:** a default is filled with the values a send gives, never with another
+default, so the e-mail would go out with a literal `{{ team }}`.
+**Fix:** give the fallback a value the build knows, or drop one of the two
+defaults:
+
+```vue
+<NxLayout :preheader="placeholder('preheader', t('welcome.preheader', { team: brand.name }))">
+```
+
+### `i18n: <file> is not valid JSON — it is written while welcome renders in en; delete .maizzle/defaults and build again`
+
+**When:** `maizzle build`, when reading the defaults a template left in
+`.maizzle/defaults/<locale>/<email>.json`.
+**Why:** the file was cut short or edited: a build interrupted while it was
+written, or a hand edit. It is generated and git-ignored (`.maizzle/`).
+**Fix:** delete the folder and build again:
+
+```sh
+rm -rf .maizzle/defaults && bunx maizzle build
+```
+
+### `i18n: <file> does not hold an object of defaults — delete .maizzle/defaults and build again`
+
+**When:** `maizzle build`, when a `.maizzle/defaults/…json` file holds JSON that
+is not an object (an array, `null`, a number).
+**Why:** the file was edited or overwritten: the plugin writes an object of
+variable names to texts.
+**Fix:** as for the entry above, delete `.maizzle/defaults` and build again.
+
+### `i18n: en: welcome calls placeholder('preheader', …) with a fallback that is not text — as placeholder('preheader', t('welcome.preheader'))`
+
+**When:** `maizzle build`, for a second argument of `placeholder()` that is not
+a string: a number, a `Date`, `null`.
+**Why:** the fallback is the text the e-mail shows when a send leaves the
+variable out; it is written in the manifest as text.
+**Fix:** pass a string, usually a message:
+
+```vue
+<NxLayout :preheader="placeholder('preheader', t('welcome.preheader'))">
+```
+
+### `i18n: en: welcome gives placeholder('preheader', …) two different fallbacks — a variable has one default`
+
+**When:** `maizzle build`, when one template calls `placeholder('preheader', …)`
+twice with different texts.
+**Why:** a variable has one default per locale, so the manifest could not say
+which one a send gets.
+**Fix:** pass the same fallback each time, or compute it once:
+
+```vue
+<script setup lang="ts">
+const preheader = placeholder('preheader', t('welcome.preheader'));
+</script>
 ```
 
 ### `i18n: en: verify-email.sent-on could not be formatted`

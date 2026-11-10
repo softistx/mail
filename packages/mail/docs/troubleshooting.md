@@ -1742,7 +1742,7 @@ export default defineMailConfig({
 
 ### `createMailRenderer: <dir>/mail-manifest.json is manifest format <format>, newer than this @softistx/mail reads (<newest>) — upgrade @softistx/mail`
 
-An `Error`, as `… is manifest format 2, newer than this @softistx/mail reads (1)
+An `Error`, as `… is manifest format 3, newer than this @softistx/mail reads (2)
 — upgrade @softistx/mail`.
 
 **When:** start-up, when the build was made with a `@softistx/mail-i18n` that
@@ -1775,7 +1775,8 @@ An `Error`.
 
 **When:** start-up, when an e-mail's entry in the manifest lacks
 `variables`, `urlVariables`, `subject` or `files`, or has no subject or HTML
-file for one of the build's locales.
+file for one of the build's locales, or has a `defaults` field that is not an
+object of locales, each an object of variable names to texts.
 **Why:** every manifest format has those fields, for every e-mail and every
 locale, and `@softistx/mail-i18n` writes them all. An entry without one was
 changed after `maizzle build` wrote it: a hand edit, a merge conflict resolved
@@ -1920,6 +1921,10 @@ The variables of an e-mail are those of **all its locales**, its subject and
 its text part included, so a placeholder only the `fr` message uses is
 still required when rendering in `en`.
 **Why:** a placeholder left unfilled would go out as `{{ link }}`.
+**Unless** the template gave the variable a default
+(`placeholder('preheader', t('…'))`, manifest format 2): then a send may leave it
+out, and an own `undefined` counts as left out. See
+[Optional variables](guide/rendering.md#optional-variables).
 **Fix:** pass it. When a value is optional, decide what the e-mail says
 without it in the template, and pass an empty string where that is correct:
 `{ name: user.name ?? '' }`.

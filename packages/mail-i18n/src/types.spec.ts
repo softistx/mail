@@ -84,6 +84,38 @@ describe('rendererTypes', () => {
 	});
 });
 
+describe('rendererTypes — a variable with a default', () => {
+	const entry = (defaults: Record<string, Record<string, string>>) => ({
+		variables: ['link', 'preheader'],
+		urlVariables: ['link'],
+		defaults,
+		subject: {},
+		files: {},
+	});
+	const manifest = (defaults: Record<string, Record<string, string>>) => ({
+		formatVersion: 2,
+		locales: ['en', 'fr'],
+		fallbackLocale: 'en',
+		emails: { welcome: entry(defaults) },
+	});
+
+	test('is optional when every locale has a default', () => {
+		expect(
+			rendererTypes(
+				manifest({ en: { preheader: 'A' }, fr: { preheader: 'B' } }),
+			),
+		).toContain(
+			'"welcome": { readonly link: string; readonly preheader?: string | number };',
+		);
+	});
+
+	test('stays required when a locale has none', () => {
+		expect(rendererTypes(manifest({ en: { preheader: 'A' } }))).toContain(
+			'readonly preheader: string | number',
+		);
+	});
+});
+
 describe('writeIfChanged', () => {
 	let dir = '';
 	afterEach(() => rmSync(dir, { recursive: true, force: true }));

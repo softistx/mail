@@ -1,5 +1,5 @@
 <template>
-  <NxLayout kind="security" :preheader="t('recovery-code-used.preheader')" :reason="has('recovery-code-used.reason') ? t('recovery-code-used.reason', { brand: brand.name }) : undefined">
+  <NxLayout kind="security" :preheader="placeholder('preheader', t('recovery-code-used.preheader'))" :reason="has('recovery-code-used.reason') ? t('recovery-code-used.reason', { brand: brand.name }) : undefined">
     <NxTypography variant="headline-small">{{ t('recovery-code-used.title') }}</NxTypography>
     <NxTypography>{{ t('common.greeting', { name: placeholder('name') }) }}</NxTypography>
     <NxAlert variant="security" :title="t('recovery-code-used.banner', { when: placeholder('when') })" />

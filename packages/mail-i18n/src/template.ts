@@ -19,7 +19,8 @@ const kindOf = (value: unknown) =>
 
 /**
  * What one template gets in one locale: `t`, `has`, `locale`, `dir` and
- * `placeholder`.
+ * `placeholder`. `placeholder(name, fallback)` also tells `onDefault` the text
+ * the e-mail shows when a send leaves `name` out.
  *
  * `t` is checked against the fallback locale's message, which declares every
  * argument: an unknown key, an argument left out, one the message does not
@@ -33,9 +34,12 @@ export function templateProperties(options: {
 	readonly messages: Messages;
 	readonly reference: Messages;
 	readonly format: ReturnType<typeof createFormatter>;
+	/** Told each default `placeholder(name, fallback)` gives a variable, once per name. */
+	readonly onDefault?: (name: string, fallback: string) => void;
 }) {
 	const { email, locale, dir, messages, reference, format } = options;
 	const where = `i18n: ${locale}: ${email}`;
+	const fallbacks = new Map<string, string>();
 	return {
 		locale,
 		dir,
@@ -83,11 +87,28 @@ export function templateProperties(options: {
 				reference.get(key) !== undefined
 			);
 		},
-		placeholder(name: string): string {
+		placeholder(name: string, fallback?: string): string {
 			if (typeof name !== 'string' || !NAME.test(name)) {
 				throw new Error(
 					`${where} calls placeholder() with a name that is not camelCase — as placeholder('firstName')`,
 				);
+			}
+			if (fallback !== undefined) {
+				if (typeof fallback !== 'string') {
+					throw new Error(
+						`${where} calls placeholder('${name}', …) with a fallback that is not text — as placeholder('preheader', t('welcome.preheader'))`,
+					);
+				}
+				const known = fallbacks.get(name);
+				if (known !== undefined && known !== fallback) {
+					throw new Error(
+						`${where} gives placeholder('${name}', …) two different fallbacks — a variable has one default`,
+					);
+				}
+				if (known === undefined) {
+					fallbacks.set(name, fallback);
+					options.onDefault?.(name, fallback);
+				}
 			}
 			return placeholderMark(name);
 		},

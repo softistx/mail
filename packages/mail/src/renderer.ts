@@ -4,14 +4,15 @@
  * main entry, which every transport imports, stays free of Node built-ins.
  */
 
-import { MailRefused } from './errors';
 import { pickLocale, type WantedLocales } from './locale';
+import { fillDefaults, readDefaults } from './renderer-defaults';
 import {
 	type Built,
 	builtOf,
 	type MailFiles,
 	type MailRendererSource,
 } from './renderer-source';
+import { checkUrl } from './renderer-url';
 import type { Rendered } from './types';
 
 /** The manifest's name in the build's output folder, as `@softistx/mail-i18n` writes it. */
@@ -23,7 +24,7 @@ const MANIFEST_FILE = 'mail-manifest.json';
  * `@softistx/mail-i18n` 0.1 and 0.2 wrote it. Copied in
  * packages/mail-i18n/src/manifest.ts: change both.
  */
-export const MANIFEST_FORMAT = 1;
+export const MANIFEST_FORMAT = 2;
 
 /**
  * A value only known at send time. A number is written as `String(n)`; any
@@ -104,6 +105,8 @@ interface Parts {
 interface Email {
 	readonly variables: ReadonlySet<string>;
 	readonly urlVariables: ReadonlySet<string>;
+	/** Per locale, the text a variable shows when a send leaves it out (format 2). */
+	readonly defaults: ReadonlyMap<string, ReadonlyMap<string, string>>;
 	readonly locales: ReadonlyMap<string, Parts>;
 }
 
@@ -116,20 +119,6 @@ const PLACEHOLDER = /\{\{\s*([a-z][a-zA-Z0-9]*)\s*\}\}/g;
 
 /** A line break a header would split on: each run becomes one space. */
 const LINE_BREAKS = /[\r\n\v\f\u0085\u2028\u2029]+/g;
-
-/**
- * What a URL variable may hold: a scheme a mail client cannot run. Not
- * `cid:`: an inline image is named in the template, never by a value filled
- * at send time — a URL from outside would pick which attachment to show.
- */
-const SAFE_URL = /^(?:https?:\/\/|mailto:)/i;
-
-/** Whitespace, a control, a quote or a bracket: what no URL holds as is. */
-const hasUnsafeUrlChar = (value: string) =>
-	[...value].some((char) => {
-		const code = char.codePointAt(0) ?? 0;
-		return code < 0x21 || code === 0x7f || /[\s"'<>`]/.test(char);
-	});
 
 const HTML_ESCAPES: Readonly<Record<string, string>> = {
 	'&': '&amp;',
@@ -255,6 +244,8 @@ function readEmail(
 	) {
 		throw broken();
 	}
+	const defaults = readDefaults(entry.defaults, locales);
+	if (defaults === null) throw broken();
 	const parts = new Map<string, Parts>();
 	for (const locale of locales) {
 		const subject = entry.subject[locale];
@@ -280,6 +271,7 @@ function readEmail(
 	return {
 		variables: new Set(entry.variables),
 		urlVariables: new Set(entry.urlVariables),
+		defaults,
 		locales: parts,
 	};
 }
@@ -288,6 +280,7 @@ function readEmail(
 function checkVariables(
 	name: string,
 	email: Email,
+	locale: string,
 	variables: unknown,
 ): Map<string, string> {
 	if (!isObject(variables)) {
@@ -297,6 +290,8 @@ function checkVariables(
 	}
 	const values = new Map<string, string>();
 	for (const [key, value] of Object.entries(variables)) {
+		// An own `undefined` is a variable left out, when it has a default.
+		if (value === undefined && email.defaults.get(locale)?.has(key)) continue;
 		if (!email.variables.has(key)) {
 			throw new Error(
 				`render: ${name} has no variable ${key} — it takes ${[...email.variables].join(', ') || 'none'}`,
@@ -312,19 +307,26 @@ function checkVariables(
 			);
 		}
 	}
+	const defaults = email.defaults.get(locale);
 	for (const key of email.variables) {
+		const fallback = defaults?.get(key);
+		if (fallback !== undefined && !values.has(key)) {
+			// A default may hold the e-mail's other variables; they are filled
+			// once the others are known, below.
+			continue;
+		}
 		const value = values.get(key);
 		if (value === undefined) {
 			throw new Error(`render: ${name} needs the variable ${key}`);
 		}
-		if (
-			email.urlVariables.has(key) &&
-			(!SAFE_URL.test(value) || hasUnsafeUrlChar(value) || !URL.canParse(value))
-		) {
-			throw new MailRefused(
-				`render: ${name}: ${key} must be an http:, https: or mailto: URL`,
-			);
-		}
+		if (email.urlVariables.has(key)) checkUrl(name, key, value);
+	}
+	// A default may sit on a URL variable only in a manifest written by hand
+	// (the build refuses it): its final value is checked like any other.
+	for (const key of fillDefaults(defaults, email.variables, values, (text) =>
+		fill(text, values, (value) => value),
+	)) {
+		if (email.urlVariables.has(key)) checkUrl(name, key, values.get(key) ?? '');
 	}
 	return values;
 }
@@ -396,7 +398,7 @@ export function createMailRenderer<E extends MailEmailsOf<E> = AnyMailEmails>(
 					`render: the locale asked for is not one of the build's, ${manifest.locales.join(', ')}`,
 				);
 			}
-			const values = checkVariables(name, email, variables);
+			const values = checkVariables(name, email, locale, variables);
 			return {
 				subject: fill(parts.subject, values, (value) => value)
 					.replace(LINE_BREAKS, ' ')

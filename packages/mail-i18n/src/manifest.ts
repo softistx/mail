@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { isAbsolute, join, relative, sep } from 'node:path';
 import type { Messages } from './catalogues';
+import { checkDefaults, checkUrlDefaults, readDefaults } from './defaults';
 import { createFormatter } from './translator';
 import { type Entry, entryPath, type Layout, parseEntry } from './wrappers';
 
@@ -14,6 +15,14 @@ export interface ManifestEmail {
 	 * them. One later in the value, as `?token={{ token }}`, is not one.
 	 */
 	readonly urlVariables: readonly string[];
+	/**
+	 * Per locale, the text a variable shows when a send leaves it out — what a
+	 * template gave `placeholder(name, fallback)`. Its own placeholders are
+	 * variables of the e-mail. Absent when no template gave one (format 2).
+	 */
+	readonly defaults?: Readonly<
+		Record<string, Readonly<Record<string, string>>>
+	>;
 	/** The subject per locale, its placeholders kept as `{{ name }}`. */
 	readonly subject: Readonly<Record<string, string>>;
 	/** The built files per locale, relative to the output folder. */
@@ -28,12 +37,14 @@ export interface ManifestEmail {
  * an older `@softistx/mail-i18n` keeps working with a newer renderer.
  * Copied in packages/mail/src/renderer.ts: change both.
  */
-export const MANIFEST_FORMAT = 1;
+export const MANIFEST_FORMAT = 2;
 
 /** `dist/mail-manifest.json`: what the build wrote, for the renderer. */
 export interface Manifest {
 	/**
-	 * {@link MANIFEST_FORMAT} when built, and the first key written. This type
+	 * 2 when an e-mail has `defaults`, else 1: a build that needs nothing of
+	 * format 2 stays readable by a renderer that reads only format 1. The
+	 * first key written. This type
 	 * is what this version writes: a manifest from `@softistx/mail-i18n` 0.1 or
 	 * 0.2 has no such field, and the renderer reads it as format 1.
 	 */
@@ -115,6 +126,8 @@ export function buildManifest(options: {
 	readonly locales: readonly string[];
 	readonly fallbackLocale: string;
 	readonly messages: ReadonlyMap<string, Messages>;
+	/** Where the templates left their defaults, `<built file without extension>.json`; none when absent. */
+	readonly defaultsDir?: string;
 }): Manifest {
 	const { layout, locales } = options;
 	const format = createFormatter('i18n');
@@ -147,6 +160,7 @@ export function buildManifest(options: {
 		const variables: string[] = [];
 		const urlVariables: string[] = [];
 		const subject: Record<string, string> = {};
+		const defaults: Record<string, Record<string, string>> = {};
 		const files: Record<string, { html: string; text: string | null }> = {};
 		for (const locale of locales) {
 			const seen = found.get(entryPath({ email, locale }, layout));
@@ -172,6 +186,13 @@ export function buildManifest(options: {
 				const text = readFileSync(join(options.outputDir, seen.text), 'utf8');
 				variables.push(...placeholdersIn(text));
 			}
+			const given = readDefaults(options.defaultsDir, seen.entry, layout);
+			const used = given.filter(([name]) => variables.includes(name));
+			if (used.length > 0) {
+				checkDefaults(email, locale, used);
+				defaults[locale] = Object.fromEntries(used);
+				for (const [, text] of used) variables.push(...placeholdersIn(text));
+			}
 			subject[locale] = subjectOf(
 				email,
 				locale,
@@ -181,15 +202,20 @@ export function buildManifest(options: {
 			variables.push(...placeholdersIn(subject[locale]));
 			files[locale] = { html: seen.html, text: seen.text };
 		}
+		checkUrlDefaults(email, defaults, urlVariables);
 		emails[email] = {
 			variables: sorted(variables),
 			urlVariables: sorted(urlVariables),
+			...(Object.keys(defaults).length > 0 ? { defaults } : {}),
 			subject,
 			files,
 		};
 	}
+	const hasDefaults = Object.values(emails).some(
+		(email) => email.defaults !== undefined,
+	);
 	return {
-		formatVersion: MANIFEST_FORMAT,
+		formatVersion: hasDefaults ? MANIFEST_FORMAT : 1,
 		locales: [...locales],
 		fallbackLocale: options.fallbackLocale,
 		emails,

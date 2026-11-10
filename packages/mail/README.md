@@ -82,7 +82,8 @@ Each value is HTML-escaped in `html` and written as is in `text` and the
 subject; line breaks in the subject become a space. A variable that starts an
 `href` or a `src` must be an `http:`, `https:` or `mailto:` URL, or `render`
 throws `MailRefused`. A missing or unknown variable, e-mail or locale throws an
-`Error`.
+`Error`. A variable the template gave a default (the presets' `preheader`) may be
+left out: see [Optional variables](docs/guide/rendering.md#optional-variables).
 
 `<MailEmails>` is optional. `@softistx/mail-i18n` writes it after each build, in
 `generated/mail.ts`, from the manifest; git-ignore it, and build before
@@ -100,7 +101,7 @@ from any earlier `@softistx/mail-i18n` keeps working with a newer `@softistx/mai
 a package that ships a prebuilt format-1 build can peer `@softistx/mail`
 `>=0.1.0 <2` — the lower bound is the first `@softistx/mail` that
 reads the build's format. A build in a newer format fails at start-up with
-`… is manifest format 2, newer than this @softistx/mail reads (1) — upgrade
+`… is manifest format 3, newer than this @softistx/mail reads (2) — upgrade
 @softistx/mail`. See
 [Rendering — which builds it reads](docs/guide/rendering.md#which-builds-it-reads--manifest_format).
 
@@ -756,7 +757,7 @@ gives a test file `describe` and `it` as bare identifiers, not on `globalThis`.
 
 ## Type safety, counted
 
-**34 plausible mistakes, 34 refused** at compile time, each measured by a
+**35 plausible mistakes, 35 refused** at compile time, each measured by a
 `@ts-expect-error` in
 [`test/types/refusals.ts`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/test/types/refusals.ts)
 that fails the typecheck the moment it stops holding:
@@ -845,6 +846,9 @@ And the unsubscribe token:
 33. `verifyUnsubscribeToken` called with the claims where the token goes: the
     token is the text of the link, the secret comes second.
 34. `recolor` called with a colour that is not a `#rrggbb` string.
+35. `render` of a build with an optional variable (`preheader`), leaving out a
+    required one beside it: the optional variables are `?` in `MailEmails`,
+    the others stay required.
 
 The same file holds the calls that must keep compiling: a refusal that refuses
 the correct call is a bug.
