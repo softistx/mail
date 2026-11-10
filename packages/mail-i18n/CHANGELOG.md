@@ -1,5 +1,11 @@
 # @nxgt/mail-i18n
 
+## 1.3.0
+
+### Minor Changes
+
+- [#153](https://github.com/softistx/nxgt-mail/pull/153) [`6978b9f`](https://github.com/softistx/nxgt-mail/commit/6978b9fbf2b3c5c9de6db9e8feb0b8055867bc61) Thanks [@SteveGT96](https://github.com/SteveGT96)! - `placeholder(name, fallback?)`: with a fallback text, the variable is optional at send time. The build records it per locale in the manifest's new `defaults` field (manifest format 2, written only when a template gave one; a build without any stays format 1) and counts the placeholders inside it as variables, and `rendererTypes()` writes a variable with a default in every locale as optional. `MANIFEST_FORMAT` is now 2 ([#152](https://github.com/softistx/nxgt-mail/issues/152)).
+
 ## 1.2.0
 
 ### Minor Changes

@@ -1,5 +1,11 @@
 # @nxgt/mail
 
+## 1.5.0
+
+### Minor Changes
+
+- [#153](https://github.com/softistx/nxgt-mail/pull/153) [`6978b9f`](https://github.com/softistx/nxgt-mail/commit/6978b9fbf2b3c5c9de6db9e8feb0b8055867bc61) Thanks [@SteveGT96](https://github.com/SteveGT96)! - The renderer reads manifest format 2 (`MANIFEST_FORMAT` is 2): a variable with a `defaults` entry may be left out of `render`'s variables and shows the default of the locale, filled with the other variables; a value passed replaces it, escaped in the HTML. Other missing variables still throw ([#152](https://github.com/softistx/nxgt-mail/issues/152)).
+
 ## 1.4.0
 
 ### Minor Changes
