@@ -16,6 +16,12 @@
 
 export { sendBatch } from './batch';
 export {
+	type ConsoleMailerOptions,
+	createConsoleMailer,
+	DEFAULT_TOKEN_PARAMS,
+	redactTokens,
+} from './console';
+export {
 	MailError,
 	type MailErrorCode,
 	type MailErrorOptions,
