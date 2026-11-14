@@ -10,12 +10,13 @@
  * The calls that **must keep compiling** are here too, unmarked: a refusal
  * that refuses the correct call is a bug.
  *
- * **35 plausible mistakes, 35 refused.**
+ * **36 plausible mistakes, 36 refused.**
  */
 
 import { recolor } from '../../src/brand-color';
 import type { DeliveredMail, MailerHarness } from '../../src/conformance/index';
 import {
+	createConsoleMailer,
 	createMemoryMailer,
 	listUnsubscribe,
 	type MailAttachment,
@@ -475,3 +476,12 @@ const claimsBack = verifyUnsubscribeToken<{ readonly user: string }>(
 	'a-secret-of-at-least-32-characters!',
 );
 void claimsBack?.user;
+
+// createConsoleMailer is a Mailer, and refuses an unknown option.
+const consoleMailer: Mailer = createConsoleMailer({
+	revealTokens: false,
+	tokenParams: ['code'],
+});
+// @ts-expect-error — `reveal` is not an option (`revealTokens` is)
+createConsoleMailer({ reveal: true });
+void consoleMailer;

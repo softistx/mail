@@ -45,7 +45,7 @@ imports the packed package under Node 20.
 
 | Import | What it holds |
 | --- | --- |
-| `@softistx/mail` | The port (`Mailer`, `MailMessage`, `Rendered`, `SentMail`, `MailBatchResult`, `Address`, `MailAttachment`), the errors (`MailError`, `MailFailure`, `MailRefused`, `MailScheduleRefused`), the neutral delivery events (`MailEvent` and its members, `MailWebhookRefused`), `createMemoryMailer`, `withRetry` with `MailRetryOptions` and `RetryExhausted`, `sendBatch`, `pickLocale` and `parseAcceptLanguage`, `listUnsubscribe` with `ListUnsubscribeOptions` and `ListUnsubscribeHeaders`, and what a transport calls first: `checkMessage`, `checkScheduledAt`, `recipientsOf`, `addressOf`. No Node built-in: it runs anywhere |
+| `@softistx/mail` | The port (`Mailer`, `MailMessage`, `Rendered`, `SentMail`, `MailBatchResult`, `Address`, `MailAttachment`), the errors (`MailError`, `MailFailure`, `MailRefused`, `MailScheduleRefused`), the neutral delivery events (`MailEvent` and its members, `MailWebhookRefused`), `createMemoryMailer`, `createConsoleMailer` with `ConsoleMailerOptions` and `redactTokens`, `withRetry` with `MailRetryOptions` and `RetryExhausted`, `sendBatch`, `pickLocale` and `parseAcceptLanguage`, `listUnsubscribe` with `ListUnsubscribeOptions` and `ListUnsubscribeHeaders`, and what a transport calls first: `checkMessage`, `checkScheduledAt`, `recipientsOf`, `addressOf`. No Node built-in: it runs anywhere |
 | `@softistx/mail/renderer` | The renderer: `createMailRenderer`, `MailRenderer`, `MailRendererOptions`, `RenderOptions`, `MailVariables`, the types that type it with a build's `MailEmails` (`MailEmailsOf`, `AnyMailEmails`, `RenderArguments`), and `MANIFEST_FORMAT`, the newest manifest format it reads. Reads the build with `node:fs` |
 | `@softistx/mail/conformance` | **For transport authors**: `describeMailer`, its cases as data, `runMailerCase`, the messages they send (`sampleMessage`, `sampleAttachment`, `sampleInlineImage`), and the memory mailer's harness as a worked example |
 | `@softistx/mail/unsubscribe-token` | `signUnsubscribeToken` and `verifyUnsubscribeToken`, the signed token an unsubscribe link carries (HMAC-SHA256, `node:crypto`), with `UnsubscribeClaims`. Imports `node:crypto`, so not for an edge runtime |
@@ -53,6 +53,22 @@ imports the packed package under Node 20.
 | `@softistx/mail/telemetry` | **Optional**: `withMailTelemetry` and `withMailRendererTelemetry`, a span per send and per render on `@opentelemetry/api` — an optional peer, installed only if this subpath is imported |
 
 ## Usage
+
+### Development without SMTP — `createConsoleMailer`
+
+A `Mailer` that sends nothing: it prints each mail's recipients, subject and
+text, and answers `console-1`, `console-2`, … The tokens of links in the text
+(`?ticket=…`, `?token=…`) print as `<hidden>` unless `revealTokens` is true,
+which is the default under `NODE_ENV=development` alone.
+
+```ts
+import { createConsoleMailer } from '@softistx/mail';
+
+const mailer = process.env.MAIL_URL ? smtpMailer : createConsoleMailer();
+// [mail] to ada@example.com: Verify your e-mail
+// Open https://app.test/verify?ticket=<hidden>
+```
+
 
 ### Rendering — `createMailRenderer`
 
@@ -757,7 +773,7 @@ gives a test file `describe` and `it` as bare identifiers, not on `globalThis`.
 
 ## Type safety, counted
 
-**35 plausible mistakes, 35 refused** at compile time, each measured by a
+**36 plausible mistakes, 36 refused** at compile time, each measured by a
 `@ts-expect-error` in
 [`test/types/refusals.ts`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/test/types/refusals.ts)
 that fails the typecheck the moment it stops holding:

@@ -352,3 +352,35 @@ describe('sendReset', () => {
 - [Sending](sending.md) — the message shape and the two errors.
 - [Writing a transport](transports.md) — the memory mailer is also the
   reference transport the conformance suite is proven against.
+
+## Development without a transport — `createConsoleMailer`
+
+Not for tests (use the memory mailer, which keeps what it is sent) but for
+running an application without an SMTP server: the console mailer prints each
+mail and sends nothing.
+
+```ts
+import { createConsoleMailer } from '@softistx/mail';
+
+const mailer = createConsoleMailer({
+	revealTokens: false, // default: true under NODE_ENV=development only
+	tokenParams: ['ticket', 'token', 'code'], // default: ['ticket', 'token']
+	log: (line) => logger.info(line), // default: console.log
+});
+
+await mailer.send({ to: 'ada@example.com', subject: 'Verify', html: '<p>…</p>', text: 'Open https://app.test/v?ticket=abc' });
+// [mail] to ada@example.com: Verify
+// Open https://app.test/v?ticket=<hidden>
+// → { messageId: 'console-1' }
+```
+
+- It prints `to` (bare addresses), the subject and the **text** part, never
+  the HTML or the headers.
+- A link's token is a credential. Outside `NODE_ENV=development` (production,
+  test, unset) the value of each `tokenParams` name in a query or fragment
+  (`?ticket=…`, `&token=…`, `#token=…`) is replaced by `<hidden>`; the name is
+  matched whole, without regard to case (`csrf_token` is not `token`).
+- `redactTokens(text, names?)` is exported on its own, for a log line of your
+  own.
+- It refuses what every transport refuses (`MailRefused`), so a malformed
+  message shows in development. It answers `console-n`, a counter per mailer.
