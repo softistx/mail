@@ -54,7 +54,7 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
         with:
-          token: ${{ secrets.PACKAGES_TOKEN }}
+          token: ${{ secrets.NPM_REGISTRY_TOKEN }}
       - name: Lint code
         run: bunx biome ci
       # A changeset naming a private package is consumed by `changeset
@@ -111,7 +111,7 @@ jobs:
         if: steps.affected.outputs.packages != '0'
         run: bun run verify:artifacts
         env:
-          GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+          NPM_REGISTRY_TOKEN: ${{ secrets.NPM_REGISTRY_TOKEN }}
       # examples/starter is the READMEs followed in an empty Maizzle project:
       # it must build, render and serve an e-mail in two languages. It reaches
       # the packages of this commit through workspace links to their dist/,

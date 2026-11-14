@@ -22,7 +22,7 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
         with:
-          token: ${{ secrets.PACKAGES_TOKEN }}
+          token: ${{ secrets.NPM_REGISTRY_TOKEN }}
       # ubuntu-latest carries Google Chrome, not a `chromium` binary (the apt
       # package is a snap stub). Ubuntu 24.04 also forbids the unprivileged
       # user namespaces Chrome's sandbox needs, hence --no-sandbox, through a

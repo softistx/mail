@@ -89,8 +89,8 @@ async function readPackages(): Promise<Pkg[]> {
  *     grew a second copy of the package reporting the consumer's own version,
  *     plus a `bun.lock` entry no manifest declared and `bun install` kept
  *     re-creating. A package self-references through its `name` and `exports`.
- *   - a **package not published privately to GitHub Packages**: its
- *     `publishConfig` must be exactly `https://npm.pkg.github.com` and
+ *   - a **package not published privately to npm.softistx.com**: its
+ *     `publishConfig` must be exactly `https://npm.softistx.com` and
  *     `access: "restricted"`. `bun publish` reads the manifest, not the
  *     changeset config's `access`, and a package left on npmjs's defaults
  *     would be published where these packages must never go.
@@ -157,14 +157,14 @@ export function licenseProblems(
 	return problems;
 }
 
-/** A package whose `publishConfig` does not send it, restricted, to GitHub Packages. */
+/** A package whose `publishConfig` does not send it, restricted, to npm.softistx.com. */
 export function accessProblems(manifest: Record<string, unknown>): string[] {
 	const config = manifest.publishConfig as Record<string, unknown> | undefined;
-	return config?.registry === 'https://npm.pkg.github.com' &&
+	return config?.registry === 'https://npm.softistx.com' &&
 		config.access === 'restricted'
 		? []
 		: [
-				`${manifest.name}: publishConfig must be { registry: "https://npm.pkg.github.com", access: "restricted" }; ` +
+				`${manifest.name}: publishConfig must be { registry: "https://npm.softistx.com", access: "restricted" }; ` +
 					'these packages are private',
 			];
 }
@@ -522,7 +522,7 @@ async function main(): Promise<void> {
 			)}\n`,
 		);
 
-		// The registry of the @softistx scope (GitHub Packages), which a runtime
+		// The registry of the @softistx scope (npm.softistx.com), which a runtime
 		// dependency such as @softistx/i18n-vue comes from; token from the environment.
 		await Bun.write(
 			join(workdir, 'bunfig.toml'),

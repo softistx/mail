@@ -32,13 +32,12 @@ bun add @softistx/mail-i18n @softistx/mail-config @maizzle/framework @maizzle/ta
 ```
 
 `@softistx/mail-i18n` and its `@softistx/i18n-vue` dependency are private, on
-GitHub Packages, not npmjs. Point the `@softistx` scope at it in `bunfig.toml`,
-with a token holding `read:packages` on the softistx organisation in
-`GITHUB_TOKEN`:
+the registry https://npm.softistx.com, not npmjs. Point the `@softistx` scope at
+it in `bunfig.toml`, with your registry token in `NPM_REGISTRY_TOKEN`:
 
 ```toml
 [install.scopes]
-"@softistx" = { url = "https://npm.pkg.github.com", token = "$GITHUB_TOKEN" }
+"@softistx" = { url = "https://npm.softistx.com", token = "$NPM_REGISTRY_TOKEN" }
 ```
 
 Peers:

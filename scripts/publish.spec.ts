@@ -11,6 +11,9 @@ import {
 	type Pkg,
 	pinDocs,
 	pinPackageDocs,
+	publishBunfig,
+	REGISTRIES,
+	type Registry,
 	readPackages,
 } from './publish';
 
@@ -184,28 +187,100 @@ describe('isPublished', () => {
 			})) as unknown as typeof fetch;
 
 	test('a 404 means never published', async () => {
-		process.env.GITHUB_TOKEN = 't';
-		expect(await isPublished('@softistx/a', '1.0.0', answer(404))).toBe(false);
+		process.env.NPM_REGISTRY_PUBLISH_TOKEN = 't';
+		expect(
+			await isPublished(
+				'@softistx/a',
+				'1.0.0',
+				REGISTRIES[0] as Registry,
+				answer(404),
+			),
+		).toBe(false);
 	});
 
 	test('a listed version is published, an unlisted one is not', async () => {
-		process.env.GITHUB_TOKEN = 't';
+		process.env.NPM_REGISTRY_PUBLISH_TOKEN = 't';
 		const doc = { versions: { '1.0.0': {} } };
-		expect(await isPublished('@softistx/a', '1.0.0', answer(200, doc))).toBe(
-			true,
-		);
-		expect(await isPublished('@softistx/a', '1.1.0', answer(200, doc))).toBe(
-			false,
-		);
+		expect(
+			await isPublished(
+				'@softistx/a',
+				'1.0.0',
+				REGISTRIES[0] as Registry,
+				answer(200, doc),
+			),
+		).toBe(true);
+		expect(
+			await isPublished(
+				'@softistx/a',
+				'1.1.0',
+				REGISTRIES[0] as Registry,
+				answer(200, doc),
+			),
+		).toBe(false);
 	});
 
 	test('a 401 or 403 throws instead of reading as not published', async () => {
-		process.env.GITHUB_TOKEN = 't';
+		process.env.NPM_REGISTRY_PUBLISH_TOKEN = 't';
 		await expect(
-			isPublished('@softistx/a', '1.0.0', answer(401)),
+			isPublished(
+				'@softistx/a',
+				'1.0.0',
+				REGISTRIES[0] as Registry,
+				answer(401),
+			),
 		).rejects.toThrow('401');
 		await expect(
-			isPublished('@softistx/a', '1.0.0', answer(403)),
+			isPublished(
+				'@softistx/a',
+				'1.0.0',
+				REGISTRIES[0] as Registry,
+				answer(403),
+			),
 		).rejects.toThrow('403');
+	});
+
+	test('reads GitHub Packages with GITHUB_TOKEN and names the registry in an error', async () => {
+		process.env.GITHUB_TOKEN = 't';
+		await expect(
+			isPublished(
+				'@softistx/a',
+				'1.0.0',
+				REGISTRIES[1] as Registry,
+				answer(403),
+			),
+		).rejects.toThrow('GitHub Packages answered 403');
+	});
+
+	test('an unset token throws, naming its variable', async () => {
+		const saved = process.env.NPM_REGISTRY_PUBLISH_TOKEN;
+		delete process.env.NPM_REGISTRY_PUBLISH_TOKEN;
+		try {
+			await expect(
+				isPublished(
+					'@softistx/a',
+					'1.0.0',
+					REGISTRIES[0] as Registry,
+					answer(200),
+				),
+			).rejects.toThrow('NPM_REGISTRY_PUBLISH_TOKEN is unset');
+		} finally {
+			if (saved === undefined) delete process.env.NPM_REGISTRY_PUBLISH_TOKEN;
+			else process.env.NPM_REGISTRY_PUBLISH_TOKEN = saved;
+		}
+	});
+});
+
+describe('registries', () => {
+	test('npm.softistx.com is the primary, GitHub Packages follows', () => {
+		expect(REGISTRIES.map((r) => r.url)).toEqual([
+			'https://npm.softistx.com',
+			'https://npm.pkg.github.com',
+		]);
+	});
+
+	test('the publish bunfig scopes @softistx to the registry and reads the token from the environment', () => {
+		expect(publishBunfig(REGISTRIES[1] as Registry)).toBe(
+			'[install.scopes]\n"@softistx" = { url = "https://npm.pkg.github.com/", token = "$NPM_REGISTRY_TOKEN" }\n',
+		);
 	});
 });

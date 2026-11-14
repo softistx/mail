@@ -623,7 +623,7 @@
 
     "@sindresorhus/merge-streams": ["@sindresorhus/merge-streams@4.0.0", "", {}, "sha512-tlqY9xq5ukxTUZBmoOp+m61cqwQD5pHJtFY3Mn8CA8ps6yghLH/Hw8UPdqg4OLmFW3IFlcXnQNmo/dh8HzXYIQ=="],
 
-    "@softistx/i18n-vue": ["@softistx/i18n-vue@0.5.0", "https://npm.pkg.github.com/download/@softistx/i18n-vue/0.5.0/4c1436a55da6ec19e419558d839a0aadcdd3c979", { "dependencies": { "@formatjs/icu-messageformat-parser": "3.5.20", "intl-messageformat": "12.1.2" }, "peerDependencies": { "@nuxt/kit": "^4.0.0", "nuxt": "^4.0.0", "typescript": "^6.0.3 || ^7.0.0", "vite": ">=5.0.0", "vue": "^3.5.0" } }, "sha512-tHR+gPSPeyYgq3bYJHe/DO6vEZjURjDjmzZYlGJHip04O1TfKWHTTu74YijN7fnV7FJQKN9QdnWq4A1WdT2FAw=="],
+    "@softistx/i18n-vue": ["@softistx/i18n-vue@0.5.0", "https://npm.softistx.com/@softistx/i18n-vue/-/i18n-vue-0.5.0.tgz", { "dependencies": { "@formatjs/icu-messageformat-parser": "3.5.20", "intl-messageformat": "12.1.2" }, "peerDependencies": { "@nuxt/kit": "^4.0.0", "nuxt": "^4.0.0", "typescript": "^6.0.3 || ^7.0.0", "vite": ">=5.0.0", "vue": "^3.5.0" } }, "sha512-tHR+gPSPeyYgq3bYJHe/DO6vEZjURjDjmzZYlGJHip04O1TfKWHTTu74YijN7fnV7FJQKN9QdnWq4A1WdT2FAw=="],
 
     "@softistx/mail": ["@softistx/mail@workspace:packages/mail"],
 
