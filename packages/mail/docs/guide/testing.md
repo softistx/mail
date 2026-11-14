@@ -380,6 +380,8 @@ await mailer.send({ to: 'ada@example.com', subject: 'Verify', html: '<p>…</p>'
   test, unset) the value of each `tokenParams` name in a query or fragment
   (`?ticket=…`, `&token=…`, `#token=…`) is replaced by `<hidden>`; the name is
   matched whole, without regard to case (`csrf_token` is not `token`).
+- `DEFAULT_TOKEN_PARAMS` (`['ticket', 'token']`) is the default of `tokenParams` and of `redactTokens`' `names`; extend it with `[...DEFAULT_TOKEN_PARAMS, 'code']`.
+- Only query and fragment values are hidden: list every name your links carry in `tokenParams`; a token in a path segment (`/verify/<token>`) is printed.
 - `redactTokens(text, names?)` is exported on its own, for a log line of your
   own.
 - It refuses what every transport refuses (`MailRefused`), so a malformed

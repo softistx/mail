@@ -45,7 +45,7 @@ imports the packed package under Node 20.
 
 | Import | What it holds |
 | --- | --- |
-| `@softistx/mail` | The port (`Mailer`, `MailMessage`, `Rendered`, `SentMail`, `MailBatchResult`, `Address`, `MailAttachment`), the errors (`MailError`, `MailFailure`, `MailRefused`, `MailScheduleRefused`), the neutral delivery events (`MailEvent` and its members, `MailWebhookRefused`), `createMemoryMailer`, `createConsoleMailer` with `ConsoleMailerOptions` and `redactTokens`, `withRetry` with `MailRetryOptions` and `RetryExhausted`, `sendBatch`, `pickLocale` and `parseAcceptLanguage`, `listUnsubscribe` with `ListUnsubscribeOptions` and `ListUnsubscribeHeaders`, and what a transport calls first: `checkMessage`, `checkScheduledAt`, `recipientsOf`, `addressOf`. No Node built-in: it runs anywhere |
+| `@softistx/mail` | The port (`Mailer`, `MailMessage`, `Rendered`, `SentMail`, `MailBatchResult`, `Address`, `MailAttachment`), the errors (`MailError`, `MailFailure`, `MailRefused`, `MailScheduleRefused`), the neutral delivery events (`MailEvent` and its members, `MailWebhookRefused`), `createMemoryMailer`, `createConsoleMailer` with `ConsoleMailerOptions`, `redactTokens` and `DEFAULT_TOKEN_PARAMS`, `withRetry` with `MailRetryOptions` and `RetryExhausted`, `sendBatch`, `pickLocale` and `parseAcceptLanguage`, `listUnsubscribe` with `ListUnsubscribeOptions` and `ListUnsubscribeHeaders`, and what a transport calls first: `checkMessage`, `checkScheduledAt`, `recipientsOf`, `addressOf`. No Node built-in: it runs anywhere |
 | `@softistx/mail/renderer` | The renderer: `createMailRenderer`, `MailRenderer`, `MailRendererOptions`, `RenderOptions`, `MailVariables`, the types that type it with a build's `MailEmails` (`MailEmailsOf`, `AnyMailEmails`, `RenderArguments`), and `MANIFEST_FORMAT`, the newest manifest format it reads. Reads the build with `node:fs` |
 | `@softistx/mail/conformance` | **For transport authors**: `describeMailer`, its cases as data, `runMailerCase`, the messages they send (`sampleMessage`, `sampleAttachment`, `sampleInlineImage`), and the memory mailer's harness as a worked example |
 | `@softistx/mail/unsubscribe-token` | `signUnsubscribeToken` and `verifyUnsubscribeToken`, the signed token an unsubscribe link carries (HMAC-SHA256, `node:crypto`), with `UnsubscribeClaims`. Imports `node:crypto`, so not for an edge runtime |
@@ -64,11 +64,12 @@ which is the default under `NODE_ENV=development` alone.
 ```ts
 import { createConsoleMailer } from '@softistx/mail';
 
-const mailer = process.env.MAIL_URL ? smtpMailer : createConsoleMailer();
+const mailer = createConsoleMailer(); // in production, a transport's mailer instead
 // [mail] to ada@example.com: Verify your e-mail
 // Open https://app.test/verify?ticket=<hidden>
 ```
 
+Options and details: [Testing guide](docs/guide/testing.md#development-without-a-transport--createconsolemailer).
 
 ### Rendering — `createMailRenderer`
 
