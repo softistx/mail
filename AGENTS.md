@@ -299,16 +299,19 @@ through untouched, and never branches or computes on it
   the starter already ignores.
 - **Imports carry no extension**, in sources and in emitted declarations.
   `moduleResolution: nodenext` is not supported.
-- `bunfig.toml` maps the `@softistx` scope to GitHub Packages
-  (`https://npm.pkg.github.com/`) with `$GITHUB_TOKEN`, **never `.npmrc`**: a
-  classic PAT with `read:packages` locally (`export GITHUB_TOKEN=$(gh auth token)`),
-  the org secret `PACKAGES_TOKEN` to install in CI (composite actions cannot
-  read secrets, so the job passes it as the `token` input of
-  `.github/actions/setup`), and the release job's own `GITHUB_TOKEN`
-  (`packages: write`) to publish. No `NPM_TOKEN`, no `npm` environment. Every
-  package's `publishConfig` is `{ registry: "https://npm.pkg.github.com",
-  access: "restricted" }`, held by `verify:artifacts`; `scripts/publish.ts`
-  treats a 404 as "not published" and a 401 or 403 as an error. The packages
+- `bunfig.toml` maps the `@softistx` scope to the self-hosted registry
+  (`https://npm.softistx.com/`) with `$NPM_REGISTRY_TOKEN`, **never `.npmrc`**:
+  exported by `~/.zshenv` locally, the org secret `NPM_REGISTRY_TOKEN` to
+  install in CI (composite actions cannot read secrets, so the job passes it
+  as the `token` input of `.github/actions/setup`). **Dual publish until
+  2026-12-14** (SteveGT96/nxgt-docker#58): `scripts/publish.ts` publishes each
+  version to npm.softistx.com first (org secret `NPM_REGISTRY_PUBLISH_TOKEN`)
+  and to GitHub Packages as well (the release job's own `GITHUB_TOKEN`,
+  `packages: write`), skipping a version already on a registry. No
+  `NPM_TOKEN`, no `npm` environment. Every package's `publishConfig` is
+  `{ registry: "https://npm.softistx.com", access: "restricted" }`, held by
+  `verify:artifacts`; `isPublished` treats a 404 as "not published" and a 401
+  or 403 as an error. The packages
   were `@nxgt/mail*` on npm until 2026-11-05; `@nxgt/i18n-vue` moved too (`@softistx/i18n-vue` 0.5.0, from nxgt-core).
 - **GitHub Packages drops `peerDependenciesMeta`**, so bun reads the optional
   peers of `@softistx/i18n-vue` (`nuxt`, `@nuxt/kit`, `vite`) as required and
