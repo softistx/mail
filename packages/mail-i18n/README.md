@@ -45,8 +45,6 @@ Peers:
 - `vue` (`^3.5`), **optional** — Maizzle already brings it. List it in your
   own `package.json` when you want `t`, `locale`, `dir` and `placeholder`
   typed in templates ([Editor and type checking](#editor-and-type-checking)).
-  GitHub Packages drops optional-peer metadata, which can install a second
-  `vue`: see [troubleshooting](docs/troubleshooting.md#ts2664-after-installing-from-github-packages-a-second-vue-is-installed).
 
 Runs wherever `maizzle build` does: Node `^22.22.3`, `^24.15.0` or `>=26` — the
 range Maizzle 6's own dependencies require — or Bun. CI runs the tests on

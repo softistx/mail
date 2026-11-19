@@ -289,8 +289,8 @@ through untouched, and never branches or computes on it
   throws the peer's, so `instanceof` holds. The one-class-per-entry-point scan
   in `scripts/verify-artifacts.ts` guards it, from the first commit.
 - The repository skeleton (`build.ts`, `scripts/verify-artifacts.ts`,
-  `scripts/publish.ts`, `scripts/check-changesets.ts`,
-  `scripts/check-nxgt-versions.ts`, the workflows, the tsconfigs,
+  `scripts/check-changesets.ts`, `scripts/check-nxgt-versions.ts`, the
+  workflows other than the publish ones, the tsconfigs,
   `biome.json`) is **copied from nxgt-janus, never shared** — the fifth copy.
   Change the copies together when the reason holds for all of them.
 - **Generated code lives in a `generated/` folder**, never beside the sources
@@ -389,15 +389,22 @@ package from outside, `@softistx/i18n-vue`, is a runtime dependency of
 `@softistx/mail-i18n`, which every consumer installs by range. Bumping it is a
 patch of `@softistx/mail-i18n`, with `bun.lock`.
 
-`scripts/publish.ts` and `scripts/publish/*` are copies of nxgt-core's publish
-script (nxgt-http holds the same), differing by `scripts/publish/docs.ts`
-(`pinDocs`, `pinPackageDocs`) and its call in `package.ts`, which pin the docs'
-picture URLs to the release tag: those packages' READMEs show no picture.
+`scripts/publish.ts`, `scripts/publish/*` and `.github/workflows/publish.yml`
+are copies of nxgt-core's (see "Copied from elsewhere"), differing by:
+
+- `scripts/publish/docs.ts` (`pinDocs`, `pinPackageDocs`) and its call in
+  `package.ts`, which pin the docs' picture URLs to the release tag: those
+  packages' READMEs show no picture.
+- `publish.ts` exports `readPackages(root)`.
+- `publish.ts` re-exports `DEVELOP_FILES`, `pinDocs` and `pinPackageDocs`.
+- `scripts/publish/tarball.spec.ts:78` carries a `biome-ignore`, which this
+  repository's stricter `biome.json` needs.
 
 ### Copied from elsewhere
 
 | Files | Canonical source | Notes |
 | --- | --- | --- |
+| `scripts/publish.ts`, `scripts/publish/*` and `.github/workflows/publish.yml` | nxgt-core; nxgt-http holds the same | Copies; change nxgt-core's first, then every copy. Differences are listed in "Local to this copy of the skeleton". |
 | `scripts/close-released-issues.ts`, `-lib.ts`, `-git.ts` and `.spec.ts` | `plugins/nxgt-issues/scripts/release/` in the plugins repository; nxgt-core and nxgt-janus hold the same four | Byte-for-byte copies; change the canonical file first, then every copy. Run by the `close-issues` job of `publish.yml` after a publish. There is no copy spec here (the plugin is not in this repository, as in nxgt-janus): compare by hand with `cmp` against nxgt-core's. `biome.json` has an override for them (`useNamingConvention`, `useLiteralKeys` off) and `scripts/tsconfig.json` sets `noImplicitAny`, which the base config turns off. |
 
 **One word per idea.** The words are defined once, in a `docs/vocabulary.md`
