@@ -32,7 +32,6 @@ template `emails/verify-email.vue`, and keys such as `verify-email.title`.
 
 **Install and types**
 - [Which `moduleResolution` is supported](#install-and-types)
-- [`TS2664` after installing from GitHub Packages: a second `vue` is installed](#ts2664-after-installing-from-github-packages-a-second-vue-is-installed)
 - [`Cannot find module './generated/mail' or its corresponding type declarations`](#cannot-find-module-generatedmail-or-its-corresponding-type-declarations)
 
 **Wiring**
@@ -152,27 +151,6 @@ or in CI, before any `maizzle build`.
 
 In an editor, run `maizzle build` once after cloning, and again when an
 e-mail gains or loses a variable.
-
-### `TS2664` after installing from GitHub Packages: a second `vue` is installed
-
-**When:** a declaration build (`tsc`, `vue-tsc`) fails with `TS2664: Invalid
-module name in augmentation, module 'vue' cannot be found`, after installing
-from GitHub Packages.
-**Why:** GitHub Packages drops `peerDependenciesMeta`, so the optional peers of
-`@softistx/i18n-vue` (`nuxt`, `@nuxt/kit`, `vite`) install as required, and
-`nuxt` can pull in its own `vue`. Two copies of `vue` exist and the
-augmentation lands on the wrong one.
-**Fix:** pin one `vue` in the root `package.json` of the consumer:
-
-```json
-{
-  "overrides": {
-    "vue": "^3.5.0"
-  }
-}
-```
-
-Run `bun install` again and check with `bun pm ls vue` that one copy is left.
 
 ---
 

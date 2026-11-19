@@ -289,8 +289,8 @@ through untouched, and never branches or computes on it
   throws the peer's, so `instanceof` holds. The one-class-per-entry-point scan
   in `scripts/verify-artifacts.ts` guards it, from the first commit.
 - The repository skeleton (`build.ts`, `scripts/verify-artifacts.ts`,
-  `scripts/publish.ts`, `scripts/check-changesets.ts`,
-  `scripts/check-nxgt-versions.ts`, the workflows, `bunfig.toml`, the tsconfigs,
+  `scripts/check-changesets.ts`, `scripts/check-nxgt-versions.ts`, the
+  workflows other than the publish ones, the tsconfigs,
   `biome.json`) is **copied from nxgt-janus, never shared** — the fifth copy.
   Change the copies together when the reason holds for all of them.
 - **Generated code lives in a `generated/` folder**, never beside the sources
@@ -299,35 +299,48 @@ through untouched, and never branches or computes on it
   the starter already ignores.
 - **Imports carry no extension**, in sources and in emitted declarations.
   `moduleResolution: nodenext` is not supported.
-- `bunfig.toml` maps the `@softistx` scope to the self-hosted registry
-  (`https://npm.softistx.com/`) with `$NPM_REGISTRY_TOKEN`, **never `.npmrc`**:
-  exported by `~/.zshenv` locally, the org secret `NPM_REGISTRY_TOKEN` to
-  install in CI (composite actions cannot read secrets, so the job passes it
-  as the `token` input of `.github/actions/setup`). **Dual publish until
-  2026-12-14** (SteveGT96/nxgt-docker#58): `scripts/publish.ts` publishes each
-  version to npm.softistx.com first (org secret `NPM_REGISTRY_PUBLISH_TOKEN`)
-  and to GitHub Packages as well (the release job's own `GITHUB_TOKEN`,
-  `packages: write`), skipping a version already on a registry. No
-  `NPM_TOKEN`, no `npm` environment. Every package's `publishConfig` is
-  `{ registry: "https://npm.softistx.com", access: "restricted" }`, held by
-  `verify:artifacts`; `isPublished` treats a 404 as "not published" and a 401
-  or 403 as an error. The packages
-  were `@nxgt/mail*` on npm until 2026-11-05; `@nxgt/i18n-vue` moved too (`@softistx/i18n-vue` 0.5.0, from nxgt-core).
-- **GitHub Packages drops `peerDependenciesMeta`**, so bun reads the optional
-  peers of `@softistx/i18n-vue` (`nuxt`, `@nuxt/kit`, `vite`) as required and
-  installs nuxt with its own vue. The same drop makes `@softistx/mail-ui` pull
-  `@opentelemetry/api` (an optional peer of `@softistx/mail`) as a required
-  one, since it now depends on `@softistx/mail` for `./brand-color`. The root `overrides.vue` pin keeps one vue (the
-  declaration build fails on two). Remove it once nxgt-core publishes with the
-  metadata intact.
-- **A new package starts `"private": true`.** Removing the flag is a
-  deliberate commit of its own, with the changeset that versions it.
-- **A private package never gets a changeset before that commit.**
-  `changeset version` would consume it and `publish.ts` skip the package,
-  keeping the release in version mode. `bun run changeset:private`
-  (`scripts/check-changesets.ts`, run by CI, copied from nxgt-janus) refuses a
-  changeset naming a private package, one that does not exist, or one it
-  cannot read.
+- **Every package is public on npmjs and nowhere else** (owner, 2026-11-19):
+  `publishConfig` is `{ "registry": "https://registry.npmjs.org", "access":
+  "public" }`, held by `verify:artifacts` (`accessProblems`). Never `"private":
+  true` in a manifest, not even for a package that is not ready (a private
+  manifest fails `verify:artifacts` too); `changeset:private` refuses a
+  changeset that names an unknown package. Never published to npm.softistx.com
+  or GitHub Packages, and never to two registries (dual publishing once gave
+  one version different bytes per registry). There is no `bunfig.toml` and no
+  `.npmrc`: dependencies install from npmjs, `@softistx/i18n-vue` included, and
+  there is no token on the laptop, so publishing is for CI. A registry that
+  proxies npmjs keeps working for consumers.
+- **`publish.yml` is the one workflow that publishes**, with the org secret
+  `NPM_TOKEN` (no `environment`, no repository secret), on `push: tags` (`v*`,
+  `**@*`), `release: published` and `workflow_dispatch`, with concurrency group
+  `publish-<sha>`. It refuses a commit that is not an ancestor of `develop`,
+  builds, runs `verify:artifacts`, then `scripts/publish.ts`. Its
+  `save-cache: 'false'` on every `setup` use stops the cache post-save from
+  hanging. `release.yml` only opens the Version PR (`chore: version
+  packages`); merging it publishes nothing. A release: merge the Version PR,
+  then from an up-to-date `develop` run `bunx changeset tag && git push
+  --follow-tags` (or `gh release create <pkg>@<ver> --verify-tag`); a tag
+  pushed by `GITHUB_TOKEN` triggers nothing. Push the tags in small groups
+  (GitHub fires nothing when more than 3 tags are pushed at once). Its
+  `close-issues` job closes the issues the published versions fixed.
+- **`bun publish`, not `changeset publish`.** `scripts/publish.ts` (with
+  `scripts/publish/*`) packs each package once, publishes that tarball in
+  dependency order, and skips a version already on npmjs (`isPublished`: a 404
+  means not published, any other failure throws). An E409 "previously staged"
+  counts as published. After a publish the tarball's sha512 is compared with
+  npmjs's `dist.integrity` (a difference warns). Each publish gets a throwaway
+  bunfig that reads `$NPM_TOKEN`; nothing is written to `~/.npmrc`.
+  `PUBLISH_DRY_RUN=1` adds `--dry-run`. It writes `published` and
+  `published-packages` to `$GITHUB_OUTPUT`. After a first publish, check each
+  version with `npm view <name> version --registry https://registry.npmjs.org`.
+  Before a package's first public publish, `npm pack --dry-run` must show no
+  secret, no private app name and no licensed asset.
+- The packages were `@nxgt/mail*` on npm until 2026-11-05; `@nxgt/i18n-vue`
+  moved too (`@softistx/i18n-vue`, from nxgt-core).
+- **The root `overrides.vue` pin** keeps one vue (the declaration build fails
+  on two). It dates from when GitHub Packages dropped `peerDependenciesMeta`
+  and bun read the optional peers of `@softistx/i18n-vue` as required; remove
+  it once the lockfile no longer needs it.
 - **A subpath that says it runs anywhere lists itself under
   `nxgt.noNodeBuiltins`** in its package's `package.json`: `@softistx/mail`'s
   `.` and `./conformance`, `@softistx/mail-resend`'s `.`. `verify:artifacts`
@@ -376,14 +389,23 @@ package from outside, `@softistx/i18n-vue`, is a runtime dependency of
 `@softistx/mail-i18n`, which every consumer installs by range. Bumping it is a
 patch of `@softistx/mail-i18n`, with `bun.lock`.
 
-`scripts/publish.ts` differs by `pinDocs` and `pinPackageDocs`, which pin the
-docs' picture URLs to the release tag: janus's READMEs show no picture.
+`scripts/publish.ts`, `scripts/publish/*` and `.github/workflows/publish.yml`
+are copies of nxgt-core's (see "Copied from elsewhere"), differing by:
+
+- `scripts/publish/docs.ts` (`pinDocs`, `pinPackageDocs`) and its call in
+  `package.ts`, which pin the docs' picture URLs to the release tag: those
+  packages' READMEs show no picture.
+- `publish.ts` exports `readPackages(root)`.
+- `publish.ts` re-exports `DEVELOP_FILES`, `pinDocs` and `pinPackageDocs`.
+- `scripts/publish/tarball.spec.ts:78` carries a `biome-ignore`, which this
+  repository's stricter `biome.json` needs.
 
 ### Copied from elsewhere
 
 | Files | Canonical source | Notes |
 | --- | --- | --- |
-| `scripts/close-released-issues.ts`, `-lib.ts`, `-git.ts` and `.spec.ts` | `plugins/nxgt-issues/scripts/release/` in the plugins repository; nxgt-core and nxgt-janus hold the same four | Byte-for-byte copies; change the canonical file first, then every copy. Run by the `close-issues` job of `release.yml` after a publish. There is no copy spec here (the plugin is not in this repository, as in nxgt-janus): compare by hand with `cmp` against nxgt-core's. `biome.json` has an override for them (`useNamingConvention`, `useLiteralKeys` off) and `scripts/tsconfig.json` sets `noImplicitAny`, which the base config turns off. |
+| `scripts/publish.ts`, `scripts/publish/*` and `.github/workflows/publish.yml` | nxgt-core; nxgt-http holds the same | Copies; change nxgt-core's first, then every copy. Differences are listed in "Local to this copy of the skeleton". |
+| `scripts/close-released-issues.ts`, `-lib.ts`, `-git.ts` and `.spec.ts` | `plugins/nxgt-issues/scripts/release/` in the plugins repository; nxgt-core and nxgt-janus hold the same four | Byte-for-byte copies; change the canonical file first, then every copy. Run by the `close-issues` job of `publish.yml` after a publish. There is no copy spec here (the plugin is not in this repository, as in nxgt-janus): compare by hand with `cmp` against nxgt-core's. `biome.json` has an override for them (`useNamingConvention`, `useLiteralKeys` off) and `scripts/tsconfig.json` sets `noImplicitAny`, which the base config turns off. |
 
 **One word per idea.** The words are defined once, in a `docs/vocabulary.md`
 the first package writes: *e-mail* (not "mail" in prose, not "email"),
@@ -431,9 +453,8 @@ that. A step that needs files only a selection produces is guarded by
 install cache** where pull requests read it: it replaces the `push` run on
 `develop`, which existed only to write caches. This repository has no newest-
 peers or floors matrix; one added later is a job of its own that sets
-`save-cache: 'false'` on `.github/actions/setup` and never saves. `release.yml`
-still runs `verify:artifacts` as a step before the changesets step (timeout 20
-minutes).
+`save-cache: 'false'` on `.github/actions/setup` and never saves. `publish.yml` runs
+`verify:artifacts` before it publishes (timeout 60 minutes).
 
 **`tsc --noEmit` stays in the packages' `typecheck`; `bun check` was tried and
 rejected** (Bun 1.4.3, measured 2026-10-14; `bun check` is Bun's built-in checker,
@@ -483,7 +504,7 @@ real transport.
 `https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/…`,
 in a README and in `docs/`. GitHub then shows the latest pictures, and
 `scripts/publish.ts` pins every such URL to the release tag
-(`@softistx/mail-ui@0.2.0`, which it creates on the commit it publishes) in the
+(`@softistx/mail-ui@0.2.0`, the tag `publish.yml` runs from) in the
 package's README and `docs/` just before `bun publish`, then puts the files
 back: the npm page shows the pictures of the version it describes. A spec in
 `scripts/publish.spec.ts` fails on a tag pinned by hand.
