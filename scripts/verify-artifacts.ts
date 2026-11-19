@@ -89,11 +89,11 @@ async function readPackages(): Promise<Pkg[]> {
  *     grew a second copy of the package reporting the consumer's own version,
  *     plus a `bun.lock` entry no manifest declared and `bun install` kept
  *     re-creating. A package self-references through its `name` and `exports`.
- *   - a **package not published privately to npm.softistx.com**: its
- *     `publishConfig` must be exactly `https://npm.softistx.com` and
- *     `access: "restricted"`. `bun publish` reads the manifest, not the
- *     changeset config's `access`, and a package left on npmjs's defaults
- *     would be published where these packages must never go.
+ *   - a **package whose `publishConfig` is not exactly
+ *     `{ registry: "https://registry.npmjs.org", access: "public" }`**
+ *     (owner, 2026-11-19). `bun publish` reads the manifest, not the
+ *     changeset config's `access`: every package is public on npmjs and
+ *     nowhere else.
  *   - a **license other than MIT, or no `LICENSE` in the tarball**. npm only
  *     ships the `LICENSE` in the package's own directory, never the root's.
  */
@@ -157,16 +157,24 @@ export function licenseProblems(
 	return problems;
 }
 
-/** A package whose `publishConfig` does not send it, restricted, to npm.softistx.com. */
+/** A package whose `publishConfig` does not send it, public, to npmjs. */
 export function accessProblems(manifest: Record<string, unknown>): string[] {
+	const name = manifest.name as string;
 	const config = manifest.publishConfig as Record<string, unknown> | undefined;
-	return config?.registry === 'https://npm.softistx.com' &&
-		config.access === 'restricted'
-		? []
-		: [
-				`${manifest.name}: publishConfig must be { registry: "https://npm.softistx.com", access: "restricted" }; ` +
-					'these packages are private',
-			];
+	const problems: string[] = [];
+	if (
+		config?.registry !== 'https://registry.npmjs.org' ||
+		config.access !== 'public'
+	) {
+		problems.push(
+			`${name}: publishConfig must be { registry: "https://registry.npmjs.org", access: "public" }; ` +
+				'every package is public on npmjs',
+		);
+	}
+	if (manifest.private === true) {
+		problems.push(`${name}: is private: true but is published to npmjs`);
+	}
+	return problems;
 }
 
 /**
@@ -520,13 +528,6 @@ async function main(): Promise<void> {
 				null,
 				2,
 			)}\n`,
-		);
-
-		// The registry of the @softistx scope (npm.softistx.com), which a runtime
-		// dependency such as @softistx/i18n-vue comes from; token from the environment.
-		await Bun.write(
-			join(workdir, 'bunfig.toml'),
-			await Bun.file(join(ROOT, 'bunfig.toml')).text(),
 		);
 
 		console.log('Installing them as a consumer would…');

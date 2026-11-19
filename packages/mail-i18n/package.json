@@ -35,8 +35,8 @@
 		"directory": "packages/mail-i18n"
 	},
 	"publishConfig": {
-		"registry": "https://npm.softistx.com",
-		"access": "restricted"
+		"registry": "https://registry.npmjs.org",
+		"access": "public"
 	},
 	"scripts": {
 		"build": "bun run ../../build.ts",
@@ -47,7 +47,7 @@
 	},
 	"dependencies": {
 		"@formatjs/icu-messageformat-parser": "3.5.20",
-		"@softistx/i18n-vue": "^0.5.0"
+		"@softistx/i18n-vue": "^0.5.1"
 	},
 	"devDependencies": {
 		"@maizzle/framework": "6.1.7",

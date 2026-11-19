@@ -31,14 +31,7 @@ template `t`, `locale`, `dir` and `placeholder`.
 bun add @softistx/mail-i18n @softistx/mail-config @maizzle/framework @maizzle/tailwindcss
 ```
 
-`@softistx/mail-i18n` and its `@softistx/i18n-vue` dependency are private, on
-the registry https://npm.softistx.com, not npmjs. Point the `@softistx` scope at
-it in `bunfig.toml`, with your registry token in `NPM_REGISTRY_TOKEN`:
-
-```toml
-[install.scopes]
-"@softistx" = { url = "https://npm.softistx.com", token = "$NPM_REGISTRY_TOKEN" }
-```
+Public on npmjs, `@softistx/i18n-vue` included: no registry to configure.
 
 Peers:
 

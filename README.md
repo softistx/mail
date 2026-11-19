@@ -47,18 +47,12 @@ mailer. CI builds, renders and serves it on every change.
 
 ## Status
 
-**Released, 1.0.0** — every package below is at `1.x` (private, on npm.softistx.com since 2026-11-14, before that on GitHub Packages since 2026-11-05; they were `@nxgt/mail*` on npm), and follows
+**Released, 1.0.0** — every package below is at `1.x` (public on npmjs; they were `@nxgt/mail*` on npm, then private on npm.softistx.com from 2026-11-14), and follows
 semantic versioning: a breaking change waits for the next major. What `1.0`
 froze, and the rules since, are in [docs/plan-1.0.md](./docs/plan-1.0.md);
 the 0.x work is in [docs/plan.md](./docs/plan.md).
 
-The packages are private, on https://npm.softistx.com. Map the scope in
-`bunfig.toml` and export your registry token as `NPM_REGISTRY_TOKEN`:
-
-```toml
-[install.scopes]
-"@softistx" = { url = "https://npm.softistx.com/", token = "$NPM_REGISTRY_TOKEN" }
-```
+Public on npmjs; a registry that proxies npmjs keeps working.
 
 ```sh
 bun add @softistx/mail @softistx/mail-config @softistx/mail-i18n @softistx/mail-ui @softistx/mail-presets @maizzle/framework @maizzle/tailwindcss vue
