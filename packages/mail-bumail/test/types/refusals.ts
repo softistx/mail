@@ -29,7 +29,7 @@ import {
 	type BumailWebhook,
 	createBumailWebhook,
 	type InboundEmail,
-} from '../../src/webhooks';
+} from '../../src/webhooks/index';
 
 declare const message: MailMessage;
 declare const env: Readonly<Record<string, string | undefined>>;

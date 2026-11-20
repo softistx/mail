@@ -58,7 +58,7 @@ Public on npmjs; a registry that proxies npmjs keeps working.
 bun add @softistx/mail @softistx/mail-config @softistx/mail-i18n @softistx/mail-ui @softistx/mail-presets @maizzle/framework @maizzle/tailwindcss vue
 ```
 
-Then a transport, `@softistx/mail-smtp` or `@softistx/mail-resend`; each package's
+Then a transport, `@softistx/mail-smtp`, `@softistx/mail-resend` or `@softistx/mail-bumail`; each package's
 README lists its peers.
 
 | Package | Role |

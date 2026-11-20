@@ -103,6 +103,8 @@ export async function POST(request: Request) {
 }
 ```
 
+`MailWebhookRefused` is the error of the `@softistx/mail` peer, like `MailFailure`.
+
 The signature is the Standard Webhooks one (`webhook-id`, `webhook-timestamp`,
 `webhook-signature`, `whsec_` secrets, a 5-minute tolerance, several secrets
 during a rotation). `email.delivered`, `email.deferred` and `email.bounced`

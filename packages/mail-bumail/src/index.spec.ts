@@ -477,6 +477,19 @@ describe('createBumailMailer, refusals and failures', () => {
 		});
 	});
 
+	test('SEND_QUOTA_EXCEEDED keeps retryAfter on the cause only, so withRetry never sleeps on it', async () => {
+		const { error } = await sendWith({
+			code: 'SEND_QUOTA_EXCEEDED',
+			retryAfter: 36000,
+		});
+		expect(error).toBeInstanceOf(MailFailure);
+		expect((error as { retryAfterMs?: number }).retryAfterMs).toBeUndefined();
+		expect((error as MailFailure).cause).toMatchObject({
+			code: 'SEND_QUOTA_EXCEEDED',
+			retryAfterMs: 36_000_000,
+		});
+	});
+
 	test('withRetry waits the Retry-After of a rate limit, once', async () => {
 		await withBumail(async (bumail) => {
 			bumail.faults.push({ code: 'SEND_RATE_LIMITED', retryAfter: 0 });

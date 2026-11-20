@@ -16,9 +16,11 @@
  * **A failure throws** the `MailFailure` or `MailRefused` of the
  * `@softistx/mail` peer. What bumail answered is the `cause`: a plain `Error`
  * with `status`, the `SEND_*` (or `INVALID`) `code` of the GraphQL error,
- * `retryAfterMs` when it said when to retry, and its `detail`. A rate limit
- * (`SEND_RATE_LIMITED`, or an HTTP `429`) also puts `retryAfterMs` on the
- * `MailFailure` itself, where `withRetry` reads it. Nothing is retried here.
+ * `retryAfterMs` when it said when to retry, and its `detail`. Only a rate
+ * limit (`SEND_RATE_LIMITED`, or a bare HTTP `429`) also puts `retryAfterMs`
+ * on the `MailFailure` itself, where `withRetry` reads it; a quota
+ * (`SEND_QUOTA_EXCEEDED`) keeps it in `cause` alone, since its wait can be
+ * hours. Nothing is retried here.
  *
  * A message's `idempotencyKey` is sent as `sendEmail`'s own `idempotencyKey`
  * (bumail keeps it 24 hours). `scheduledAt` is refused: bumail does not
@@ -292,6 +294,123 @@ function failure(
 	return retryAfterMs === null ? error : Object.assign(error, { retryAfterMs });
 }
 
+/** What `send` checks before any request: the refusals the message itself earns. Answers the sender. */
+function senderOf(
+	message: MailMessage,
+	fallback: Address | undefined,
+): Address {
+	checkMessage(message);
+	if (message.scheduledAt !== undefined) {
+		throw new MailRefused(
+			'send: scheduledAt is not supported — bumail sends at once and does not schedule; send the message when it is due',
+		);
+	}
+	if (
+		message.attachments?.some(
+			(attachment) => attachment.contentId !== undefined,
+		)
+	) {
+		throw new MailRefused(
+			"send: an inline image (an attachment's contentId) is not supported — bumail's sendEmail has no field for it; link the image by URL instead",
+		);
+	}
+	const sender = message.from ?? fallback;
+	if (sender === undefined) {
+		throw new MailRefused(
+			'send: from is missing — give the message a from, or createBumailMailer a default one',
+		);
+	}
+	return sender;
+}
+
+/** The HTTP request of one message. */
+function buildRequest(
+	options: BumailMailerOptions,
+	message: MailMessage,
+	sender: Address,
+	signal: AbortSignal,
+): RequestInit {
+	return {
+		method: 'POST',
+		headers: {
+			authorization: `Bearer ${options.key}`,
+			'content-type': 'application/json',
+			accept: 'application/json',
+		},
+		body: JSON.stringify({
+			query: MUTATION,
+			variables: { input: inputOf(message, sender) },
+		}),
+		signal,
+	};
+}
+
+/**
+ * Turns bumail's answer into a {@link SentMail}, or throws what it means. Only
+ * a rate limit (`SEND_RATE_LIMITED`, or a bare HTTP 429) puts `retryAfterMs`
+ * on the `MailFailure`, where `withRetry` sleeps on it; any other code keeps
+ * it in `cause` (a quota's `retryAfter` can be hours away).
+ */
+function classifyAnswer(response: Response, body: unknown): SentMail {
+	const fields = record(body);
+	const errors = Array.isArray(fields.errors) ? fields.errors : [];
+	const first = record(errors[0]);
+	const extensions = record(first.extensions);
+	const code = text(extensions.code);
+	const retryAfterMs =
+		retryAfterExtension(extensions.retryAfter) ??
+		retryAfterHeader(response.headers.get('retry-after'));
+
+	if (errors.length > 0) {
+		const cause = answerOf(
+			response.status,
+			code,
+			retryAfterMs,
+			text(first.message),
+		);
+		if (code !== null && REFUSED_CODES.has(code)) {
+			throw new MailRefused(`send: bumail refused the message (${code})`, {
+				cause,
+			});
+		}
+		throw failure(
+			`send: bumail could not take the message${code === null ? '' : ` (${code})`}`,
+			cause,
+			code === 'SEND_RATE_LIMITED' ? retryAfterMs : null,
+		);
+	}
+	if (!response.ok) {
+		// No GraphQL error: the HTTP layer answered — a 413 from the body
+		// limit (a message too large), a 429 from a proxy, a 5xx.
+		const cause = answerOf(response.status, null, retryAfterMs, null);
+		if (response.status === 413) {
+			throw new MailRefused('send: bumail refused the message (too large)', {
+				cause,
+			});
+		}
+		throw failure(
+			'send: bumail could not take the message',
+			cause,
+			response.status === 429 ? retryAfterMs : null,
+		);
+	}
+
+	const result = record(record(fields.data).sendEmail);
+	const id = text(result.id);
+	if (id === null) {
+		throw new MailFailure(
+			"send: bumail's answer holds no send id — nothing is known to have been sent",
+			{ cause: answerOf(response.status, null, null, null) },
+		);
+	}
+	if (result.status === 'REFUSED') {
+		throw new MailRefused('send: bumail refused the message (REFUSED)', {
+			cause: answerOf(response.status, 'SEND_REFUSED', null, null),
+		});
+	}
+	return { messageId: id };
+}
+
 /** Creates a {@link Mailer} that sends each message through bumail's `sendEmail` mutation. */
 export function createBumailMailer(options: BumailMailerOptions): Mailer {
 	checkOptions(options);
@@ -302,45 +421,12 @@ export function createBumailMailer(options: BumailMailerOptions): Mailer {
 
 	return {
 		async send(message: MailMessage): Promise<SentMail> {
-			checkMessage(message);
-			if (message.scheduledAt !== undefined) {
-				throw new MailRefused(
-					'send: scheduledAt is not supported — bumail sends at once and does not schedule; send the message when it is due',
-				);
-			}
-			if (
-				message.attachments?.some(
-					(attachment) => attachment.contentId !== undefined,
-				)
-			) {
-				throw new MailRefused(
-					"send: an inline image (an attachment's contentId) is not supported — bumail's sendEmail has no field for it; link the image by URL instead",
-				);
-			}
-			const sender = message.from ?? options.from;
-			if (sender === undefined) {
-				throw new MailRefused(
-					'send: from is missing — give the message a from, or createBumailMailer a default one',
-				);
-			}
-
+			const sender = senderOf(message, options.from);
 			const signal = AbortSignal.timeout(timeoutMs);
 			let response: Response;
 			try {
 				response = await beforeAbort(
-					post(options.url, {
-						method: 'POST',
-						headers: {
-							authorization: `Bearer ${options.key}`,
-							'content-type': 'application/json',
-							accept: 'application/json',
-						},
-						body: JSON.stringify({
-							query: MUTATION,
-							variables: { input: inputOf(message, sender) },
-						}),
-						signal,
-					}),
+					post(options.url, buildRequest(options, message, sender, signal)),
 					signal,
 				);
 			} catch (error) {
@@ -354,72 +440,11 @@ export function createBumailMailer(options: BumailMailerOptions): Mailer {
 					cause: error,
 				});
 			}
-
-			const body = record(
-				await beforeAbort(response.json(), signal).then(
-					(value: unknown) => value,
-					() => null,
-				),
+			const body = await beforeAbort(response.json(), signal).then(
+				(value: unknown) => value,
+				() => null,
 			);
-			const errors = Array.isArray(body.errors) ? body.errors : [];
-			const first = record(errors[0]);
-			const extensions = record(first.extensions);
-			const code = text(extensions.code);
-			const retryAfterMs =
-				retryAfterExtension(extensions.retryAfter) ??
-				retryAfterHeader(response.headers.get('retry-after'));
-
-			if (errors.length > 0) {
-				const cause = answerOf(
-					response.status,
-					code,
-					retryAfterMs,
-					text(first.message),
-				);
-				if (code !== null && REFUSED_CODES.has(code)) {
-					throw new MailRefused(`send: bumail refused the message (${code})`, {
-						cause,
-					});
-				}
-				throw failure(
-					`send: bumail could not take the message${code === null ? '' : ` (${code})`}`,
-					cause,
-					retryAfterMs,
-				);
-			}
-			if (!response.ok) {
-				// No GraphQL error: the HTTP layer answered — a 413 from the body
-				// limit (a message too large), a 429 from a proxy, a 5xx.
-				const cause = answerOf(response.status, null, retryAfterMs, null);
-				if (response.status === 413) {
-					throw new MailRefused(
-						'send: bumail refused the message (too large)',
-						{
-							cause,
-						},
-					);
-				}
-				throw failure(
-					'send: bumail could not take the message',
-					cause,
-					retryAfterMs,
-				);
-			}
-
-			const result = record(record(body.data).sendEmail);
-			const id = text(result.id);
-			if (id === null) {
-				throw new MailFailure(
-					"send: bumail's answer holds no send id — nothing is known to have been sent",
-					{ cause: answerOf(response.status, null, null, null) },
-				);
-			}
-			if (result.status === 'REFUSED') {
-				throw new MailRefused('send: bumail refused the message (REFUSED)', {
-					cause: answerOf(response.status, 'SEND_REFUSED', null, null),
-				});
-			}
-			return { messageId: id };
+			return classifyAnswer(response, body);
 		},
 	};
 }

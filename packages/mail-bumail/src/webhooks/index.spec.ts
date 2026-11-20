@@ -4,7 +4,7 @@ import {
 	createBumailWebhook,
 	type InboundEmail,
 	parseInboundEmail,
-} from './webhooks';
+} from './index';
 
 const SECRET = `whsec_${btoa('0123456789abcdef0123456789abcdef')}`;
 const OLD_SECRET = `whsec_${btoa('fedcba9876543210fedcba9876543210')}`;
@@ -261,6 +261,24 @@ describe('verify, the signature', () => {
 			);
 			expect(error).toBeInstanceOf(TypeError);
 		}
+	});
+});
+
+describe('a Request whose body was already read', () => {
+	test('is a TypeError naming the cause, not a signature refusal', async () => {
+		const { headers, body } = await signed(outbound('email.delivered'));
+		const request = new Request('https://app.acme.test/hook', {
+			method: 'POST',
+			headers,
+			body,
+		});
+		await request.text();
+		const error = await webhook.verify(request).then(
+			() => null,
+			(e: unknown) => e,
+		);
+		expect(error).toBeInstanceOf(TypeError);
+		expect((error as TypeError).message).toContain('already read');
 	});
 });
 

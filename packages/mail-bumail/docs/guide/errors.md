@@ -21,8 +21,8 @@ message because it may quote an address).
 know, an HTTP error, an unreachable server, a timeout, a non-JSON answer and an
 answer with no id.
 
-`SEND_RATE_LIMITED` and an HTTP `429` are failures carrying `retryAfterMs`,
-read from `extensions.retryAfter` (seconds) or the `Retry-After` header
+`SEND_RATE_LIMITED` and a bare HTTP `429` are the only failures that carry
+`retryAfterMs` on the error itself, where `withRetry` reads it, taken from `extensions.retryAfter` (seconds) or the `Retry-After` header
 (seconds or an HTTP date):
 
 ```ts
@@ -30,6 +30,10 @@ import { withRetry } from '@softistx/mail';
 
 await withRetry(() => mailer.send(message)); // waits as long as bumail asked
 ```
+
+Any other code keeps what bumail said in `cause.retryAfterMs` only:
+`SEND_QUOTA_EXCEEDED` can be hours away (the next quota window), so
+`withRetry` must not sleep on it. Read `cause` and decide.
 
 ## TypeError at wiring
 
