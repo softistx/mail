@@ -199,7 +199,7 @@ Every package is `1.x`, and follows the policies of
   the next major together, in one release.
 - **TypeScript peer**: `^6.0.3 || ^7.0.0` for `@softistx/mail`, `-smtp`, `-resend` and `-config`. The Vue template packages (`-i18n`, `-ui`, `-presets`) stay `^6.0.3` until vue-tsc supports TypeScript 7: vue-tsc 3.3.11 and 3.3.13 (last tried 2026-10-14, TypeScript 7.0.2) both fail `bun run typecheck:templates` with `Error [ERR_PACKAGE_PATH_NOT_EXPORTED]: Package subpath './lib/tsc' is not defined by "exports"` (`resolveTscPath` in `vue-tsc/index.js`). Retry on the next vue-tsc release.
 - **Each README names its Node floor**, next to its peers; there is no
-  `engines` field. `@softistx/mail`, `-smtp` and `-resend` run on Node `>=20`;
+  `engines` field. `@softistx/mail`, `-smtp`, `-resend` and `-bumail` run on Node `>=20`;
   the four build-time packages run wherever `maizzle build` does — Node
   `^22.22.3`, `^24.15.0` or `>=26`, the range Maizzle 6's own dependencies
   (`postcss-merge-longhand`) require. CI checks both floors.
@@ -256,7 +256,7 @@ they are built.
 | `@softistx/mail-i18n` | in the Maizzle project | The i18n plugin: ICU catalogues, `t()` in templates, one output per locale, the manifest; `createTranslator` |
 | `@softistx/mail-ui` | in the Maizzle project | The `Nx*` components in the style of `@nxgt/material-vue`, its theme, the shared messages |
 | `@softistx/mail-presets` | in the Maizzle project | Seventeen ready e-mails (templates and `en`/`fr` messages) for `i18n({ templates, catalogues })`, and their built HTML as samples |
-| `@softistx/mail-smtp`, `@softistx/mail-resend`, … | at run time | One transport each, implementing the port, passing the conformance suite |
+| `@softistx/mail-smtp`, `@softistx/mail-resend`, `@softistx/mail-bumail`, … | at run time | One transport each, implementing the port, passing the conformance suite |
 
 `@nxgt/janus-mail` lives in `nxgt-janus`: a Maizzle project built with these
 packages.
@@ -343,7 +343,7 @@ through untouched, and never branches or computes on it
   it once the lockfile no longer needs it.
 - **A subpath that says it runs anywhere lists itself under
   `nxgt.noNodeBuiltins`** in its package's `package.json`: `@softistx/mail`'s
-  `.` and `./conformance`, `@softistx/mail-resend`'s `.`. `verify:artifacts`
+  `.` and `./conformance`, `@softistx/mail-resend`'s `.`, `@softistx/mail-bumail`'s `.` and `./webhooks`. `verify:artifacts`
   follows each one's imports through the installed tarball, shared chunks
   included, and fails on a built-in (`node:*`, a bare `fs`, `bun:*`). Node and
   Bun load such an import, so nothing else notices it; an edge runtime

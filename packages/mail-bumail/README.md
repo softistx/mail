@@ -1,0 +1,131 @@
+# @softistx/mail-bumail
+
+A [bumail](https://github.com/softistx/bumail) transport for
+[`@softistx/mail`](https://github.com/softistx/nxgt-mail/tree/develop/packages/mail),
+over `fetch`, with no SDK and no dependency. It sends each message through
+bumail's GraphQL `sendEmail` mutation, throws the `MailFailure` and
+`MailRefused` of its `@softistx/mail` peer so `instanceof` holds whichever
+transport is wired, and passes the `@softistx/mail/conformance` suite against a
+local server answering as bumail's API does. Its `/webhooks` subpath verifies
+bumail's signed webhooks.
+
+```ts
+import { createBumailMailer } from '@softistx/mail-bumail';
+
+const mailer = createBumailMailer({
+	url: 'https://mail.acme.test/graphql',
+	key: process.env.BUMAIL_KEY ?? '',
+	from: { name: 'Acme', address: 'noreply@acme.test' },
+});
+
+const { messageId } = await mailer.send({
+	to: 'ada@example.com',
+	subject: 'Confirm your address',
+	html: '<p>…</p>',
+	text: '…',
+}); // bumail's send id — or it throws
+```
+
+## Install
+
+```sh
+bun add @softistx/mail-bumail @softistx/mail
+```
+
+Peers, both required:
+
+- `@softistx/mail` (`^1`) — the port, the errors and the checks. One copy in your
+  tree, so `error instanceof MailFailure` holds.
+- `typescript` (6 or 7). Bundler resolution (`"moduleResolution": "bundler"`) is
+  what is supported and tested.
+
+It runs wherever `fetch` and Web Crypto do — Node `>=20`, Bun, Deno, an edge
+runtime — and imports no Node built-in, in `.` and in `./webhooks`.
+
+## Exports
+
+| Export | What it is |
+| --- | --- |
+| `createBumailMailer(options)` | A `Mailer` that sends each message with the `sendEmail` mutation |
+| `BumailMailerOptions` | `{ url, key, from?, fetch?, timeoutMs? }` |
+| `BumailErrorCode`, `BumailAnswer` | The codes bumail refuses with, and the shape of the `cause` of an error it answered |
+| `formatAddress(address)` | An `Address` as `sendEmail` reads it: bare, or `"name" <address>` with the name quoted |
+| `@softistx/mail-bumail/webhooks` | `createBumailWebhook`, `parseInboundEmail` and their types, see below |
+
+## Options
+
+| Option | Type | Default | |
+| --- | --- | --- | --- |
+| `url` | `string` | required | The GraphQL endpoint, `http(s)://…/graphql` |
+| `key` | `string` | required | The API key, sent as `Authorization: Bearer <key>` |
+| `from` | `Address` | none | The sender of a message that names none |
+| `fetch` | `(url, init) => Promise<Response>` | the global `fetch` | For a proxy agent, or a test |
+| `timeoutMs` | `number` | `30000` | A send taking longer fails with `MailFailure`. At most `2147483647` |
+
+## Errors
+
+A refusal means the message itself cannot go as it is; a failure means try
+again, or fix the wiring.
+
+```ts
+import { MailFailure, MailRefused } from '@softistx/mail';
+
+try {
+	await mailer.send(message);
+} catch (error) {
+	if (error instanceof MailRefused) {
+		// SEND_DOMAIN_UNVERIFIED, SEND_TOO_LARGE, SEND_RECIPIENTS_SUPPRESSED, …
+		console.error((error.cause as { code: string }).code);
+	} else if (error instanceof MailFailure) {
+		// outage, timeout, SEND_RATE_LIMITED (retryAfterMs on cause), SEND_QUOTA_EXCEEDED, bad key
+	}
+}
+```
+
+`withRetry` of `@softistx/mail` reads the wait bumail asked for from the failure.
+
+What this transport refuses before sending, because `sendEmail` has no field
+for it: a message's `scheduledAt` (bumail sends at once; send when due) and an
+attachment's `contentId` (inline images). A message's `tags` are not sent.
+`sendBatch` is sequential: it sends one message after the other.
+
+## Webhooks
+
+```ts
+import { createBumailWebhook } from '@softistx/mail-bumail/webhooks';
+
+const webhook = createBumailWebhook({ secret: process.env.BUMAIL_WEBHOOK_SECRET ?? '' });
+
+export async function POST(request: Request) {
+	const event = await webhook.verify(request); // MailEvent | null, or throws MailWebhookRefused
+	if (event !== null) await record(event);
+	return new Response(null, { status: 204 });
+}
+```
+
+The signature is the Standard Webhooks one (`webhook-id`, `webhook-timestamp`,
+`webhook-signature`, `whsec_` secrets, a 5-minute tolerance, several secrets
+during a rotation). `email.delivered`, `email.deferred` and `email.bounced`
+become `delivered`, `delayed` and `bounced`. `email.received` is not a delivery
+event: `verify` answers `null` and `verifyInbound(request)` answers the typed
+`InboundEmail`.
+
+## Type safety, counted
+
+**Nine plausible mistakes, nine refused** at compile time, each measured by a
+`@ts-expect-error` in
+[`test/types/refusals.ts`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-bumail/test/types/refusals.ts):
+no `key`, no `url`, a `key` that may be `undefined`, `timeoutMs` as a duration
+string, a `retries` option, the send id read as always present, a webhook
+without a `secret`, `verify` given a parsed body, and a `MailWebhookErrorCode`
+the union does not declare.
+
+## Documentation
+
+- [The guides](docs/README.md) — setup, errors, webhooks, testing.
+- [Troubleshooting](docs/troubleshooting.md) — an error message, its cause and its fix.
+- [Roadmap](docs/roadmap.md) — what is next, and what is not planned.
+
+## Licence
+
+MIT
