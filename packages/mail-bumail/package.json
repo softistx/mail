@@ -1,0 +1,68 @@
+{
+	"name": "@softistx/mail-bumail",
+	"version": "0.0.0",
+	"description": "A bumail transport for @softistx/mail over its GraphQL sendEmail mutation, with no SDK, plus a verifier for its signed delivery webhooks: it throws the MailFailure and MailRefused of its @softistx/mail peer, and passes the conformance suite.",
+	"license": "MIT",
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"files": [
+		"dist",
+		"docs",
+		"README.md",
+		"package.json",
+		"LICENSE"
+	],
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js",
+			"default": "./dist/index.js"
+		},
+		"./webhooks": {
+			"types": "./dist/webhooks/index.d.ts",
+			"import": "./dist/webhooks/index.js",
+			"default": "./dist/webhooks/index.js"
+		},
+		"./package.json": "./package.json"
+	},
+	"keywords": [
+		"email",
+		"transactional",
+		"mailer",
+		"bumail",
+		"typescript"
+	],
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/softistx/nxgt-mail.git",
+		"directory": "packages/mail-bumail"
+	},
+	"publishConfig": {
+		"registry": "https://registry.npmjs.org",
+		"access": "public"
+	},
+	"scripts": {
+		"build": "bun run ../../build.ts",
+		"test": "bun test src",
+		"typecheck": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"@softistx/mail": "workspace:*",
+		"@types/bun": "^1.4.3"
+	},
+	"peerDependencies": {
+		"@softistx/mail": "workspace:^",
+		"typescript": "^6.0.3 || ^7.0.0"
+	},
+	"nxgt": {
+		"entrypoints": [
+			"src/index.ts",
+			"src/webhooks/index.ts"
+		],
+		"noNodeBuiltins": [
+			".",
+			"./webhooks"
+		]
+	}
+}

@@ -58,7 +58,7 @@ Public on npmjs; a registry that proxies npmjs keeps working.
 bun add @softistx/mail @softistx/mail-config @softistx/mail-i18n @softistx/mail-ui @softistx/mail-presets @maizzle/framework @maizzle/tailwindcss vue
 ```
 
-Then a transport, `@softistx/mail-smtp` or `@softistx/mail-resend`; each package's
+Then a transport, `@softistx/mail-smtp`, `@softistx/mail-resend` or `@softistx/mail-bumail`; each package's
 README lists its peers.
 
 | Package | Role |
@@ -69,6 +69,7 @@ README lists its peers.
 | [`@softistx/mail-presets`](./packages/mail-presets) | Seventeen ready e-mails — verify-email, reset-password, sign-in-code, magic-link, welcome, invitation… — in `en` and `fr`, built by your project with your brand; [built samples](./packages/mail-presets/samples) |
 | [`@softistx/mail-ui`](./packages/mail-ui) | E-mail components in the style of `@nxgt/material-vue`, its theme, and the shared messages |
 | [`@softistx/mail-resend`](./packages/mail-resend) | A Resend transport over `fetch`, with no SDK and no dependency |
+| [`@softistx/mail-bumail`](./packages/mail-bumail) | A bumail transport over `fetch` (GraphQL `sendEmail`), and its signed webhook verifier |
 | [`@softistx/mail-smtp`](./packages/mail-smtp) | An SMTP transport on the `nodemailer` you install |
 
 ## Contributing
