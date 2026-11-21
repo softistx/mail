@@ -90,9 +90,9 @@ async function readPackages(): Promise<Pkg[]> {
  *     plus a `bun.lock` entry no manifest declared and `bun install` kept
  *     re-creating. A package self-references through its `name` and `exports`.
  *   - a **package whose `publishConfig` is not exactly
- *     `{ registry: "https://registry.npmjs.org", access: "public" }`**
+ *     `{ registry: "https://registry.npmjs.org", access: "restricted" }`**
  *     (owner, 2026-11-19). `bun publish` reads the manifest, not the
- *     changeset config's `access`: every package is public on npmjs and
+ *     changeset config's `access`: every package is private on npmjs and
  *     nowhere else.
  *   - a **license other than MIT, or no `LICENSE` in the tarball**. npm only
  *     ships the `LICENSE` in the package's own directory, never the root's.
@@ -129,7 +129,7 @@ export async function manifestProblems(
 			if (meta[peer]?.optional || own.has(peer)) continue;
 			const res = await fetch(
 				`https://registry.npmjs.org/${peer.replace('/', '%2F')}`,
-				{ method: 'HEAD' },
+				{ method: 'HEAD', headers: npmAuth() },
 			).catch(() => null);
 			if (!res?.ok) {
 				problems.push(
@@ -164,11 +164,11 @@ export function accessProblems(manifest: Record<string, unknown>): string[] {
 	const problems: string[] = [];
 	if (
 		config?.registry !== 'https://registry.npmjs.org' ||
-		config.access !== 'public'
+		config.access !== 'restricted'
 	) {
 		problems.push(
-			`${name}: publishConfig must be { registry: "https://registry.npmjs.org", access: "public" }; ` +
-				'every package is public on npmjs',
+			`${name}: publishConfig must be { registry: "https://registry.npmjs.org", access: "restricted" }; ` +
+				'every package is private on npmjs',
 		);
 	}
 	if (manifest.private === true) {
@@ -507,7 +507,7 @@ async function main(): Promise<void> {
 				}
 				const res = await fetch(
 					`https://registry.npmjs.org/${peer.replace('/', '%2F')}`,
-					{ method: 'HEAD' },
+					{ method: 'HEAD', headers: npmAuth() },
 				).catch(() => null);
 				if (res?.ok) optionalPeers[peer] = range;
 			}
@@ -713,4 +713,10 @@ async function main(): Promise<void> {
 
 if (import.meta.main) {
 	await main();
+}
+
+/** A private package answers 404 without the token: send it when set. */
+function npmAuth(): Record<string, string> {
+	const token = process.env['NPM_TOKEN'] ?? process.env['NPM_SOFTISTX_READ_TOKEN'];
+	return token ? { authorization: `Bearer ${token}` } : {};
 }
