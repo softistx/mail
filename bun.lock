@@ -54,7 +54,7 @@
     },
     "packages/mail-bumail": {
       "name": "@softistx/mail-bumail",
-      "version": "0.0.0",
+      "version": "1.0.0",
       "devDependencies": {
         "@softistx/mail": "workspace:*",
         "@types/bun": "^1.4.3",
