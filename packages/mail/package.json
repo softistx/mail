@@ -55,7 +55,7 @@
 	],
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/softistx/nxgt-mail.git",
+		"url": "git+https://github.com/softistx/mail.git",
 		"directory": "packages/mail"
 	},
 	"publishConfig": {

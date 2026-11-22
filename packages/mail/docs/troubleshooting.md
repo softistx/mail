@@ -1801,7 +1801,7 @@ HTML at send time.
 `defineMailConfig`'s base turns the text part on, laid out in paragraphs.
 Leave `plaintext` out rather than writing `plaintext: true`: `true` replaces
 the base's options, and the text part runs onto one line again — see
-[@softistx/mail-config's troubleshooting](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-config/docs/troubleshooting.md#the-plain-text-part-is-one-long-line-again).
+[@softistx/mail-config's troubleshooting](https://github.com/softistx/mail/blob/develop/packages/mail-config/docs/troubleshooting.md#the-plain-text-part-is-one-long-line-again).
 
 ### `Could not resolve "node:fs"`, or `No such module "node:fs"`, on an edge runtime
 
@@ -2442,6 +2442,6 @@ Each names the field the mapping got wrong:
 A `conformance:` failure against `referenceMailerHarness()`, or a `send: …`
 refusal of a message this page says is valid, is a bug in this package.
 Open an issue on
-[`softistx/nxgt-mail`](https://github.com/softistx/nxgt-mail/issues) with the
+[`softistx/mail`](https://github.com/softistx/mail/issues) with the
 message, the package version and the smallest message or harness that
 reproduces it — with example addresses, never real ones.

@@ -231,7 +231,7 @@ describe('readPackages', () => {
 
 describe('the docs a release publishes', () => {
 	const tag =
-		'https://raw.githubusercontent.com/softistx/nxgt-mail/refs/tags/@softistx/mail-ui@0.2.0/';
+		'https://raw.githubusercontent.com/softistx/mail/refs/tags/@softistx/mail-ui@0.2.0/';
 
 	test('pinDocs points every raw file on develop at the release tag', () => {
 		expect(
@@ -274,7 +274,7 @@ describe('the docs a release publishes', () => {
 		expect(docs.length).toBeGreaterThan(7);
 		for (const rel of docs) {
 			const text = await readFile(join(root, rel), 'utf8');
-			if (text.includes('softistx/nxgt-mail/refs/tags/')) pinned.push(rel);
+			if (text.includes('softistx/mail/refs/tags/')) pinned.push(rel);
 		}
 		expect(pinned).toEqual([]);
 	});

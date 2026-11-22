@@ -7,7 +7,7 @@ import { join } from 'node:path';
  * the pictures of the version it describes instead.
  */
 export const DEVELOP_FILES =
-	'https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/';
+	'https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/';
 
 /**
  * `text` with every link to a raw file on `develop` pinned to the release
@@ -16,7 +16,7 @@ export const DEVELOP_FILES =
 export function pinDocs(text: string, name: string, version: string): string {
 	return text.replaceAll(
 		DEVELOP_FILES,
-		`https://raw.githubusercontent.com/softistx/nxgt-mail/refs/tags/${name}@${version}/`,
+		`https://raw.githubusercontent.com/softistx/mail/refs/tags/${name}@${version}/`,
 	);
 }
 

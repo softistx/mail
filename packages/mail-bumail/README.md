@@ -1,7 +1,7 @@
 # @softistx/mail-bumail
 
 A [bumail](https://github.com/softistx/bumail) transport for
-[`@softistx/mail`](https://github.com/softistx/nxgt-mail/tree/develop/packages/mail),
+[`@softistx/mail`](https://github.com/softistx/mail/tree/develop/packages/mail),
 over `fetch`, with no SDK and no dependency. It sends each message through
 bumail's GraphQL `sendEmail` mutation, throws the `MailFailure` and
 `MailRefused` of its `@softistx/mail` peer so `instanceof` holds whichever
@@ -112,13 +112,13 @@ become `delivered`, `delayed` and `bounced`. `email.received` is not a delivery
 event: `verify` answers `null` and `verifyInbound(request)` answers the typed
 `InboundEmail`. A bounce has an empty `envelope.from` (the null reverse-path)
 and an attachment the e-mail does not name has an empty `filename`: see
-[Inbound e-mail](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-bumail/docs/guide/webhooks.md#inbound-e-mail).
+[Inbound e-mail](https://github.com/softistx/mail/blob/develop/packages/mail-bumail/docs/guide/webhooks.md#inbound-e-mail).
 
 ## Type safety, counted
 
 **Nine plausible mistakes, nine refused** at compile time, each measured by a
 `@ts-expect-error` in
-[`test/types/refusals.ts`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-bumail/test/types/refusals.ts):
+[`test/types/refusals.ts`](https://github.com/softistx/mail/blob/develop/packages/mail-bumail/test/types/refusals.ts):
 no `key`, no `url`, a `key` that may be `undefined`, `timeoutMs` as a duration
 string, a `retries` option, the send id read as always present, a webhook
 without a `secret`, `verify` given a parsed body, and a `MailWebhookErrorCode`

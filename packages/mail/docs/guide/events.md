@@ -125,9 +125,9 @@ runs the whole port against a transport — see the
 
 ## See also
 
-- [`@softistx/mail-resend/webhooks`](https://github.com/softistx/nxgt-mail/tree/develop/packages/mail-resend#webhooks--delivery-events) —
+- [`@softistx/mail-resend/webhooks`](https://github.com/softistx/mail/tree/develop/packages/mail-resend#webhooks--delivery-events) —
   verifies Resend's signature and answers `MailEvent`.
 - SMTP has no webhooks of its own: an SMTP relay reports delivery through the
   MTA's own logs, or a bounce back to the envelope sender as a DSN
   (delivery status notification) e-mail — out of scope here; see
-  [`@softistx/mail-smtp`'s roadmap](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-smtp/docs/roadmap.md).
+  [`@softistx/mail-smtp`'s roadmap](https://github.com/softistx/mail/blob/develop/packages/mail-smtp/docs/roadmap.md).

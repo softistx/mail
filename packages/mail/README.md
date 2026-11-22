@@ -20,9 +20,9 @@ const { messageId } = await mailer.send({
 ```
 
 In production, `mailer` comes from a transport:
-[`@softistx/mail-smtp`](https://github.com/softistx/nxgt-mail/tree/develop/packages/mail-smtp)
+[`@softistx/mail-smtp`](https://github.com/softistx/mail/tree/develop/packages/mail-smtp)
 on your nodemailer, or
-[`@softistx/mail-resend`](https://github.com/softistx/nxgt-mail/tree/develop/packages/mail-resend)
+[`@softistx/mail-resend`](https://github.com/softistx/mail/tree/develop/packages/mail-resend)
 over `fetch`.
 
 > **1.x.** Semantic versioning: a breaking change waits for the next major,
@@ -391,7 +391,7 @@ different moment is a different message. See
 
 Cancel a send Resend already accepted with the mailer's own `cancel(messageId)`,
 or move it to a new time with `reschedule(messageId, scheduledAt)` — see
-[`@softistx/mail-resend`](https://github.com/softistx/nxgt-mail/tree/develop/packages/mail-resend#cancel-and-reschedule).
+[`@softistx/mail-resend`](https://github.com/softistx/mail/tree/develop/packages/mail-resend#cancel-and-reschedule).
 
 ### One-click unsubscribe — `listUnsubscribe`
 
@@ -500,7 +500,7 @@ accept that. An event type a package does not map is `null`, never a throw;
 a webhook request that cannot be trusted throws `MailWebhookRefused`
 (`INVALID_SIGNATURE`, `EXPIRED_TIMESTAMP`), so a handler answers `401`. See
 [Delivery events](docs/guide/events.md) for the shape, and
-[`@softistx/mail-resend/webhooks`](https://github.com/softistx/nxgt-mail/tree/develop/packages/mail-resend#webhooks--delivery-events)
+[`@softistx/mail-resend/webhooks`](https://github.com/softistx/mail/tree/develop/packages/mail-resend#webhooks--delivery-events)
 for verifying Resend's.
 
 ### Errors — switch on `code`
@@ -776,7 +776,7 @@ gives a test file `describe` and `it` as bare identifiers, not on `globalThis`.
 
 **36 plausible mistakes, 36 refused** at compile time, each measured by a
 `@ts-expect-error` in
-[`test/types/refusals.ts`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/test/types/refusals.ts)
+[`test/types/refusals.ts`](https://github.com/softistx/mail/blob/develop/packages/mail/test/types/refusals.ts)
 that fails the typecheck the moment it stops holding:
 
 1. A `MailMessage` without `to`.
@@ -877,9 +877,9 @@ the correct call is a bug.
   its fix.
 - [Roadmap](docs/roadmap.md) — what is next, and what is deliberately not
   planned.
-- [Vocabulary](https://github.com/softistx/nxgt-mail/blob/develop/docs/vocabulary.md)
+- [Vocabulary](https://github.com/softistx/mail/blob/develop/docs/vocabulary.md)
   — the words these pages use, defined once.
-- [The starter](https://github.com/softistx/nxgt-mail/tree/develop/examples/starter)
+- [The starter](https://github.com/softistx/mail/tree/develop/examples/starter)
   — a Maizzle project that builds, renders and sends one e-mail, to copy.
 
 ## Licence

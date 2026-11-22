@@ -263,7 +263,7 @@ In `fr` it may leave `{brand}` out, and never use an argument `en` does not
 declare. To change what a template passes, replace the template. The keys of
 every preset are in [The e-mails](emails.md), and the merge rules in
 `@softistx/mail-i18n`'s
-[Catalogues](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/guide/catalogues.md#catalogues-from-a-package).
+[Catalogues](https://github.com/softistx/mail/blob/develop/packages/mail-i18n/docs/guide/catalogues.md#catalogues-from-a-package).
 
 ## `ui()` and `uiCatalogues` are required
 
@@ -276,7 +276,7 @@ every footer. So:
   are installed under `node_modules`, where Maizzle resolves no tag: `ui()`
   resolves them — your `components/` first, then its `Nx*` components, then
   Maizzle's built-ins (see its
-  [Components from a package](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-ui/docs/guide/plugin.md#components-from-a-package)).
+  [Components from a package](https://github.com/softistx/mail/blob/develop/packages/mail-ui/docs/guide/plugin.md#components-from-a-package)).
   Without it, every preset renders empty and the build fails:
 
 ```text
@@ -384,7 +384,7 @@ presets({ only: [] });
 
 Four more come from `i18n()`'s `templates` option, when the config loads —
 see `@softistx/mail-i18n`'s
-[Templates from a package](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/guide/templates.md#templates-from-a-package):
+[Templates from a package](https://github.com/softistx/mail/blob/develop/packages/mail-i18n/docs/guide/templates.md#templates-from-a-package):
 
 | Message | When |
 | --- | --- |
@@ -395,13 +395,13 @@ see `@softistx/mail-i18n`'s
 
 Every other failure is the build's, from the catalogues or the templates, and
 is in `@softistx/mail-i18n`'s
-[Troubleshooting](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/troubleshooting.md).
+[Troubleshooting](https://github.com/softistx/mail/blob/develop/packages/mail-i18n/docs/troubleshooting.md).
 
 ## See also
 
 - [The e-mails](emails.md) — each preset's placeholders, subject and messages.
 - `@softistx/mail-ui`'s
-  [plugin](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-ui/docs/guide/plugin.md)
+  [plugin](https://github.com/softistx/mail/blob/develop/packages/mail-ui/docs/guide/plugin.md)
   — the brand and the theme the presets are built with.
-- [Samples](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/README.md)
+- [Samples](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/README.md)
   — every preset, built.

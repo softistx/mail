@@ -977,7 +977,7 @@ anything is attempted.
 
 | Transport | What `sendBatch` does |
 | --- | --- |
-| `@softistx/mail-resend` | Calls Resend's `POST /emails/batch`, up to 100 messages per request — see [`@softistx/mail-resend`'s guide](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-resend/docs/guide/setup.md#sendbatch) |
+| `@softistx/mail-resend` | Calls Resend's `POST /emails/batch`, up to 100 messages per request — see [`@softistx/mail-resend`'s guide](https://github.com/softistx/mail/blob/develop/packages/mail-resend/docs/guide/setup.md#sendbatch) |
 | `@softistx/mail-smtp` | No batching of its own: falls back to sending each message in turn over `send` — one by one, over whatever connection the transporter you configured pools |
 | a `Mailer` with no `sendBatch` | The same fallback: one `send` per message, in order |
 
@@ -1084,7 +1084,7 @@ transport changed.
 | Transport | Effect |
 | --- | --- |
 | `createMemoryMailer()` | Accepts it and records it on the message in `mailer.sent`. Included in the idempotency fingerprint: the same key rescheduled to a different moment is a `MailRefused`, as a different message under that key always is |
-| `@softistx/mail-resend` | Sent as Resend's `scheduled_at`, ISO 8601 (`message.scheduledAt.toISOString()`). Resend answers an id right away; the e-mail itself goes out later. Cancel it with the mailer's own `cancel(messageId)`, or move it with `reschedule(messageId, scheduledAt)` — see [`@softistx/mail-resend`'s guide](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-resend/docs/guide/setup.md#cancel-and-reschedule) |
+| `@softistx/mail-resend` | Sent as Resend's `scheduled_at`, ISO 8601 (`message.scheduledAt.toISOString()`). Resend answers an id right away; the e-mail itself goes out later. Cancel it with the mailer's own `cancel(messageId)`, or move it with `reschedule(messageId, scheduledAt)` — see [`@softistx/mail-resend`'s guide](https://github.com/softistx/mail/blob/develop/packages/mail-resend/docs/guide/setup.md#cancel-and-reschedule) |
 | `@softistx/mail-smtp` | Refused with `MailRefused`: `send: scheduledAt is not supported — SMTP has no way to schedule a send, and sending it now would be wrong`. SMTP has no notion of a later send, and sending it at once instead would silently ignore what was asked |
 
 **A transport that cannot schedule must refuse the message, never send it at

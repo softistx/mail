@@ -3,7 +3,7 @@
 The [README](../README.md) shows that it works; these pages show how, one area
 at a time, with an example for every option. The words they use — e-mail,
 mailer, transport, hand-over, refusal, failure — are defined once, in the
-[vocabulary](https://github.com/softistx/nxgt-mail/blob/develop/docs/vocabulary.md).
+[vocabulary](https://github.com/softistx/mail/blob/develop/docs/vocabulary.md).
 
 | Page | Read it when |
 | --- | --- |

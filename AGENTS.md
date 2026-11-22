@@ -1,6 +1,6 @@
 # AGENTS.md
 
-`nxgt-mail` cuts the boilerplate of a **Maizzle 6 project** of transactional
+`mail` cuts the boilerplate of a **Maizzle 6 project** of transactional
 e-mails, and translates it. A developer keeps a normal Maizzle project — the
 official starter: `emails/`, `public/`, `maizzle serve`, `maizzle build` — and
 adds three packages: a base config (`@softistx/mail-config`), shared components and
@@ -502,7 +502,7 @@ is how he does it. An agent runs it only with `--dry-run`, never against a
 real transport.
 
 **A picture's URL points at `develop`, never at a tag written by hand**:
-`https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/…`,
+`https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/…`,
 in a README and in `docs/`. GitHub then shows the latest pictures, and
 `scripts/publish.ts` pins every such URL to the release tag
 (`@softistx/mail-ui@0.2.0`, the tag `publish.yml` runs from) in the

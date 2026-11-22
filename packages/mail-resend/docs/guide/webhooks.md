@@ -118,7 +118,7 @@ signature verify during the overlap.
 
 ## See also
 
-- [`@softistx/mail`'s guide to delivery events](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/events.md) —
+- [`@softistx/mail`'s guide to delivery events](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/events.md) —
   the full `MailEvent` shape, and `checkMailEvent` for a second provider's
   mapping.
 - [Errors](errors.md) — `send`'s own `MailFailure`/`MailRefused`, unrelated to

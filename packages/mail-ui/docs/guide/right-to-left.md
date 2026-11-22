@@ -23,7 +23,7 @@ lays itself out for the direction that locale reads in.
 
 `@softistx/mail-i18n` derives each locale's direction and gives it to the
 template as `dir`, beside `locale` — see its
-[README](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/README.md#usage).
+[README](https://github.com/softistx/mail/blob/develop/packages/mail-i18n/README.md#usage).
 `@softistx/mail-ui`'s own `dirOf`
 (`components/ui.ts`) reads that global when `@softistx/mail-i18n` is listed, and
 otherwise falls back to the same small list of right-to-left scripts, keyed
@@ -119,7 +119,7 @@ affected fixture template.
 
 ## See also
 
-- [`@softistx/mail-i18n`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/README.md) —
+- [`@softistx/mail-i18n`](https://github.com/softistx/mail/blob/develop/packages/mail-i18n/README.md) —
   `locales`, `dir`, `localeDirection`.
 - [Components](components.md) — every `Nx*` component.
 - [Dark mode](dark-mode.md) — the other build-time/runtime split a mail

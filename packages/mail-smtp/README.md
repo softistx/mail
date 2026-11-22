@@ -1,6 +1,6 @@
 # @softistx/mail-smtp
 
-An SMTP transport for [`@softistx/mail`](https://github.com/softistx/nxgt-mail/tree/develop/packages/mail),
+An SMTP transport for [`@softistx/mail`](https://github.com/softistx/mail/tree/develop/packages/mail),
 on the [`nodemailer`](https://nodemailer.com) you install and configure. It
 throws the `MailFailure` and `MailRefused` of its `@softistx/mail` peer, so
 `instanceof` holds whichever transport is wired, and it passes the
@@ -95,7 +95,7 @@ await mailer.send({
 - For marketing mail, build `List-Unsubscribe` and `List-Unsubscribe-Post`
   with `listUnsubscribe` from `@softistx/mail` rather than by hand; your relay, or
   nodemailer's `dkim` option, must DKIM-sign them — see
-  [one-click unsubscribe](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md#one-click-unsubscribe).
+  [one-click unsubscribe](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/sending.md#one-click-unsubscribe).
 - The parts are strings and the attachments bytes: nodemailer is told never
   to read a file or a URL (`disableFileAccess`, `disableUrlAccess`).
 - `idempotencyKey` is ignored: SMTP has no such mechanism, so a message sent
@@ -224,9 +224,9 @@ time. What happened next — delivered, bounced, deferred — lives in the
 back as a **DSN** (delivery status notification, RFC 3464): a bounce e-mail
 sent to the envelope sender, which your application would have to receive
 and parse itself, out of scope here. A provider transport that has a
-webhook — [`@softistx/mail-resend/webhooks`](https://github.com/softistx/nxgt-mail/tree/develop/packages/mail-resend#webhooks--delivery-events) —
+webhook — [`@softistx/mail-resend/webhooks`](https://github.com/softistx/mail/tree/develop/packages/mail-resend#webhooks--delivery-events) —
 answers `@softistx/mail`'s neutral `MailEvent` instead; see
-[its guide to delivery events](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/events.md).
+[its guide to delivery events](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/events.md).
 
 ## Traps
 
@@ -277,7 +277,7 @@ an envelope recipient no check saw: `checkMessage` refuses `To`, `Cc`, `Bcc`,
 
 **6 plausible mistakes, 6 refused** at compile time, each measured by a
 `@ts-expect-error` in
-[`test/types/refusals.ts`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-smtp/test/types/refusals.ts)
+[`test/types/refusals.ts`](https://github.com/softistx/mail/blob/develop/packages/mail-smtp/test/types/refusals.ts)
 that fails the typecheck the moment it stops holding:
 
 1. No `transporter`.
@@ -298,7 +298,7 @@ The same file holds the calls that must keep compiling — among them what
   its fix.
 - [Roadmap](docs/roadmap.md) — what is next, and what is deliberately not
   planned.
-- [Vocabulary](https://github.com/softistx/nxgt-mail/blob/develop/docs/vocabulary.md)
+- [Vocabulary](https://github.com/softistx/mail/blob/develop/docs/vocabulary.md)
   — the words these pages use, defined once.
 
 ## Licence

@@ -5,7 +5,7 @@ Two different things to test, with two different tools:
 - **An application that sends e-mail.** Do not start an SMTP server: wire
   `createMemoryMailer()` from `@softistx/mail` in the tests, read its outbox, and
   make a send fail with `failNext()`. See
-  [`@softistx/mail` — testing](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/testing.md).
+  [`@softistx/mail` — testing](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/testing.md).
 - **This transport, against a real SMTP server.** A local
   [`smtp-server`](https://nodemailer.com/extras/smtp-server/) receives, and
   [`mailparser`](https://nodemailer.com/extras/mailparser/) reads back what
@@ -148,7 +148,7 @@ a refusal a `MailRefused`, and the next send goes through.
 ## Beyond the suite
 
 The package's own specs
-([`src/index.spec.ts`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-smtp/src/index.spec.ts))
+([`src/index.spec.ts`](https://github.com/softistx/mail/blob/develop/packages/mail-smtp/src/index.spec.ts))
 add what the suite does not ask of every transport:
 
 - a server that is not listening ends in `MailFailure`, `ESOCKET` on `cause`;
@@ -202,6 +202,6 @@ test('hands the parts over as strings', async () => {
 
 ## See also
 
-- [`@softistx/mail` — writing a transport](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/transports.md)
+- [`@softistx/mail` — writing a transport](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/transports.md)
   — the contract, the harness and every case.
 - [Errors](errors.md) — the mapping these tests pin down.

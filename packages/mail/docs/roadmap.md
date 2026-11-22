@@ -66,13 +66,13 @@ Nothing yet.
 The last ten, newest first, each with the version it came in. Everything
 before is in the [CHANGELOG](../CHANGELOG.md).
 
-- **A console mailer, v1.6.0** ([#158](https://github.com/softistx/nxgt-mail/issues/158)) —
+- **A console mailer, v1.6.0** ([#158](https://github.com/softistx/mail/issues/158)) —
   `createConsoleMailer` prints each mail in development and hides the tokens
   of links outside it; `redactTokens` is exported beside it.
 - **Optional variables, v1.5.0** — a variable a template gave a default may be left
   out of `render`, which shows the default of the locale; the renderer reads
   manifest format 2.
-- **Recolour a prebuilt e-mail, v1.4.0** ([#149](https://github.com/softistx/nxgt-mail/issues/149)) —
+- **Recolour a prebuilt e-mail, v1.4.0** ([#149](https://github.com/softistx/mail/issues/149)) —
   `@softistx/mail/brand-color` fills the colour slots of a mail built with
   `brand.color: BRAND_COLOR_AT_SEND`, so a package ships one build for any
   brand colour.

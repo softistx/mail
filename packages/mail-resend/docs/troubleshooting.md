@@ -18,7 +18,7 @@ How the messages are shaped:
 
 A `send: …` message not on this page comes from `checkMessage` in
 `@softistx/mail` — a message no transport hands over. See
-[its troubleshooting](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/troubleshooting.md#sending).
+[its troubleshooting](https://github.com/softistx/mail/blob/develop/packages/mail/docs/troubleshooting.md#sending).
 
 ## Index
 
@@ -466,7 +466,7 @@ that is not a `Date` — an ISO string, a number — or is an invalid `Date`
 (`new Date(Number.NaN)`).
 **Why:** the same rule `checkScheduledAt` holds `send`'s own `scheduledAt`
 to, applied here too — see
-[`send: scheduledAt must be a valid Date`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/troubleshooting.md#send-scheduledat-must-be-a-valid-date).
+[`send: scheduledAt must be a valid Date`](https://github.com/softistx/mail/blob/develop/packages/mail/docs/troubleshooting.md#send-scheduledat-must-be-a-valid-date).
 **Fix:** pass a `Date`:
 
 ```ts
@@ -479,7 +479,7 @@ A `MailRefused`, thrown before any request.
 
 **When:** `scheduledAt` is more than about a minute earlier than now.
 **Why:** the same rule as
-[`send: scheduledAt is in the past`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/troubleshooting.md#send-scheduledat-is-in-the-past):
+[`send: scheduledAt is in the past`](https://github.com/softistx/mail/blob/develop/packages/mail/docs/troubleshooting.md#send-scheduledat-is-in-the-past):
 a reschedule into the past is not a schedule, it is a mistake.
 **Fix:** check the moment before rescheduling.
 
@@ -490,7 +490,7 @@ A `MailRefused`, thrown before any request.
 **When:** `scheduledAt` is more than 30 days from now.
 **Why:** Resend's own limit on a scheduled send — the same one `send`'s own
 `scheduledAt` is held to; see
-[`send: scheduledAt is more than 30 days ahead`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/troubleshooting.md#send-scheduledat-is-more-than-30-days-ahead--resends-own-limit).
+[`send: scheduledAt is more than 30 days ahead`](https://github.com/softistx/mail/blob/develop/packages/mail/docs/troubleshooting.md#send-scheduledat-is-more-than-30-days-ahead--resends-own-limit).
 **Fix:** reschedule closer, or hold the new date yourself and reschedule
 again once you are within the window.
 

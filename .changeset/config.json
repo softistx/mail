@@ -3,7 +3,7 @@
 	"changelog": [
 		"@changesets/changelog-github",
 		{
-			"repo": "softistx/nxgt-mail"
+			"repo": "softistx/mail"
 		}
 	],
 	"commit": false,

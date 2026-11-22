@@ -146,7 +146,7 @@ The English build writes `Hi {{ name }},`, the French one
 `Bonjour {{ name }},`; both keep the 30 other `common` messages from the
 package. The merge rules — several sources, a
 message replacing a group — are in `@softistx/mail-i18n`'s
-[Catalogues](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/guide/catalogues.md#catalogues-from-a-package).
+[Catalogues](https://github.com/softistx/mail/blob/develop/packages/mail-i18n/docs/guide/catalogues.md#catalogues-from-a-package).
 
 The merged catalogues are checked as your own are, against the fallback
 locale: an override in `fr` may leave `{name}` out, but not use an argument
@@ -228,5 +228,5 @@ leave one out; it cannot add another argument.
 - [Components](components.md#nxlayout) — the layout's footer slot, and the
   components that write a shared message.
 - `@softistx/mail-i18n`'s
-  [Templates](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/guide/templates.md)
+  [Templates](https://github.com/softistx/mail/blob/develop/packages/mail-i18n/docs/guide/templates.md)
   — `t` and `placeholder`.

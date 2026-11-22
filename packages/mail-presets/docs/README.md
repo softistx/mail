@@ -5,7 +5,7 @@ at a time, with an example for every rule. A *preset* is one of the package's
 seventeen e-mails: its template and its messages. The other words they use
 (project, template, catalogue, message, placeholder, variable, subject) are
 defined once, in the
-[vocabulary](https://github.com/softistx/nxgt-mail/blob/develop/docs/vocabulary.md).
+[vocabulary](https://github.com/softistx/mail/blob/develop/docs/vocabulary.md).
 
 | Page | Read it when |
 | --- | --- |
@@ -15,7 +15,7 @@ defined once, in the
 | [Roadmap](roadmap.md) | You want to know what is coming, what shipped, and what is deliberately not planned |
 
 The built HTML of every preset, in both locales, is in
-[`samples/`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/README.md),
+[`samples/`](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/README.md),
 on GitHub. The package's specs check it against a build made the way a
 project makes it: `@softistx/mail-ui` and `@softistx/mail-presets` installed in a
 `node_modules`, with the configuration of [The e-mails](guide/emails.md).

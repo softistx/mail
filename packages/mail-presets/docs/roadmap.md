@@ -14,7 +14,7 @@ Nothing yet.
 ## Later
 
 Nothing yet. A request is welcome as an
-[issue](https://github.com/softistx/nxgt-mail/issues).
+[issue](https://github.com/softistx/mail/issues).
 
 ## Not planned
 
@@ -33,16 +33,16 @@ Nothing yet. A request is welcome as an
 The last ten, newest first, each with the version it came in. Everything
 before is in the [CHANGELOG](../CHANGELOG.md).
 
-- **A preheader per send** ([#152](https://github.com/softistx/nxgt-mail/issues/152)) —
+- **A preheader per send** ([#152](https://github.com/softistx/mail/issues/152)) —
   every preset takes `preheader` as an optional variable at send time; the
   catalogue's preheader stays the default.
-- **Modern look** ([#127](https://github.com/softistx/nxgt-mail/issues/127)) —
+- **Modern look** ([#127](https://github.com/softistx/mail/issues/127)) —
   every preset sets its `kind` (`security`, `success` or `action`) for the
   badge at the top of the card, says why it came with a `<name>.reason`
   message (the opt-in `presetReasons`, `en` and `fr`), and has tighter copy: titles of six words or
   fewer and a body of one or two short sentences. Security notices use the
   amber `NxAlert variant="security"`. Third slice,
-  [#130](https://github.com/softistx/nxgt-mail/issues/130).
+  [#130](https://github.com/softistx/mail/issues/130).
 
 - **`confirm-new-email`, v1.2.0** — a link e-mailed to the new address when a
   user changes the e-mail of their account: the account moves only once the

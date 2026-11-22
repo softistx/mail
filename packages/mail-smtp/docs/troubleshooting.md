@@ -18,7 +18,7 @@ How the messages are shaped:
 
 A `send: …` message not on this page comes from `checkMessage` in
 `@softistx/mail` — a message no transport hands over. See
-[its troubleshooting](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/troubleshooting.md#sending).
+[its troubleshooting](https://github.com/softistx/mail/blob/develop/packages/mail/docs/troubleshooting.md#sending).
 
 ## Index
 

@@ -535,6 +535,6 @@ followed. Fixed in `@softistx/mail-config` 1.0.2.
 
 A refusal of a config this page says is valid, or two plugins' hooks that do
 not both run, in order, is a bug in this package. Open an issue on
-[`softistx/nxgt-mail`](https://github.com/softistx/nxgt-mail/issues) with the
+[`softistx/mail`](https://github.com/softistx/mail/issues) with the
 message, the package version, the Maizzle version and the smallest
 `maizzle.config.ts` that reproduces it.

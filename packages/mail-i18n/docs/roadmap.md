@@ -14,7 +14,7 @@ Nothing yet.
 ## Later
 
 Nothing yet. A request is welcome as an
-[issue](https://github.com/softistx/nxgt-mail/issues).
+[issue](https://github.com/softistx/mail/issues).
 
 ## Not planned
 
