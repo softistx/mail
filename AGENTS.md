@@ -334,7 +334,7 @@ through untouched, and never branches or computes on it
   `PUBLISH_DRY_RUN=1` adds `--dry-run`. It writes `published` and
   `published-packages` to `$GITHUB_OUTPUT`. After a first publish, check each
   version with `npm view <name> version --registry https://registry.npmjs.org`.
-  Before a package's first public publish, `npm pack --dry-run` must show no
+  Before a package's first publish, `npm pack --dry-run` must show no
   secret, no private app name and no licensed asset.
 - The packages were `@nxgt/mail*` on npm until 2026-11-05; `@nxgt/i18n-vue`
   moved too (`@softistx/i18n-vue`, from nxgt-core).

@@ -4,8 +4,8 @@ import { dateOf, object, string } from './events';
 
 /** One file of an inbound e-mail: fetch `url` (a signed link that expires at `InboundEmail.urlsExpireAt`) for its bytes. */
 export interface InboundAttachment {
-	/** The name the MIME part gives the file, or `null` when it names none. */
-	readonly filename: string | null;
+	/** The name the MIME part gives the file, or `''` when it names none. */
+	readonly filename: string;
 	readonly contentType: string;
 	/** Its size in bytes. */
 	readonly size: number;
@@ -30,8 +30,8 @@ export interface InboundEmail {
 	readonly receivedAt: Date;
 	/**
 	 * The SMTP envelope: who sent it and which recipient it was delivered for.
-	 * `from` is `''` for a bounce or an auto-reply, whose sender is the null
-	 * reverse-path (`MAIL FROM:<>`); `to` is never empty.
+	 * `from` is `''` for a bounce (and some auto-replies), whose sender is the
+	 * null reverse-path (`MAIL FROM:<>`); `to` is never empty.
 	 */
 	readonly envelope: { readonly from: string; readonly to: string };
 	/** The mailbox, alias or domain filter that matched. */
@@ -58,8 +58,8 @@ export interface InboundEmail {
  * `contentType`, a `size` or a `url`.
  *
  * Two values are valid though empty: `envelope.from` is `''` for a bounce
- * (the null reverse-path), and an attachment's `filename` is `null` when the
- * MIME part names none.
+ * (the null reverse-path), and an attachment's `filename` is `''` when the
+ * MIME part names none (the payload holds `null`, or no `filename`).
  */
 export function parseInboundEmail(payload: unknown): InboundEmail | null {
 	const fields = object(payload);
@@ -113,7 +113,7 @@ export function parseInboundEmail(payload: unknown): InboundEmail | null {
 			return null;
 		}
 		attachments.push({
-			filename: typeof file.filename === 'string' ? file.filename : null,
+			filename: typeof file.filename === 'string' ? file.filename : '',
 			contentType: file.contentType,
 			size: file.size,
 			url,

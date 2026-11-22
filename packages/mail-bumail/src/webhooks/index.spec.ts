@@ -355,7 +355,7 @@ describe('inbound', () => {
 		);
 	});
 
-	test('an attachment the part does not name keeps filename null', async () => {
+	test('an attachment the part does not name is read, with an empty filename', async () => {
 		const payload = inboundPayload() as { data: Record<string, unknown> };
 		payload.data.attachments = [
 			{
@@ -368,7 +368,7 @@ describe('inbound', () => {
 		const email = await webhook.verifyInbound(await signed(payload));
 		expect(email?.attachments).toEqual([
 			{
-				filename: null,
+				filename: '',
 				contentType: 'application/octet-stream',
 				size: 7,
 				url: 'https://app.acme.test/inbound/tok3',
@@ -378,7 +378,7 @@ describe('inbound', () => {
 		payload.data.attachments = [
 			{ contentType: 'text/plain', size: 1, url: 'https://app.acme.test/t' },
 		];
-		expect(parseInboundEmail(payload)?.attachments[0]?.filename).toBeNull();
+		expect(parseInboundEmail(payload)?.attachments[0]?.filename).toBe('');
 	});
 
 	test('a bounce, whose envelope sender is the null reverse-path, keeps from empty', async () => {
