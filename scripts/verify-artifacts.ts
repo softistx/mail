@@ -530,6 +530,15 @@ async function main(): Promise<void> {
 			)}\n`,
 		);
 
+		// The probe sits outside the repository, so it does not see its
+		// bunfig.toml. Without that file the restricted @softistx scope is read
+		// anonymously and its packages 404. A laptop hides this through
+		// ~/.bunfig.toml, CI does not.
+		await Bun.write(
+			join(workdir, 'bunfig.toml'),
+			Bun.file(`${ROOT}/bunfig.toml`),
+		);
+
 		console.log('Installing them as a consumer would…');
 		const install = await $`bun install`.cwd(workdir).quiet().nothrow();
 		if (install.exitCode !== 0) {

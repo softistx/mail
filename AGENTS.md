@@ -427,7 +427,9 @@ bun run build        # before typecheck: a package reaches its siblings, and its
 bun run typecheck    # includes test/types/, the fixtures' templates and the starter,
                      # the type-safety measurement
 bun run test
-bun run verify:artifacts   # on the tarball actually packed
+bun run verify:artifacts   # on the tarball actually packed; its throwaway install copies
+                     # bunfig.toml, so NPM_SOFTISTX_READ_TOKEN must be set (a 404 on
+                     # @softistx/… means it is not: docs/troubleshooting.md)
 bun run changeset:private  # no changeset names a private or unknown package
 ```
 
