@@ -4,6 +4,7 @@ import { dateOf, object, string } from './events';
 
 /** One file of an inbound e-mail: fetch `url` (a signed link that expires at `InboundEmail.urlsExpireAt`) for its bytes. */
 export interface InboundAttachment {
+	/** The name the MIME part gives the file, or `''` when it names none. */
 	readonly filename: string;
 	readonly contentType: string;
 	/** Its size in bytes. */
@@ -27,7 +28,11 @@ export interface InboundEmail {
 	readonly messageId: string;
 	/** When bumail received it. */
 	readonly receivedAt: Date;
-	/** The SMTP envelope: who sent it and which recipient it was delivered for. */
+	/**
+	 * The SMTP envelope: who sent it and which recipient it was delivered for.
+	 * `from` is `''` for a bounce (and some auto-replies), whose sender is the
+	 * null reverse-path (`MAIL FROM:<>`); `to` is never empty.
+	 */
 	readonly envelope: { readonly from: string; readonly to: string };
 	/** The mailbox, alias or domain filter that matched. */
 	readonly matched: InboundMatch;
@@ -49,7 +54,13 @@ export interface InboundEmail {
  * Reads the payload of an `email.received` webhook, already parsed as JSON,
  * as an {@link InboundEmail} — or `null` for any other type, or a payload
  * missing what an inbound e-mail always has (`messageId`, `envelope`,
- * `matched`, `receivedAt`, `raw`).
+ * `matched`, `receivedAt`, `raw`), or holding an attachment without a
+ * `contentType`, a `size` or a `url`, or with a `filename` that is not a
+ * string.
+ *
+ * Two values are valid though empty: `envelope.from` is `''` for a bounce
+ * (the null reverse-path), and an attachment's `filename` is `''` when the
+ * MIME part names none (the payload holds `null`, or no `filename`).
  */
 export function parseInboundEmail(payload: unknown): InboundEmail | null {
 	const fields = object(payload);
@@ -60,7 +71,8 @@ export function parseInboundEmail(payload: unknown): InboundEmail | null {
 	const envelope = object(data.envelope);
 	const matched = object(data.matched);
 	const raw = object(data.raw);
-	const from = string(envelope?.from);
+	// The null reverse-path of a bounce is the empty string: valid, kept as is.
+	const from = typeof envelope?.from === 'string' ? envelope.from : null;
 	const to = string(envelope?.to);
 	const kind = matched?.kind;
 	const address = string(matched?.address);
@@ -90,17 +102,19 @@ export function parseInboundEmail(payload: unknown): InboundEmail | null {
 	for (const entry of Array.isArray(data.attachments) ? data.attachments : []) {
 		const file = object(entry);
 		const url = string(file?.url);
+		// A part that names no file: `null`, or no `filename` at all.
+		const unnamed = file?.filename === null || file?.filename === undefined;
 		if (
 			file === null ||
 			url === null ||
-			typeof file.filename !== 'string' ||
+			(!unnamed && typeof file.filename !== 'string') ||
 			typeof file.contentType !== 'string' ||
 			typeof file.size !== 'number'
 		) {
 			return null;
 		}
 		attachments.push({
-			filename: file.filename,
+			filename: typeof file.filename === 'string' ? file.filename : '',
 			contentType: file.contentType,
 			size: file.size,
 			url,

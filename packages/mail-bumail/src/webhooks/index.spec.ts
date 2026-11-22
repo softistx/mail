@@ -355,6 +355,76 @@ describe('inbound', () => {
 		);
 	});
 
+	test('an attachment the part does not name is read, with an empty filename', async () => {
+		const payload = inboundPayload() as { data: Record<string, unknown> };
+		payload.data.attachments = [
+			{
+				filename: null,
+				contentType: 'application/octet-stream',
+				size: 7,
+				url: 'https://app.acme.test/inbound/tok3',
+			},
+		];
+		const email = await webhook.verifyInbound(await signed(payload));
+		expect(email?.attachments).toEqual([
+			{
+				filename: '',
+				contentType: 'application/octet-stream',
+				size: 7,
+				url: 'https://app.acme.test/inbound/tok3',
+			},
+		]);
+		// A part with no `filename` key at all reads the same.
+		payload.data.attachments = [
+			{ contentType: 'text/plain', size: 1, url: 'https://app.acme.test/t' },
+		];
+		expect(parseInboundEmail(payload)?.attachments[0]?.filename).toBe('');
+	});
+
+	test('a bounce, whose envelope sender is the null reverse-path, keeps from empty', async () => {
+		const payload = inboundPayload() as { data: Record<string, unknown> };
+		payload.data.envelope = { from: '', to: 'support@acme.test' };
+		const email = await webhook.verifyInbound(await signed(payload));
+		expect(email?.envelope).toEqual({ from: '', to: 'support@acme.test' });
+	});
+
+	test('parseInboundEmail still refuses a wrong filename, envelope sender or recipient', () => {
+		const payloadWith = (change: (data: Record<string, unknown>) => void) => {
+			const payload = inboundPayload() as { data: Record<string, unknown> };
+			change(payload.data);
+			return payload;
+		};
+		const file = {
+			contentType: 'text/plain',
+			size: 1,
+			url: 'https://app.acme.test/t',
+		};
+		for (const filename of [42, {}, ['a.txt']]) {
+			expect(
+				parseInboundEmail(
+					payloadWith((data) => {
+						data.attachments = [{ ...file, filename }];
+					}),
+				),
+			).toBeNull();
+		}
+		for (const envelope of [
+			{ to: 'support@acme.test' },
+			{ from: null, to: 'support@acme.test' },
+			{ from: 42, to: 'support@acme.test' },
+			{ from: 'ada@example.com', to: '' },
+			{ from: '', to: '' },
+		]) {
+			expect(
+				parseInboundEmail(
+					payloadWith((data) => {
+						data.envelope = envelope;
+					}),
+				),
+			).toBeNull();
+		}
+	});
+
 	test('parseInboundEmail is null for a payload missing what an inbound e-mail has', () => {
 		expect(parseInboundEmail(null)).toBeNull();
 		expect(parseInboundEmail(outbound('email.delivered'))).toBeNull();

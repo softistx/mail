@@ -76,6 +76,28 @@ it once yourself and pass `{ headers: request.headers, body: rawText }`, or
 
 A `TypeError`. `body` must be the raw text, not parsed JSON.
 
+## `verifyInbound` answers `null` for a bounce or an e-mail with an unnamed attachment
+
+The signature is valid and the type is `email.received`, yet `verifyInbound`
+(or `parseInboundEmail`) answers `null` and the e-mail is dropped. Version
+1.0.0 refused two payloads bumail sends: an `envelope.from` of `''` (a bounce,
+and some auto-replies, whose sender is the null reverse-path) and an
+attachment with `filename: null` (a MIME part that names no file). Upgrade to
+1.0.1 or later. Both then read as an empty string, so handle it:
+
+```ts
+const inbound = await webhook.verifyInbound(request);
+if (inbound !== null) {
+	const nullSender = inbound.envelope.from === ''; // do not reply to it
+	const names = inbound.attachments.map((file) => file.filename || 'unnamed');
+}
+```
+
+A `null` answer that remains means another event type, or a payload missing
+`messageId`, `receivedAt`, `envelope.to`, an `envelope.from` string, `matched`,
+`raw.url`, or an attachment's `contentType`, `size` or `url` (or a `filename`
+that is not a string, `null` or absent).
+
 ## `createBumailWebhook: …` (TypeError)
 
 A wiring mistake at start-up: `options` not an object, a `secret` that is not

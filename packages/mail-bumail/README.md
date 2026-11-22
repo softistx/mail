@@ -110,7 +110,9 @@ The signature is the Standard Webhooks one (`webhook-id`, `webhook-timestamp`,
 during a rotation). `email.delivered`, `email.deferred` and `email.bounced`
 become `delivered`, `delayed` and `bounced`. `email.received` is not a delivery
 event: `verify` answers `null` and `verifyInbound(request)` answers the typed
-`InboundEmail`.
+`InboundEmail`. A bounce has an empty `envelope.from` (the null reverse-path)
+and an attachment the e-mail does not name has an empty `filename`: see
+[Inbound e-mail](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-bumail/docs/guide/webhooks.md#inbound-e-mail).
 
 ## Type safety, counted
 
