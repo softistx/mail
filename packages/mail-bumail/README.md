@@ -110,7 +110,16 @@ The signature is the Standard Webhooks one (`webhook-id`, `webhook-timestamp`,
 during a rotation). `email.delivered`, `email.deferred` and `email.bounced`
 become `delivered`, `delayed` and `bounced`. `email.received` is not a delivery
 event: `verify` answers `null` and `verifyInbound(request)` answers the typed
-`InboundEmail`.
+`InboundEmail`. A bounce has an empty `envelope.from` (the null reverse-path)
+and an attachment the mail does not name has `filename: null`:
+
+```ts
+const inbound = await webhook.verifyInbound(request); // InboundEmail | null
+if (inbound !== null) {
+	const isBounce = inbound.envelope.from === '';
+	const names = inbound.attachments.map((file) => file.filename ?? 'unnamed');
+}
+```
 
 ## Type safety, counted
 

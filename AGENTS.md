@@ -299,17 +299,18 @@ through untouched, and never branches or computes on it
   the starter already ignores.
 - **Imports carry no extension**, in sources and in emitted declarations.
   `moduleResolution: nodenext` is not supported.
-- **Every package is public on npmjs and nowhere else** (owner, 2026-11-19):
-  `publishConfig` is `{ "registry": "https://registry.npmjs.org", "access":
-  "public" }`, held by `verify:artifacts` (`accessProblems`). Never `"private":
+- **Every package is private on npmjs and nowhere else** (npmjs only: owner,
+  2026-11-19; restricted access since #171): `publishConfig` is `{ "registry":
+  "https://registry.npmjs.org", "access": "restricted" }`, held by
+  `verify:artifacts` (`accessProblems`). Never `"private":
   true` in a manifest, not even for a package that is not ready (a private
   manifest fails `verify:artifacts` too); `changeset:private` refuses a
   changeset that names an unknown package. Never published to npm.softistx.com
   or GitHub Packages, and never to two registries (dual publishing once gave
-  one version different bytes per registry). There is no `bunfig.toml` and no
-  `.npmrc`: dependencies install from npmjs, `@softistx/i18n-vue` included, and
-  there is no token on the laptop, so publishing is for CI. A registry that
-  proxies npmjs keeps working for consumers.
+  one version different bytes per registry). There is no `.npmrc`:
+  `bunfig.toml` reads the `@softistx` scope from npmjs with the read-only
+  token in `NPM_SOFTISTX_READ_TOKEN` (`@softistx/i18n-vue` included), and
+  there is no publish token on the laptop, so publishing is for CI.
 - **`publish.yml` is the one workflow that publishes**, with the org secret
   `NPM_TOKEN` (no `environment`, no repository secret), on `push: tags` (`v*`,
   `**@*`), `release: published` and `workflow_dispatch`, with concurrency group
