@@ -55,9 +55,10 @@ links before `urlsExpireAt`.
 
 Two fields are valid though empty, so read them before using them:
 
-- `envelope.from` is `''` for a bounce, and some auto-replies: its SMTP sender is
-  the null reverse-path (`MAIL FROM:<>`). Never reply to it; the `From` header
-  still names the system that wrote the message. `envelope.to` is never empty.
+- `envelope.from` is `''` for a bounce and some auto-replies, whose SMTP
+  sender is the null reverse-path (`MAIL FROM:<>`). Never reply to it; the
+  `From` header still names the system that wrote the message. `envelope.to`
+  is never empty.
 - An attachment's `filename` is `''` when the MIME part names none (an
   inline part, a forwarded message; bumail sends `null`). Name the file
   yourself:

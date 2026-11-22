@@ -55,7 +55,8 @@ export interface InboundEmail {
  * as an {@link InboundEmail} — or `null` for any other type, or a payload
  * missing what an inbound e-mail always has (`messageId`, `envelope`,
  * `matched`, `receivedAt`, `raw`), or holding an attachment without a
- * `contentType`, a `size` or a `url`.
+ * `contentType`, a `size` or a `url`, or with a `filename` that is not a
+ * string.
  *
  * Two values are valid though empty: `envelope.from` is `''` for a bounce
  * (the null reverse-path), and an attachment's `filename` is `''` when the
