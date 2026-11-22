@@ -193,7 +193,7 @@ Content-Type: application/json
   domain's key — check that the `DKIM-Signature` of a received message names
   the headers you rely on in `h=`; build `List-Unsubscribe` with `listUnsubscribe` from
   `@softistx/mail` — see
-  [one-click unsubscribe](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md#one-click-unsubscribe).
+  [one-click unsubscribe](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/sending.md#one-click-unsubscribe).
 - Each attachment is sent as `{ filename, content, content_type }`: its bytes
   as base64, encoded in slices with `btoa` — no `Buffer`, so it runs on an
   edge runtime — and its type as `content_type`, Resend's name for it.
@@ -205,7 +205,7 @@ Content-Type: application/json
   `checkMessage` has refused, first, an id Resend would not take (128
   characters or more, or outside letters, digits, `.` `_` `~` `+` `-` and one
   `@`) and a `cid:` in the HTML that no attachment names — see
-  [`@softistx/mail` — inline images](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md#inline-images--cid).
+  [`@softistx/mail` — inline images](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/sending.md#inline-images--cid).
 
   ```json
   { "filename": "logo.png", "content": "iVBORw0K…", "content_type": "image/png", "content_id": "logo@acme.test" }
@@ -234,7 +234,7 @@ Content-Type: application/json
   instead.
 - Before any of it, `checkMessage` from `@softistx/mail` refuses what no transport
   hands over. Its messages are listed in
-  [`@softistx/mail`'s troubleshooting](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/troubleshooting.md#sending).
+  [`@softistx/mail`'s troubleshooting](https://github.com/softistx/mail/blob/develop/packages/mail/docs/troubleshooting.md#sending).
 
 `send` answers `{ messageId }`: Resend's `id`, or `null` when a `2xx` answer
 carries none, or is not JSON — the message was accepted, the id is absent.
@@ -454,7 +454,7 @@ export async function sendWeeklyDigest(recipients: readonly string[]): Promise<v
 ```
 
 See [Errors — sendBatch](errors.md#sendbatch) for every message it throws or
-reports, and [`@softistx/mail`'s guide to `sendBatch`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md#sending-many-at-once--sendbatch)
+reports, and [`@softistx/mail`'s guide to `sendBatch`](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/sending.md#sending-many-at-once--sendbatch)
 for the port-level function this method backs.
 
 ## Cancel and reschedule
@@ -547,7 +547,7 @@ timeout — is a `MailFailure`, `cancel: Resend could not take the request` or
 `cause`, the same as `send`'s own failures.
 
 See [Errors — cancel and reschedule](errors.md#cancel-and-reschedule) for
-every message, and [`@softistx/mail`'s guide to scheduling](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md#scheduling--scheduledat)
+every message, and [`@softistx/mail`'s guide to scheduling](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/sending.md#scheduling--scheduledat)
 for `scheduledAt` on `send` itself.
 
 ## See also

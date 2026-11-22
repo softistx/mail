@@ -27,7 +27,7 @@ mails.render('verify-email', { name: 'Ada', link: 'https://app.example.com/verif
 
 It requires every variable in `variables`, refuses a value of a URL variable
 that is not an `http:`, `https:` or `mailto:` URL, and refuses a build whose
-`text` is `null`. See [Rendering](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/rendering.md) in `@softistx/mail`. For checks of your
+`text` is `null`. See [Rendering](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/rendering.md) in `@softistx/mail`. For checks of your
 own, the file is plain JSON, typed by `Manifest`.
 
 ## An example
@@ -144,7 +144,7 @@ MANIFEST_FORMAT; // 2 — the newest format this version writes as formatVersion
   wrote it.
 
 See
-[Rendering — which builds it reads](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/rendering.md#which-builds-it-reads--manifest_format)
+[Rendering — which builds it reads](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/rendering.md#which-builds-it-reads--manifest_format)
 in `@softistx/mail`.
 
 ### `defaults`
@@ -299,7 +299,7 @@ With it, `render` refuses at compile time an e-mail the build does not have,
 a variable the e-mail does not take, a missing one, and a number for a URL —
 for a name written as a literal and variables written at the call.
 What each refusal looks like, and the untyped default, are in `@softistx/mail`'s
-[Rendering — typing the renderer](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/rendering.md#typing-the-renderer).
+[Rendering — typing the renderer](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/rendering.md#typing-the-renderer).
 
 ### When it is written
 
@@ -467,6 +467,6 @@ if (manifest.formatVersion > READABLE) {
 
 ## See also
 
-- [Rendering](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/rendering.md) in `@softistx/mail` — the renderer that reads the manifest at send time, and the formats it reads.
+- [Rendering](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/rendering.md) in `@softistx/mail` — the renderer that reads the manifest at send time, and the formats it reads.
 - [Templates](templates.md) — where placeholders come from.
 - [Catalogues](catalogues.md#the-subject) — the subject of each e-mail.

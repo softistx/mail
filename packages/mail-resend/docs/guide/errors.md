@@ -124,12 +124,12 @@ hold one.
 | `send: Resend did not answer within <timeoutMs> ms` | `MailFailure` | The timeout aborted the request |
 | `send: from is missing — give the message a from, or createResendMailer a default one` | `MailRefused` | A message without `from`, on a mailer without a default. No request is made |
 | `send: Resend takes at most 75 tags on one e-mail` | `MailRefused` | A message with more than 75 `tags`, Resend's limit. No request is made |
-| `send: …` from `checkMessage` | `MailRefused` | A message no transport hands over — see [`@softistx/mail`'s troubleshooting](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/troubleshooting.md#sending) |
+| `send: …` from `checkMessage` | `MailRefused` | A message no transport hands over — see [`@softistx/mail`'s troubleshooting](https://github.com/softistx/mail/blob/develop/packages/mail/docs/troubleshooting.md#sending) |
 
 ## sendBatch
 
 `sendBatch` never throws for a message's own outcome — each
-[`MailBatchResult`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md#sending-many-at-once--sendbatch)
+[`MailBatchResult`](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/sending.md#sending-many-at-once--sendbatch)
 carries `refused` or `failed` instead, its `error` one of the same two
 classes `send` throws. It still throws directly for a mistake made before
 any message is looked at:
@@ -143,7 +143,7 @@ reaching Resend:
 
 | `message` | Class | When |
 | --- | --- | --- |
-| `sendBatch: …` from `checkMessage` | `MailRefused` | The same refusals `send` makes — see [`@softistx/mail`'s troubleshooting](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/troubleshooting.md#sending) |
+| `sendBatch: …` from `checkMessage` | `MailRefused` | The same refusals `send` makes — see [`@softistx/mail`'s troubleshooting](https://github.com/softistx/mail/blob/develop/packages/mail/docs/troubleshooting.md#sending) |
 | `sendBatch: from is missing — give the message a from, or createResendMailer a default one` | `MailRefused` | No `from`, on the message or as a default |
 | `sendBatch: attachments are not supported in a batch send — Resend's /emails/batch refuses them; send this message on its own with send` | `MailRefused` | The message has an `attachment` — Resend's batch endpoint does not take them |
 | `sendBatch: idempotencyKey is not supported in a batch send — Resend takes one Idempotency-Key per batch request, never one per message; send this message on its own with send` | `MailRefused` | The message has its own `idempotencyKey` — Resend takes one `Idempotency-Key` per batch *request*, never one per message |
@@ -252,5 +252,5 @@ prints the value:
 
 - [Troubleshooting](../troubleshooting.md) — each message, its cause and its
   fix.
-- [`@softistx/mail` — sending](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md)
+- [`@softistx/mail` — sending](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/sending.md)
   — the errors, from the caller's side.

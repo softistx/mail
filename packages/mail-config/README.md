@@ -256,7 +256,7 @@ plugin or its index — the list is in [The project config](docs/guide/config.md
 
 **6 plausible mistakes, 6 refused** at compile time, each measured by a
 `@ts-expect-error` in
-[`test/types/refusals.ts`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-config/test/types/refusals.ts)
+[`test/types/refusals.ts`](https://github.com/softistx/mail/blob/develop/packages/mail-config/test/types/refusals.ts)
 that fails the typecheck the moment it stops holding:
 
 1. A plugin without a `name`.
@@ -281,7 +281,7 @@ package adds — `name`, `plugins`, the build events' types — is checked.
   its fix.
 - [Roadmap](docs/roadmap.md) — what is next, and what is deliberately not
   planned.
-- [Vocabulary](https://github.com/softistx/nxgt-mail/blob/develop/docs/vocabulary.md)
+- [Vocabulary](https://github.com/softistx/mail/blob/develop/docs/vocabulary.md)
   — the words these pages use, defined once.
 
 ## Licence

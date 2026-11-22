@@ -1,7 +1,7 @@
 # @softistx/mail-resend
 
 A [Resend](https://resend.com) transport for
-[`@softistx/mail`](https://github.com/softistx/nxgt-mail/tree/develop/packages/mail),
+[`@softistx/mail`](https://github.com/softistx/mail/tree/develop/packages/mail),
 over `fetch`, with no SDK and no dependency. It throws the `MailFailure` and
 `MailRefused` of its `@softistx/mail` peer, so `instanceof` holds whichever
 transport is wired, and it passes the `@softistx/mail/conformance` suite against a
@@ -88,7 +88,7 @@ await mailer.send({
 - `messageId` is Resend's `id`, or `null` when the answer carries none.
 - For marketing mail, build `List-Unsubscribe` and `List-Unsubscribe-Post`
   with `listUnsubscribe` from `@softistx/mail` rather than by hand — see
-  [one-click unsubscribe](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md#one-click-unsubscribe).
+  [one-click unsubscribe](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/sending.md#one-click-unsubscribe).
 
 ### Attachments
 
@@ -392,7 +392,7 @@ app.post('/webhooks/resend', async (c) => {
 See [Resend's event types](https://resend.com/docs/dashboard/webhooks/event-types),
 [verifying webhook requests](https://resend.com/docs/dashboard/webhooks/verify-webhooks-requests)
 and [Svix's signing algorithm](https://docs.svix.com/receiving/verifying-payloads/how-manual),
-and [`@softistx/mail`'s guide to delivery events](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/events.md)
+and [`@softistx/mail`'s guide to delivery events](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/events.md)
 for the `MailEvent` shape. Needs `@softistx/mail` 0.8 or later.
 
 ## Traps
@@ -437,7 +437,7 @@ or any id of your own; passing one of those is `MailScheduleRefused` with
 
 **12 plausible mistakes, 12 refused** at compile time, each measured by a
 `@ts-expect-error` in
-[`test/types/refusals.ts`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-resend/test/types/refusals.ts)
+[`test/types/refusals.ts`](https://github.com/softistx/mail/blob/develop/packages/mail-resend/test/types/refusals.ts)
 that fails the typecheck the moment it stops holding:
 
 1. No `apiKey`.
@@ -466,7 +466,7 @@ written as a plain function, a webhook verified against a `Request` or
   its fix.
 - [Roadmap](docs/roadmap.md) — what is next, and what is deliberately not
   planned.
-- [Vocabulary](https://github.com/softistx/nxgt-mail/blob/develop/docs/vocabulary.md)
+- [Vocabulary](https://github.com/softistx/mail/blob/develop/docs/vocabulary.md)
   — the words these pages use, defined once.
 
 ## Licence

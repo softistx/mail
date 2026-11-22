@@ -25,11 +25,11 @@ Your project stays a Maizzle project: `emails/`, `components/`, `public/`,
 `maizzle serve`, `maizzle build`. Maizzle's own components (`<Button>`,
 `<Spacer>`) stay available; ours carry the `Nx` prefix and never shadow them.
 
-<img src="https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-ui/previews/components-en.png" width="420" alt="An e-mail using the first Nx components: layout, typography, code, buttons, separator, card with badge, summary data and status, alert, banner, link">
+<img src="https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-ui/previews/components-en.png" width="420" alt="An e-mail using the first Nx components: layout, typography, code, buttons, separator, card with badge, summary data and status, alert, banner, link">
 
 The components from `NxLayout` to `NxCode` in one e-mail, with the brand
 `Acme` and the default theme —
-[in French](https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-ui/previews/components-fr.png).
+[in French](https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-ui/previews/components-fr.png).
 
 > **1.x.** Semantic versioning: a breaking change waits for the next major,
 > and the changelog says what each release changes.
@@ -189,7 +189,7 @@ A badge above the title, and a link that keeps its underline:
 </template>
 ```
 
-<img src="https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-ui/previews/content-components.png" width="420" alt="An e-mail using the layout and content components: an extended label with a count badge, highlighted text, keys, three action cards, a figure with its caption, a button group with icon buttons, an icon button and two link buttons">
+<img src="https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-ui/previews/content-components.png" width="420" alt="An e-mail using the layout and content components: an extended label with a count badge, highlighted text, keys, three action cards, a figure with its caption, a button group with icon buttons, an icon button and two link buttons">
 
 ```vue
 <template>
@@ -199,7 +199,7 @@ A badge above the title, and a link that keeps its underline:
 </template>
 ```
 
-<img src="https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-ui/previews/details-components.png" width="420" alt="An e-mail using the details components: event chips, a list of attributes, postal addresses, opening hours, contacts, a file list with a download link and empty ones, a rating of four stars and a row of five review stars">
+<img src="https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-ui/previews/details-components.png" width="420" alt="An e-mail using the details components: event chips, a list of attributes, postal addresses, opening hours, contacts, a file list with a download link and empty ones, a rating of four stars and a row of five review stars">
 
 `NxOptional` writes its slot only when a value exists. A literal is decided at
 build time; a placeholder becomes `nx:if` markers the consumer resolves:
@@ -335,9 +335,9 @@ Gmail cannot be targeted from CSS and always shows the light styles. See
 [Dark mode](docs/guide/dark-mode.md) for the technique, per client, and its
 limits.
 
-<img src="https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-ui/previews/components-en-dark.png" width="420" alt="The first components e-mail under prefers-color-scheme: dark">
+<img src="https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-ui/previews/components-en-dark.png" width="420" alt="The first components e-mail under prefers-color-scheme: dark">
 
-The light version is [above](#nxgtmail-ui); [`components-en.png`](https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-ui/previews/components-en.png) is the same e-mail without dark mode forced.
+The light version is [above](#nxgtmail-ui); [`components-en.png`](https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-ui/previews/components-en.png) is the same e-mail without dark mode forced.
 
 ### Right-to-left languages
 
@@ -519,7 +519,7 @@ the theme or a hex one): write a rating known only at send time as text.
 
 **12 plausible mistakes, 12 refused** at compile time, each measured by a
 `@ts-expect-error` in
-[`test/types/refusals.ts`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-ui/test/types/refusals.ts)
+[`test/types/refusals.ts`](https://github.com/softistx/mail/blob/develop/packages/mail-ui/test/types/refusals.ts)
 that fails the typecheck the moment it stops holding:
 
 1. `ui()` without a `brand`.
@@ -540,7 +540,7 @@ the correct call is a bug.
 
 **3 template mistakes, 3 refused** by `.maizzle/nxgt-mail-ui.d.ts`, each
 measured by a `@vue-expect-error` in
-[`test/fixture/types/refusals.vue`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-ui/test/fixture/types/refusals.vue),
+[`test/fixture/types/refusals.vue`](https://github.com/softistx/mail/blob/develop/packages/mail-ui/test/fixture/types/refusals.vue),
 checked by `vue-tsc` after `maizzle prepare` (`bun run typecheck:templates`):
 
 1. A field the brand does not have (`brand.nmae`).
@@ -560,7 +560,7 @@ tools check them in the editor.
   its fix.
 - [Roadmap](docs/roadmap.md) — what is next, and what is deliberately not
   planned.
-- [Vocabulary](https://github.com/softistx/nxgt-mail/blob/develop/docs/vocabulary.md)
+- [Vocabulary](https://github.com/softistx/mail/blob/develop/docs/vocabulary.md)
   — the words these pages use, defined once.
 
 ## Licence

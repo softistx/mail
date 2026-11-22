@@ -1425,6 +1425,6 @@ often matters more than a single module.
 A refusal of a catalogue or a template this page says is valid, a locale
 built with another locale's text, or a manifest that does not list what the
 build wrote, is a bug in this package. Open an issue on
-[`softistx/nxgt-mail`](https://github.com/softistx/nxgt-mail/issues) with the
+[`softistx/mail`](https://github.com/softistx/mail/issues) with the
 message, the package version, the Maizzle version, and the smallest
 catalogue and template that reproduce it — never a real address or link.

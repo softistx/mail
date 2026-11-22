@@ -1092,6 +1092,6 @@ A component that renders differently from what its props ask for, a colour
 left as `oklch()`, `var(--…)` or `color-mix()` in the built HTML, or a theme
 override that does not reach the tints of its colour, is a bug in this
 package. Open an issue on
-[`softistx/nxgt-mail`](https://github.com/softistx/nxgt-mail/issues) with the
+[`softistx/mail`](https://github.com/softistx/mail/issues) with the
 message or the built HTML, the package version, the Maizzle version, and the
 smallest template that reproduces it — never a real address or link.

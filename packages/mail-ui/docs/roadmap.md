@@ -14,7 +14,7 @@ Nothing yet.
 ## Later
 
 Nothing yet. A request is welcome as an
-[issue](https://github.com/softistx/nxgt-mail/issues).
+[issue](https://github.com/softistx/mail/issues).
 
 ## Not planned
 
@@ -58,21 +58,21 @@ Nothing yet. A request is welcome as an
 The last ten, newest first, each with the version it came in. Everything
 before is in the [CHANGELOG](../CHANGELOG.md).
 
-- **A colour chosen at send time, v1.5.0** ([#149](https://github.com/softistx/nxgt-mail/issues/149)) —
+- **A colour chosen at send time, v1.5.0** ([#149](https://github.com/softistx/mail/issues/149)) —
   `brand.color: BRAND_COLOR_AT_SEND` builds a mail once, and `recolor` colours
   it per sender. The brand colour also lifts the dark button to 3:1 on the dark
   card and reaches labels and links at AA on the paper.
-- **Modern look** ([#127](https://github.com/softistx/nxgt-mail/issues/127)) —
+- **Modern look** ([#127](https://github.com/softistx/mail/issues/127)) —
   buttons, links and the OTP code drawn as `@softistx/material` draws them
   (its sizes, weights, pill radius, hover and link underline), a card with
   material's radius, border and shadow, and a round `NxKindBadge` (`security`,
   `success`, `action`) at the top of the card through `NxLayout`'s `kind`.
-  First slice, [#128](https://github.com/softistx/nxgt-mail/issues/128).
-  Second slice, [#129](https://github.com/softistx/nxgt-mail/issues/129): the
+  First slice, [#128](https://github.com/softistx/mail/issues/128).
+  Second slice, [#129](https://github.com/softistx/mail/issues/129): the
   header's logo (120px wide, or 32px tall when `width` or `height` is given) or wordmark, a footer with the reason, "Sent by
   {brand}" and a help link (`brand.supportUrl`), and `NxOptional`, the markers
   of a logo or link only known when the e-mail is sent.
-  Third slice, [#130](https://github.com/softistx/nxgt-mail/issues/130): the
+  Third slice, [#130](https://github.com/softistx/mail/issues/130): the
   `security` variant of `NxAlert` (the amber of the security badge, with a dark
   twin) and `NxSummaryData`'s lines in the neutral `border` colour.
 

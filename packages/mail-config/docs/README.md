@@ -3,7 +3,7 @@
 The [README](../README.md) shows that it works; these pages show how, one area
 at a time, with an example for every rule. The words they use — project,
 template, plugin, component — are defined once, in the
-[vocabulary](https://github.com/softistx/nxgt-mail/blob/develop/docs/vocabulary.md).
+[vocabulary](https://github.com/softistx/mail/blob/develop/docs/vocabulary.md).
 
 | Page | Read it when |
 | --- | --- |

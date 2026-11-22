@@ -16,9 +16,9 @@ How the messages are shaped:
   Most of them mean one of the three lines that wire the presets is missing:
   `ui()`, a catalogue in `catalogues`, or the templates in `templates`. This
   page covers the ones the presets cause. The rest are in
-  [`@softistx/mail-i18n`'s troubleshooting](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/troubleshooting.md)
+  [`@softistx/mail-i18n`'s troubleshooting](https://github.com/softistx/mail/blob/develop/packages/mail-i18n/docs/troubleshooting.md)
   and
-  [`@softistx/mail-ui`'s](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-ui/docs/troubleshooting.md).
+  [`@softistx/mail-ui`'s](https://github.com/softistx/mail/blob/develop/packages/mail-ui/docs/troubleshooting.md).
 
 Every fix below ends in the same config, which builds every preset in `en`
 and `fr`:
@@ -379,7 +379,7 @@ These come from `@softistx/mail`'s renderer, `createMailRenderer` from
 ### `render: reset-password needs the variable expiresIn`
 
 An `Error`, from `@softistx/mail`'s renderer: its
-[`render: <email> needs the variable <key>`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/troubleshooting.md#render-email-needs-the-variable-key).
+[`render: <email> needs the variable <key>`](https://github.com/softistx/mail/blob/develop/packages/mail/docs/troubleshooting.md#render-email-needs-the-variable-key).
 The e-mail named may be `verify-email`, `reset-password`, `magic-link`,
 `sign-in-code` or `invitation`. Typed with `MailEmails`, the same call does not compile:
 `Property 'expiresIn' is missing in type '…' but required in type …`.
@@ -415,7 +415,7 @@ optional variable `preheader`, which the build records in manifest format 2.
 A renderer that predates it cannot read that field.
 **Fix:** upgrade `@softistx/mail` to 1.5.0 or later, the first version that
 reads format 2 (it is a peer of this package for that reason). See
-[`@softistx/mail`'s entries](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/troubleshooting.md#createmailrenderer-dirmail-manifestjson-is-manifest-format-format-newer-than-this-nxgtmail-reads-newest--upgrade-nxgtmail).
+[`@softistx/mail`'s entries](https://github.com/softistx/mail/blob/develop/packages/mail/docs/troubleshooting.md#createmailrenderer-dirmail-manifestjson-is-manifest-format-format-newer-than-this-nxgtmail-reads-newest--upgrade-nxgtmail).
 
 ---
 
@@ -470,7 +470,7 @@ A preset that fails to build with the config at the top of this page, or a
 text that differs between `en` and `fr` in meaning, is a bug in this package.
 The same goes for a built e-mail that differs from its sample in `samples/`
 for the same brand and theme. Open an issue on
-[`softistx/nxgt-mail`](https://github.com/softistx/nxgt-mail/issues) with the
+[`softistx/mail`](https://github.com/softistx/mail/issues) with the
 message, the package version, the Maizzle version, and your
 `maizzle.config.ts`. Never include a real address or link.
 

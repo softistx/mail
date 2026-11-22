@@ -479,7 +479,7 @@ layout, and the build fails when the manifest is written.
 
 **20 plausible mistakes, 20 refused** at compile time. Each one is measured by
 a `@ts-expect-error` in
-[`test/types/refusals.ts`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/test/types/refusals.ts),
+[`test/types/refusals.ts`](https://github.com/softistx/mail/blob/develop/packages/mail-i18n/test/types/refusals.ts),
 which fails the typecheck the moment it stops holding:
 
 1. The plugin called without `locales`.
@@ -511,7 +511,7 @@ the correct call is a bug.
 
 **8 template mistakes, 8 refused** by the types generated from the
 catalogues, each measured by a `@vue-expect-error` in
-[`test/fixture/types/refusals.vue`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/test/fixture/types/refusals.vue),
+[`test/fixture/types/refusals.vue`](https://github.com/softistx/mail/blob/develop/packages/mail-i18n/test/fixture/types/refusals.vue),
 checked by `vue-tsc` after `maizzle prepare` (`bun run typecheck:templates`):
 
 1. A key the catalogues do not have (`t('verify-email.titel')`).
@@ -535,7 +535,7 @@ the same mistakes earlier.
   its fix.
 - [Roadmap](docs/roadmap.md) — what is next, and what is deliberately not
   planned.
-- [Vocabulary](https://github.com/softistx/nxgt-mail/blob/develop/docs/vocabulary.md)
+- [Vocabulary](https://github.com/softistx/mail/blob/develop/docs/vocabulary.md)
   — the words these pages use, defined once.
 
 ## Licence

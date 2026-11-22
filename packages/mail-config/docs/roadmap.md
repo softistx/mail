@@ -14,7 +14,7 @@ Nothing yet.
 ## Later
 
 Nothing yet. A request is welcome as an
-[issue](https://github.com/softistx/nxgt-mail/issues).
+[issue](https://github.com/softistx/mail/issues).
 
 ## Not planned
 
@@ -89,13 +89,13 @@ before is in the [CHANGELOG](../CHANGELOG.md).
   maizzle.config.production.ts`.
 - **i18n as a plugin, `@softistx/mail-i18n` v0.1.0** — `i18n({ locales,
   fallbackLocale })`, listed in `plugins` — see
-  [its roadmap](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/roadmap.md).
+  [its roadmap](https://github.com/softistx/mail/blob/develop/packages/mail-i18n/docs/roadmap.md).
 - **UI components as a plugin, `@softistx/mail-ui` v0.1.0** — `ui({ brand, theme
   })`, listed in `plugins`: e-mail components in the style of
   `@nxgt/material-vue`, each replaceable by name in your project — see
-  [its roadmap](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-ui/docs/roadmap.md).
+  [its roadmap](https://github.com/softistx/mail/blob/develop/packages/mail-ui/docs/roadmap.md).
 - **A starter project, with v0.1.0** — the official Maizzle starter with
   `defineMailConfig`, the i18n and the UI plugins wired in as the READMEs
   say, built, rendered in `en` and `fr` and served in CI, so the snippets are
-  known to work: [`examples/starter`](https://github.com/softistx/nxgt-mail/tree/develop/examples/starter).
+  known to work: [`examples/starter`](https://github.com/softistx/mail/tree/develop/examples/starter).
   In the repository; its README says how to start your own from npm.

@@ -5,7 +5,7 @@ Two different things to test, with two different tools:
 - **An application that sends e-mail.** Do not call Resend, nor fake it: wire
   `createMemoryMailer()` from `@softistx/mail` in the tests, read its outbox, and
   make a send fail with `failNext()`. See
-  [`@softistx/mail` — testing](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/testing.md).
+  [`@softistx/mail` — testing](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/testing.md).
 - **This transport.** A local server answering as Resend's API does, and
   `baseUrl` pointed at it: the transport's real `fetch`, real HTTP, real JSON.
   That is how this package passes `@softistx/mail/conformance`, and the rest of
@@ -137,7 +137,7 @@ a refusal a `MailRefused`, and the next send goes through.
 ## Beyond the suite
 
 The package's own specs
-([`src/index.spec.ts`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-resend/src/index.spec.ts))
+([`src/index.spec.ts`](https://github.com/softistx/mail/blob/develop/packages/mail-resend/src/index.spec.ts))
 add what the suite does not ask of every transport:
 
 - a `400` and a `413` are a `MailRefused`; a `403`, a `429` and a `503` are a `MailFailure`
@@ -193,6 +193,6 @@ test('posts the message to /emails', async () => {
 
 ## See also
 
-- [`@softistx/mail` — writing a transport](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/transports.md)
+- [`@softistx/mail` — writing a transport](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/transports.md)
   — the contract, the harness and every case.
 - [Errors](errors.md) — the mapping these tests pin down.

@@ -70,7 +70,7 @@ list of kept comments, see [Optional sections](#optional-sections)):
 It sets no build event, and no list but the three `defineMailConfig` joins
 (`components.source`, `vite.plugins`, `vue.plugins`), so it drops nothing
 another plugin or your config sets. See
-[`@softistx/mail-config`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-config/docs/guide/config.md)
+[`@softistx/mail-config`](https://github.com/softistx/mail/blob/develop/packages/mail-config/docs/guide/config.md)
 for how plugins merge.
 
 ## Options
@@ -339,7 +339,7 @@ Vue's language tools (the **Vue - Official** extension, `vue-tsc`) then check
 `.maizzle/` is in the starter's `.gitignore`, and the file is written under
 the directory `maizzle` runs in — run it from the project root. The keys of
 `t` are typed by `@softistx/mail-i18n`'s own generated file: see its guide,
-[Editor and type checking](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/guide/editor.md).
+[Editor and type checking](https://github.com/softistx/mail/blob/develop/packages/mail-i18n/docs/guide/editor.md).
 
 A project that sets Maizzle's `root`, or a Laravel project (whose types
 Maizzle writes to `resources/js/types/maizzle`), must include the

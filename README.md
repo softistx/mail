@@ -1,4 +1,4 @@
-# nxgt-mail
+# mail
 
 Less boilerplate, and i18n, for a [Maizzle](https://maizzle.com) 6 project of
 transactional e-mails.

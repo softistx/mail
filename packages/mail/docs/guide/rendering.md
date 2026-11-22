@@ -43,7 +43,7 @@ dist/
 The manifest lists each e-mail's variables, the ones that must be URLs, its
 subject in each locale and its files. The renderer reads nothing else. Its
 shape is described in `@softistx/mail-i18n`'s
-[manifest guide](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/guide/manifest.md).
+[manifest guide](https://github.com/softistx/mail/blob/develop/packages/mail-i18n/docs/guide/manifest.md).
 
 Nothing is evaluated at send time: no template engine and no Maizzle run in
 your server. `render` replaces each `{{ name }}` the build left in place, and
@@ -92,7 +92,7 @@ later format must peer at least the first `@softistx/mail` that reads it.
 `@softistx/mail` 0.5.0 and earlier do not export `MANIFEST_FORMAT` and ignore
 `formatVersion`; they read format 1. A package that ships its build checks the
 format it wrote against the renderers it supports when it builds: see
-[the manifest guide — shipping a build in a package](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/guide/manifest.md#shipping-a-build-in-a-package).
+[the manifest guide — shipping a build in a package](https://github.com/softistx/mail/blob/develop/packages/mail-i18n/docs/guide/manifest.md#shipping-a-build-in-a-package).
 
 ## `createMailRenderer`
 
@@ -261,7 +261,7 @@ mails.emails; // typed readonly ('auth/reset-password' | 'sign-in-code' | 'verif
 A URL variable (one of the manifest's `urlVariables`) is `string`; any other
 variable is `string | number`, as `render` writes it. How the file is
 written, where, and how to turn it off is in `@softistx/mail-i18n`'s
-[manifest guide](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/guide/manifest.md#the-renderers-types--generatedmailts).
+[manifest guide](https://github.com/softistx/mail/blob/develop/packages/mail-i18n/docs/guide/manifest.md#the-renderers-types--generatedmailts).
 
 ### What it refuses
 
@@ -315,7 +315,7 @@ A `MailRenderer<MailEmails>` is accepted where a `MailRenderer` is expected,
 so a helper written for any build takes a typed renderer.
 
 The manifest guide also shows
-[a test that holds the two sides together](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/guide/manifest.md#checking-your-application-against-it),
+[a test that holds the two sides together](https://github.com/softistx/mail/blob/develop/packages/mail-i18n/docs/guide/manifest.md#checking-your-application-against-it),
 for an application that only installs the built project, or is not
 written in TypeScript.
 
@@ -524,7 +524,7 @@ into a response covers it when `render` is inside the same `try`
 
 A package that ships built e-mails cannot know the brand colour of whoever
 sends them. Build with `brand.color: BRAND_COLOR_AT_SEND`
-(`@softistx/mail-ui`, [the plugin](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-ui/docs/guide/plugin.md#a-colour-chosen-at-send-time))
+(`@softistx/mail-ui`, [the plugin](https://github.com/softistx/mail/blob/develop/packages/mail-ui/docs/guide/plugin.md#a-colour-chosen-at-send-time))
 and colour the file at send time:
 
 ```ts

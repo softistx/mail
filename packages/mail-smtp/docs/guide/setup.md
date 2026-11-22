@@ -171,7 +171,7 @@ A string is only an address: `'Acme <noreply@acme.test>'` is refused. Write
 | an `{ name, address }` | the same object: nodemailer quotes and encodes the name, so `Doe, John` or `Ada <mallory@example.test>` stays one recipient's name |
 | `from`, `replyTo` | `from`, `replyTo` |
 | `subject`, `html`, `text` | the same, as strings — the e-mail is `multipart/alternative` |
-| `headers` | `headers`, copied — `List-Unsubscribe` from [`listUnsubscribe`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md#one-click-unsubscribe) included, which your relay or nodemailer's `dkim` option must DKIM-sign |
+| `headers` | `headers`, copied — `List-Unsubscribe` from [`listUnsubscribe`](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/sending.md#one-click-unsubscribe) included, which your relay or nodemailer's `dkim` option must DKIM-sign |
 | `idempotencyKey` | nothing: ignored — see [below](#the-idempotency-key) |
 | `tags` | nothing: ignored — SMTP has no tags. Still checked by `checkMessage` |
 | `scheduledAt` | nothing is sent: the transport refuses the message instead — see [below](#scheduling) |
@@ -183,7 +183,7 @@ Before any of it, `checkMessage` from `@softistx/mail` refuses what no transport
 hands over — no recipient, something that is not an address, a line break in
 the subject or a header, a custom header that would set an address, the
 subject or the MIME structure (`Bcc`, `To`, `Content-Type`…). Its messages are listed in
-[`@softistx/mail`'s troubleshooting](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/troubleshooting.md#sending).
+[`@softistx/mail`'s troubleshooting](https://github.com/softistx/mail/blob/develop/packages/mail/docs/troubleshooting.md#sending).
 
 `send` answers `{ messageId }`: nodemailer's `Message-ID` (`<…@acme.test>`), or
 `null` when the transporter answers none — an absence, not a failure.
@@ -291,7 +291,7 @@ await mailer.send({
 - Each attachment is checked by `checkMessage` first: bytes as a
   `Uint8Array`, a file name not empty, not `.` or `..`, without `/`, `\`, a line break (U+2028 and U+2029 included), a control character or a format character such as a right-to-left override, a `type/subtype` that is not `multipart/*` or `message/*` (which
   nodemailer would write unencoded, as parts of the message) — see
-  [`@softistx/mail` — attachments](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md#attachments).
+  [`@softistx/mail` — attachments](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/sending.md#attachments).
 - The bytes are **copied** into a `Buffer` when `send` is called: changing
   your array while the message is on its way changes nothing.
 - nodemailer writes each one as a base64 MIME part, the name encoded
@@ -338,7 +338,7 @@ await mailer.send({
   `~` `+` `-` with at most one `@`, unique in the message — and refuses a
   `cid:` the HTML uses — an attribute value or a CSS `url()` — that no attachment's
   `contentId` names: see
-  [`@softistx/mail` — inline images](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail/docs/guide/sending.md#inline-images--cid).
+  [`@softistx/mail` — inline images](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/sending.md#inline-images--cid).
 - The id is passed without angle brackets; nodemailer adds them in the header.
 - It is still an attachment: bytes only, counted in the message's size.
 

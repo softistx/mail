@@ -6,7 +6,7 @@ and every message it uses in `en` and `fr`.
 
 Every preset is built from your `ui()` brand and theme. The built HTML of
 each, with the brand `Acme`, is in
-[`samples/`](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/README.md).
+[`samples/`](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/README.md).
 
 ```ts
 // maizzle.config.ts — the one that built the samples
@@ -116,7 +116,7 @@ typography does, so a line never starts with `:`. Keep it in a `fr` override.
 | `common.footer.why` | You received this e-mail because you have an account with {brand}. | Vous recevez cet e-mail parce que vous avez un compte chez {brand}. | every preset, in the footer |
 
 The `common` keys come from `@softistx/mail-ui`'s `uiCatalogues`; see its
-[Shared messages](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-ui/docs/guide/messages.md).
+[Shared messages](https://github.com/softistx/mail/blob/develop/packages/mail-ui/docs/guide/messages.md).
 The `presets` keys come with every `presets()` answer, whatever `only` holds.
 The `<name>.reason` rows below are in `presetReasons`, which you list beside
 `mails.catalogues` to opt in: they are not in `presetCatalogues`, so a project
@@ -136,9 +136,9 @@ the `@softistx/mail-i18n` of the same release. The placeholders a default holds
 
 ## `verify-email`
 
-<img src="https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/en/verify-email.png" width="420" alt="The verify-email e-mail, in English">
+<img src="https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/en/verify-email.png" width="420" alt="The verify-email e-mail, in English">
 
-[In French](https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/fr/verify-email.png)
+[In French](https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/fr/verify-email.png)
 
 To confirm that an address belongs to the user, after they sign up or add
 it. A title, the greeting, the body, the **Confirm my address** button,
@@ -155,14 +155,14 @@ it. A title, the greeting, the body, the **Confirm my address** button,
 
 Placeholders: `name`, `link` (a URL), `expiresIn` (a duration, as text).
 Samples:
-[en](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/en/verify-email.html) ·
-[fr](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/fr/verify-email.html).
+[en](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/en/verify-email.html) ·
+[fr](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/fr/verify-email.html).
 
 ## `reset-password`
 
-<img src="https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/en/reset-password.png" width="420" alt="The reset-password e-mail, in English">
+<img src="https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/en/reset-password.png" width="420" alt="The reset-password e-mail, in English">
 
-[In French](https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/fr/reset-password.png)
+[In French](https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/fr/reset-password.png)
 
 To let a user choose a new password. A title, the greeting, the body, the
 **Choose a new password** button, `presets.link-expires`, the link as text,
@@ -179,14 +179,14 @@ and `common.footer.ignore`.
 
 Placeholders: `name`, `link` (a URL), `expiresIn` (a duration, as text).
 Samples:
-[en](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/en/reset-password.html) ·
-[fr](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/fr/reset-password.html).
+[en](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/en/reset-password.html) ·
+[fr](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/fr/reset-password.html).
 
 ## `password-changed`
 
-<img src="https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/en/password-changed.png" width="420" alt="The password-changed e-mail, in English">
+<img src="https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/en/password-changed.png" width="420" alt="The password-changed e-mail, in English">
 
-[In French](https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/fr/password-changed.png)
+[In French](https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/fr/password-changed.png)
 
 A notice, after the password of an account changed. A title, the greeting,
 the body, an `NxAlert variant="security"` with `presets.not-you` (or, with `presetLeadIns`, `presets.not-you-lead` and `presets.not-you-action`), the **Secure my account**
@@ -203,14 +203,14 @@ your recovery or account-settings page.
 | `password-changed.reason` | You're receiving this because the password of your {brand} account was changed. | Vous recevez cet e-mail car le mot de passe de votre compte {brand} a été modifié. |
 
 Placeholders: `name`, `link` (a URL). Samples:
-[en](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/en/password-changed.html) ·
-[fr](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/fr/password-changed.html).
+[en](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/en/password-changed.html) ·
+[fr](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/fr/password-changed.html).
 
 ## `email-changed`
 
-<img src="https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/en/email-changed.png" width="420" alt="The email-changed e-mail, in English">
+<img src="https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/en/email-changed.png" width="420" alt="The email-changed e-mail, in English">
 
-[In French](https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/fr/email-changed.png)
+[In French](https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/fr/email-changed.png)
 
 A notice sent to the **former** address, after an account's address changed,
 so its owner can undo a change they did not make. A title, the greeting, the
@@ -228,14 +228,14 @@ body naming the new address, an `NxAlert variant="security"` with `presets.not-y
 
 Placeholders: `name`, `newEmail` (the new address, as text), `link` (a URL).
 Samples:
-[en](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/en/email-changed.html) ·
-[fr](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/fr/email-changed.html).
+[en](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/en/email-changed.html) ·
+[fr](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/fr/email-changed.html).
 
 ## `confirm-new-email`
 
-<img src="https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/en/confirm-new-email.png" width="420" alt="The confirm-new-email e-mail, in English">
+<img src="https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/en/confirm-new-email.png" width="420" alt="The confirm-new-email e-mail, in English">
 
-[In French](https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/fr/confirm-new-email.png)
+[In French](https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/fr/confirm-new-email.png)
 
 Sent to the **new** address when a user asks to change the e-mail of their
 account: the account moves only once the link is clicked. It is not
@@ -258,14 +258,14 @@ message does not repeat it.
 
 Placeholders: `name`, `link` (a URL), `expiresIn` (a duration, as text).
 Samples:
-[en](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/en/confirm-new-email.html) ·
-[fr](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/fr/confirm-new-email.html).
+[en](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/en/confirm-new-email.html) ·
+[fr](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/fr/confirm-new-email.html).
 
 ## `account-deleted`
 
-<img src="https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/en/account-deleted.png" width="420" alt="The account-deleted e-mail, in English">
+<img src="https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/en/account-deleted.png" width="420" alt="The account-deleted e-mail, in English">
 
-[In French](https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/fr/account-deleted.png)
+[In French](https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/fr/account-deleted.png)
 
 A confirmation, after an account was deleted, with a grace period during
 which it can still be restored. A title, the greeting, the body, an error
@@ -288,14 +288,14 @@ server that runs the grace period knows how long it lasts, the build does
 not. A project with no grace period — an immediate, unrecoverable deletion —
 replaces `account-deleted.vue` with its own, dropping the button and the
 expiry message. Samples:
-[en](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/en/account-deleted.html) ·
-[fr](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/fr/account-deleted.html).
+[en](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/en/account-deleted.html) ·
+[fr](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/fr/account-deleted.html).
 
 ## `sign-in-code`
 
-<img src="https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/en/sign-in-code.png" width="420" alt="The sign-in-code e-mail, in English">
+<img src="https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/en/sign-in-code.png" width="420" alt="The sign-in-code e-mail, in English">
 
-[In French](https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/fr/sign-in-code.png)
+[In French](https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/fr/sign-in-code.png)
 
 A one-time code to type in, for a sign-in without a password or a second
 factor. A title, the body, the code in a large block (`<NxCode>`),
@@ -326,14 +326,14 @@ your catalogues to keep it out:
 ```
 
 Samples:
-[en](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/en/sign-in-code.html) ·
-[fr](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/fr/sign-in-code.html).
+[en](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/en/sign-in-code.html) ·
+[fr](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/fr/sign-in-code.html).
 
 ## `magic-link`
 
-<img src="https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/en/magic-link.png" width="420" alt="The magic-link e-mail, in English">
+<img src="https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/en/magic-link.png" width="420" alt="The magic-link e-mail, in English">
 
-[In French](https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/fr/magic-link.png)
+[In French](https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/fr/magic-link.png)
 
 A one-time link that signs the user in. A title with the brand, the body,
 the **Sign in** button, `presets.link-expires`, the link as text, and
@@ -349,14 +349,14 @@ the **Sign in** button, `presets.link-expires`, the link as text, and
 | `magic-link.reason` | You're receiving this because someone asked to sign in to {brand} with this address. | Vous recevez cet e-mail car une connexion à {brand} a été demandée avec cette adresse. |
 
 Placeholders: `link` (a URL), `expiresIn` (a duration, as text). Samples:
-[en](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/en/magic-link.html) ·
-[fr](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/fr/magic-link.html).
+[en](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/en/magic-link.html) ·
+[fr](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/fr/magic-link.html).
 
 ## `new-sign-in`
 
-<img src="https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/en/new-sign-in.png" width="420" alt="The new-sign-in e-mail, in English">
+<img src="https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/en/new-sign-in.png" width="420" alt="The new-sign-in e-mail, in English">
 
-[In French](https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/fr/new-sign-in.png)
+[In French](https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/fr/new-sign-in.png)
 
 An alert, after an account was signed in from a device not seen before. A
 title, the greeting, an `NxAlert variant="security"`, a summary of the device, the location
@@ -380,8 +380,8 @@ Placeholders: `name`, `device`, `location`, `time`, `link` (a URL).
 `device`, `location` and `time` are text the sender writes: the build cannot
 format a value it does not have, so format `time` in the recipient's locale
 and time zone before sending (`2 janvier 2026, 14:05 (Paris)`). Samples:
-[en](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/en/new-sign-in.html) ·
-[fr](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/fr/new-sign-in.html).
+[en](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/en/new-sign-in.html) ·
+[fr](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/fr/new-sign-in.html).
 
 ## `sign-up-attempted`
 
@@ -414,14 +414,14 @@ your sign-up does not know the device or the time, pass a neutral text in the
 recipient's language (`'Unknown'`, `'Inconnu'`), or replace the template with
 one that leaves the summary out (see
 [Replacing a template](presets.md#replacing-a-template)). Samples:
-[en](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/en/sign-up-attempted.html) ·
-[fr](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/fr/sign-up-attempted.html).
+[en](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/en/sign-up-attempted.html) ·
+[fr](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/fr/sign-up-attempted.html).
 
 ## `two-factor-enabled`
 
-<img src="https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/en/two-factor-enabled.png" width="420" alt="The two-factor-enabled e-mail, in English">
+<img src="https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/en/two-factor-enabled.png" width="420" alt="The two-factor-enabled e-mail, in English">
 
-[In French](https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/fr/two-factor-enabled.png)
+[In French](https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/fr/two-factor-enabled.png)
 
 A notice, after two-factor authentication was turned on for an account. A
 title, the greeting, the body, an `NxAlert variant="security"` with `presets.not-you` (or, with `presetLeadIns`, `presets.not-you-lead` and `presets.not-you-action`), the
@@ -438,14 +438,14 @@ secures the account — your recovery or account-settings page.
 | `two-factor-enabled.reason` | You're receiving this because two-factor authentication was turned on for your {brand} account. | Vous recevez cet e-mail car l'authentification à deux facteurs a été activée sur votre compte {brand}. |
 
 Placeholders: `name`, `link` (a URL). Samples:
-[en](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/en/two-factor-enabled.html) ·
-[fr](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/fr/two-factor-enabled.html).
+[en](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/en/two-factor-enabled.html) ·
+[fr](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/fr/two-factor-enabled.html).
 
 ## `two-factor-disabled`
 
-<img src="https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/en/two-factor-disabled.png" width="420" alt="The two-factor-disabled e-mail, in English">
+<img src="https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/en/two-factor-disabled.png" width="420" alt="The two-factor-disabled e-mail, in English">
 
-[In French](https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/fr/two-factor-disabled.png)
+[In French](https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/fr/two-factor-disabled.png)
 
 A notice, after two-factor authentication was turned off for an account —
 worded more strongly than `two-factor-enabled`, since the account now signs
@@ -463,14 +463,14 @@ as text.
 | `two-factor-disabled.reason` | You're receiving this because two-factor authentication was turned off for your {brand} account. | Vous recevez cet e-mail car l'authentification à deux facteurs a été désactivée sur votre compte {brand}. |
 
 Placeholders: `name`, `link` (a URL). Samples:
-[en](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/en/two-factor-disabled.html) ·
-[fr](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/fr/two-factor-disabled.html).
+[en](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/en/two-factor-disabled.html) ·
+[fr](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/fr/two-factor-disabled.html).
 
 ## `recovery-code-used`
 
-<img src="https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/en/recovery-code-used.png" width="420" alt="The recovery-code-used e-mail, in English">
+<img src="https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/en/recovery-code-used.png" width="420" alt="The recovery-code-used e-mail, in English">
 
-[In French](https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/fr/recovery-code-used.png)
+[In French](https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/fr/recovery-code-used.png)
 
 A notice, after a second-factor recovery code was spent. A title, the
 greeting, an `NxAlert variant="security"` naming when the code was used, how many recovery
@@ -495,7 +495,7 @@ locale and time zone before sending (`2 janvier 2026, 14:05 (Paris)`).
 
 `recovery-code-used.codes-left` is not read by the template — the build has
 no way to pick a plural branch for a count it only learns at send time (see
-[`@softistx/mail-i18n`'s troubleshooting — a plural, a number or a date](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/troubleshooting.md#i18n-en-verify-email-passes-minutes-to-verify-emailexpires-as-a-string--the-message-uses-it-as-a-number)).
+[`@softistx/mail-i18n`'s troubleshooting — a plural, a number or a date](https://github.com/softistx/mail/blob/develop/packages/mail-i18n/docs/troubleshooting.md#i18n-en-verify-email-passes-minutes-to-verify-emailexpires-as-a-string--the-message-uses-it-as-a-number)).
 It exists so your code can format the sentence itself, with the real count
 and the recipient's plural rules, and pass the result as `recoveryCodesLeft`:
 
@@ -513,14 +513,14 @@ mails.render('recovery-code-used', { name, when, recoveryCodesLeft, link }, { lo
 ```
 
 Samples:
-[en](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/en/recovery-code-used.html) ·
-[fr](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/fr/recovery-code-used.html).
+[en](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/en/recovery-code-used.html) ·
+[fr](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/fr/recovery-code-used.html).
 
 ## `confirm-action`
 
-<img src="https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/en/confirm-action.png" width="420" alt="The confirm-action e-mail, in English">
+<img src="https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/en/confirm-action.png" width="420" alt="The confirm-action e-mail, in English">
 
-[In French](https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/fr/confirm-action.png)
+[In French](https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/fr/confirm-action.png)
 
 A one-time code to confirm a sensitive action — a step-up re-authentication
 before changing the e-mail address, turning off two-factor authentication or
@@ -543,14 +543,14 @@ who did not ask, the **Secure my account** button, and the link as text.
 
 Placeholders: `name`, `code`, `expiresIn` (a duration, as text), `link` (a
 URL). The code is not in the subject, unlike `sign-in-code`'s. Samples:
-[en](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/en/confirm-action.html) ·
-[fr](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/fr/confirm-action.html).
+[en](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/en/confirm-action.html) ·
+[fr](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/fr/confirm-action.html).
 
 ## `welcome`
 
-<img src="https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/en/welcome.png" width="420" alt="The welcome e-mail, in English">
+<img src="https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/en/welcome.png" width="420" alt="The welcome e-mail, in English">
 
-[In French](https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/fr/welcome.png)
+[In French](https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/fr/welcome.png)
 
 After an account was created. A title with the brand, the greeting, the body,
 the **Get started** button, and the link as text.
@@ -565,14 +565,14 @@ the **Get started** button, and the link as text.
 | `welcome.reason` | You're receiving this because you created a {brand} account. | Vous recevez cet e-mail car vous avez créé un compte {brand}. |
 
 Placeholders: `name` (in the subject too), `link` (a URL). Samples:
-[en](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/en/welcome.html) ·
-[fr](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/fr/welcome.html).
+[en](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/en/welcome.html) ·
+[fr](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/fr/welcome.html).
 
 ## `invitation`
 
-<img src="https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/en/invitation.png" width="420" alt="The invitation e-mail, in English">
+<img src="https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/en/invitation.png" width="420" alt="The invitation e-mail, in English">
 
-[In French](https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/fr/invitation.png)
+[In French](https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/fr/invitation.png)
 
 To invite someone — who may have no account yet — to join an organisation.
 A title with the organisation, the body naming who invites, the
@@ -591,14 +591,14 @@ text. No greeting: the recipient's name is often unknown.
 
 Placeholders: `inviter`, `organization` (both in the subject too), `link`
 (a URL), `expiresIn` (a duration, as text: `'7 days'`, `'7 jours'`). Samples:
-[en](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/en/invitation.html) ·
-[fr](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/fr/invitation.html).
+[en](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/en/invitation.html) ·
+[fr](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/fr/invitation.html).
 
 ## `invitation-accepted`
 
-<img src="https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/en/invitation-accepted.png" width="420" alt="The invitation-accepted e-mail, in English">
+<img src="https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/en/invitation-accepted.png" width="420" alt="The invitation-accepted e-mail, in English">
 
-[In French](https://raw.githubusercontent.com/softistx/nxgt-mail/refs/heads/develop/packages/mail-presets/previews/fr/invitation-accepted.png)
+[In French](https://raw.githubusercontent.com/softistx/mail/refs/heads/develop/packages/mail-presets/previews/fr/invitation-accepted.png)
 
 Tells the **inviter**, after the person they invited accepted and joined the
 organisation. A title naming who joined, the body, the **View the team**
@@ -617,8 +617,8 @@ replace the template to add one.
 
 Placeholders: `invitee`, `organization` (both in the subject too), `link`
 (a URL). Samples:
-[en](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/en/invitation-accepted.html) ·
-[fr](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-presets/samples/fr/invitation-accepted.html).
+[en](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/en/invitation-accepted.html) ·
+[fr](https://github.com/softistx/mail/blob/develop/packages/mail-presets/samples/fr/invitation-accepted.html).
 
 ## Rewording one
 
@@ -655,5 +655,5 @@ passes what its messages use. See
 - [Wiring the presets](presets.md) — `presets()`, replacing a template,
   another locale.
 - `@softistx/mail-i18n`'s
-  [The manifest](https://github.com/softistx/nxgt-mail/blob/develop/packages/mail-i18n/docs/guide/manifest.md)
+  [The manifest](https://github.com/softistx/mail/blob/develop/packages/mail-i18n/docs/guide/manifest.md)
   — `variables`, `urlVariables` and `subject`, field by field.
