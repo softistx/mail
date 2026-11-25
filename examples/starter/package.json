@@ -18,7 +18,7 @@
 		"@softistx/mail-i18n": "workspace:*",
 		"@softistx/mail-presets": "workspace:*",
 		"@softistx/mail-ui": "workspace:*",
-		"vue": "3.5.43"
+		"vue": "3.5.46"
 	},
 	"devDependencies": {
 		"vue-tsc": "^3.3.13"

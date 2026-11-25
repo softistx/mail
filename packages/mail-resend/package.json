@@ -49,7 +49,7 @@
 	},
 	"devDependencies": {
 		"@softistx/mail": "workspace:*",
-		"@types/bun": "^1.4.3"
+		"@types/bun": "^1.4.5"
 	},
 	"peerDependencies": {
 		"@softistx/mail": "workspace:^",
