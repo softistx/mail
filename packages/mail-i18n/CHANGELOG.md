@@ -1,5 +1,11 @@
 # @nxgt/mail-i18n
 
+## 1.3.2
+
+### Patch Changes
+
+- [#182](https://github.com/softistx/mail/pull/182) [`cd0fccf`](https://github.com/softistx/mail/commit/cd0fccf97d065065f7c99437b059e6501037a8c4) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Bump `@formatjs/icu-messageformat-parser` to 3.5.23.
+
 ## 1.3.1
 
 ### Patch Changes
