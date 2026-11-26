@@ -16,6 +16,8 @@ type Fault =
 	| 'tooLargeHttp'
 	| 'rateLimitHttp'
 	| 'unauthorized'
+	| 'bareUnauthorized'
+	| 'forbidden403'
 	| 'noId'
 	| 'notJson'
 	| 'refusedStatus'
@@ -123,6 +125,9 @@ function startBumail() {
 					headers: { 'retry-after': '7' },
 				});
 			}
+			if (fault === 'bareUnauthorized')
+				return new Response('', { status: 401 });
+			if (fault === 'forbidden403') return refuse('FORBIDDEN', undefined, 403);
 			if (fault === 'unauthorized')
 				return refuse('UNAUTHENTICATED', undefined, 401);
 			if (fault === 'noId') return Response.json({ data: { sendEmail: {} } });
@@ -450,7 +455,6 @@ describe('createBumailMailer, refusals and failures', () => {
 	}
 
 	for (const code of [
-		'SEND_SCOPE_REQUIRED',
 		'TENANT_SUSPENDED',
 		'SEND_QUOTA_EXCEEDED',
 		'SEND_UNAVAILABLE',
@@ -557,6 +561,50 @@ describe('createBumailMailer, refusals and failures', () => {
 		expect((error as MailRefused).cause).toMatchObject({
 			status: 401,
 			code: 'UNAUTHENTICATED',
+		});
+	});
+
+	test('a bare 401 with no body is a refusal', async () => {
+		const { error } = await sendWith('bareUnauthorized');
+		expect(error).toBeInstanceOf(MailRefused);
+		expect((error as MailRefused).cause).toMatchObject({
+			status: 401,
+			code: null,
+		});
+	});
+
+	test('FORBIDDEN on a non-401 status is a refusal, the code kept', async () => {
+		const { error } = await sendWith('forbidden403');
+		expect(error).toBeInstanceOf(MailRefused);
+		expect((error as MailRefused).message).toContain('service key');
+		expect((error as MailRefused).cause).toMatchObject({
+			status: 403,
+			code: 'FORBIDDEN',
+		});
+	});
+
+	test('SEND_SCOPE_REQUIRED (a key without the send scope) is a refusal', async () => {
+		const { error, attempts } = await sendWith({ code: 'SEND_SCOPE_REQUIRED' });
+		expect(error).toBeInstanceOf(MailRefused);
+		expect((error as MailRefused).cause).toMatchObject({
+			code: 'SEND_SCOPE_REQUIRED',
+		});
+		expect(attempts).toBe(1);
+	});
+
+	test('withRetry never retries a rejected key', async () => {
+		await withBumail(async (bumail) => {
+			bumail.faults.push('unauthorized', 'unauthorized', 'unauthorized');
+			const mailer = withRetry(
+				createBumailMailer({ url: bumail.url, key: KEY, from: FROM }),
+				{ attempts: 3 },
+			);
+			const error = await mailer.send(sampleMessage).then(
+				() => null,
+				(e: unknown) => e,
+			);
+			expect(error).toBeInstanceOf(MailRefused);
+			expect(bumail.attempts()).toBe(1);
 		});
 	});
 

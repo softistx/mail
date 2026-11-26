@@ -74,7 +74,7 @@ try {
 	await mailer.send(message);
 } catch (error) {
 	if (error instanceof MailRefused) {
-		// SEND_DOMAIN_UNVERIFIED, SEND_TOO_LARGE, SEND_RECIPIENTS_SUPPRESSED, a rejected service key (401), …
+		// SEND_DOMAIN_UNVERIFIED, SEND_TOO_LARGE, SEND_RECIPIENTS_SUPPRESSED, a refused service key or account (401, FORBIDDEN, SEND_SCOPE_REQUIRED), …
 		console.error((error.cause as { code: string }).code);
 	} else if (error instanceof MailFailure) {
 		// outage, timeout, SEND_RATE_LIMITED (retryAfterMs on cause), SEND_QUOTA_EXCEEDED

@@ -60,8 +60,10 @@ export interface BumailMailerOptions {
 /**
  * The `SEND_*` codes (and `INVALID`) `sendEmail` refuses with, in the order
  * it checks them, plus `TENANT_SUSPENDED`. Every one reaches the `cause` of
- * the error `send` throws as its `code`; a rejected service key (401, `UNAUTHENTICATED`, `FORBIDDEN`) is a
- * `MailRefused`; any other code (a future one) is a `MailFailure` with that code, never a guess.
+ * the error `send` throws as its `code`. `UNAUTHENTICATED` and `FORBIDDEN`
+ * (a rejected key or account) are not in the union: they come through as a
+ * plain string, as does any future code, which is a `MailFailure` unless it
+ * is one of the refusals below, never a guess.
  */
 export type BumailErrorCode =
 	| 'SEND_SCOPE_REQUIRED'
@@ -93,8 +95,9 @@ export type BumailAnswer = Error & {
 
 /**
  * The codes that mean the message itself cannot go as it is: sending it
- * again unchanged fails again. The others are about the key, the Compte or
- * the moment, and are a `MailFailure`.
+ * again unchanged fails again. A rejected key or account is refused apart
+ * (`KEY_REFUSED_CODES`). The others are about the moment (rate limit, quota,
+ * suspension, an outage) and are a `MailFailure`.
  */
 const REFUSED_CODES: ReadonlySet<string> = new Set([
 	'INVALID',
@@ -106,6 +109,17 @@ const REFUSED_CODES: ReadonlySet<string> = new Set([
 	'SEND_IDEMPOTENCY_CONFLICT',
 	'SEND_RECIPIENTS_SUPPRESSED',
 	'SEND_REFUSED',
+]);
+
+/**
+ * The codes that mean the service key or its account is refused: no retry can
+ * succeed. A 401 is refused whatever its body; a 403 with no GraphQL error is
+ * still a `MailFailure`, since only the API's own answer says why.
+ */
+const KEY_REFUSED_CODES: ReadonlySet<string> = new Set([
+	'UNAUTHENTICATED',
+	'FORBIDDEN',
+	'SEND_SCOPE_REQUIRED',
 ]);
 
 /** The mutation. The message travels as a variable, never spliced into the document. */
@@ -284,18 +298,19 @@ function checkOptions(options: BumailMailerOptions): void {
 	}
 }
 
-/** A `MailFailure` that also carries the delay bumail asked for, where `withRetry` reads it. */
 /**
- * A wrong, checked or revoked service key: no retry can succeed, so it is a
- * `MailRefused` (the configuration is at fault, not the message).
+ * A refused service key or account (a 401, `UNAUTHENTICATED`, `FORBIDDEN`, or
+ * a key without the send scope): no retry can succeed, so it is a
+ * `MailRefused`. The configuration is at fault, not the message.
  */
 function keyRejected(cause: BumailAnswer): MailRefused {
 	return new MailRefused(
-		`send: bumail rejected the service key (${cause.code ?? cause.status}); it is wrong, checked or revoked, and retrying will not help`,
+		`send: bumail refused the service key or its account (${cause.code ?? cause.status}); it is wrong, issued for another deployment, revoked, or its account is disabled, and retrying will not help`,
 		{ cause },
 	);
 }
 
+/** A `MailFailure` that also carries the delay bumail asked for, where `withRetry` reads it. */
 function failure(
 	message: string,
 	cause: unknown,
@@ -381,8 +396,7 @@ function classifyAnswer(response: Response, body: unknown): SentMail {
 		);
 		if (
 			response.status === 401 ||
-			code === 'UNAUTHENTICATED' ||
-			code === 'FORBIDDEN'
+			(code !== null && KEY_REFUSED_CODES.has(code))
 		) {
 			throw keyRejected(cause);
 		}
