@@ -14,7 +14,14 @@ A `MailRefused`. The code says why: `SEND_DOMAIN_UNVERIFIED` and
 
 A `MailFailure`. Read `cause.code`: `SEND_RATE_LIMITED` (wait `retryAfterMs`),
 `SEND_QUOTA_EXCEEDED`, `SEND_SCOPE_REQUIRED` (the key lacks the send scope),
-`TENANT_SUSPENDED`, or an authentication error (wrong key).
+`TENANT_SUSPENDED`.
+
+## `send: bumail rejected the service key (<code>)`
+
+A `MailRefused`, not retried: bumail answered 401 (`UNAUTHENTICATED`) or
+`FORBIDDEN` to the key. The key is wrong, checked against another deployment, or
+revoked. Retrying cannot help; issue a new key, set it in the mailer's `key`
+option and redeploy. `cause` holds `status` and `code`.
 
 ## `send: bumail could not be reached` / `did not answer within <timeoutMs> ms`
 

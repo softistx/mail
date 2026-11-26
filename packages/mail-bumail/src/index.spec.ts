@@ -548,10 +548,13 @@ describe('createBumailMailer, refusals and failures', () => {
 		expect(error).toBeInstanceOf(MailRefused);
 	});
 
-	test('an unknown key (401) is a failure', async () => {
-		const { error } = await sendWith('unauthorized');
-		expect(error).toBeInstanceOf(MailFailure);
-		expect((error as MailFailure).cause).toMatchObject({
+	test('an unknown key (401) is a refusal, never retried', async () => {
+		const { error, attempts } = await sendWith('unauthorized');
+		expect(error).toBeInstanceOf(MailRefused);
+		expect(error).not.toBeInstanceOf(MailFailure);
+		expect((error as MailRefused).message).toContain('service key');
+		expect(attempts).toBe(1);
+		expect((error as MailRefused).cause).toMatchObject({
 			status: 401,
 			code: 'UNAUTHENTICATED',
 		});

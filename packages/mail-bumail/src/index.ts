@@ -60,8 +60,8 @@ export interface BumailMailerOptions {
 /**
  * The `SEND_*` codes (and `INVALID`) `sendEmail` refuses with, in the order
  * it checks them, plus `TENANT_SUSPENDED`. Every one reaches the `cause` of
- * the error `send` throws as its `code`; any other code (an authentication
- * error, a future one) is a `MailFailure` with that code, never a guess.
+ * the error `send` throws as its `code`; a rejected service key (401, `UNAUTHENTICATED`, `FORBIDDEN`) is a
+ * `MailRefused`; any other code (a future one) is a `MailFailure` with that code, never a guess.
  */
 export type BumailErrorCode =
 	| 'SEND_SCOPE_REQUIRED'
@@ -285,6 +285,17 @@ function checkOptions(options: BumailMailerOptions): void {
 }
 
 /** A `MailFailure` that also carries the delay bumail asked for, where `withRetry` reads it. */
+/**
+ * A wrong, checked or revoked service key: no retry can succeed, so it is a
+ * `MailRefused` (the configuration is at fault, not the message).
+ */
+function keyRejected(cause: BumailAnswer): MailRefused {
+	return new MailRefused(
+		`send: bumail rejected the service key (${cause.code ?? cause.status}); it is wrong, checked or revoked, and retrying will not help`,
+		{ cause },
+	);
+}
+
 function failure(
 	message: string,
 	cause: unknown,
@@ -368,6 +379,13 @@ function classifyAnswer(response: Response, body: unknown): SentMail {
 			retryAfterMs,
 			text(first.message),
 		);
+		if (
+			response.status === 401 ||
+			code === 'UNAUTHENTICATED' ||
+			code === 'FORBIDDEN'
+		) {
+			throw keyRejected(cause);
+		}
 		if (code !== null && REFUSED_CODES.has(code)) {
 			throw new MailRefused(`send: bumail refused the message (${code})`, {
 				cause,
@@ -383,6 +401,7 @@ function classifyAnswer(response: Response, body: unknown): SentMail {
 		// No GraphQL error: the HTTP layer answered — a 413 from the body
 		// limit (a message too large), a 429 from a proxy, a 5xx.
 		const cause = answerOf(response.status, null, retryAfterMs, null);
+		if (response.status === 401) throw keyRejected(cause);
 		if (response.status === 413) {
 			throw new MailRefused('send: bumail refused the message (too large)', {
 				cause,
