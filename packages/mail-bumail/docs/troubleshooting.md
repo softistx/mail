@@ -13,8 +13,19 @@ A `MailRefused`. The code says why: `SEND_DOMAIN_UNVERIFIED` and
 ## `send: bumail could not take the message`
 
 A `MailFailure`. Read `cause.code`: `SEND_RATE_LIMITED` (wait `retryAfterMs`),
-`SEND_QUOTA_EXCEEDED`, `SEND_SCOPE_REQUIRED` (the key lacks the send scope),
-`TENANT_SUSPENDED`, or an authentication error (wrong key).
+`SEND_QUOTA_EXCEEDED`, `TENANT_SUSPENDED`. A bare 403 with no GraphQL error is
+also a failure, and is retried.
+
+## `send: bumail refused the service key or its account (<code>)` / `(401)`
+
+A `MailRefused`, never retried (`withRetry` gives up at once): bumail answered
+401 (a bare 401 reads `… (401)`), `UNAUTHENTICATED`, `FORBIDDEN`, or
+`SEND_SCOPE_REQUIRED` (the key lacks the `mail:send` scope). The key is wrong,
+issued for another deployment, revoked, or its account is disabled. Retrying
+cannot help: issue a new key with the send scope (or re-enable the account), set
+it in the mailer's `key` option and redeploy. `cause` holds `status` and `code`.
+Up to 1.0.1 these were a `MailFailure`; a caller that caught `MailFailure` for
+them now gets `MailRefused`.
 
 ## `send: bumail could not be reached` / `did not answer within <timeoutMs> ms`
 
