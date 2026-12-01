@@ -382,12 +382,15 @@ and when `skip` names a case that does not exist
 | `failure.outage` | an outage throws `MailFailure` — **the class from `@softistx/mail`** — with code `MAIL_FAILED` and a `cause`; one attempt; nothing delivered | yes |
 | `failure.refusal` | a provider's refusal throws `MailRefused` with code `MAIL_REFUSED` and a `cause`; one attempt | yes |
 | `failure.recovers` | after a failure, the next send goes through | yes |
+| `probe.delivers` | `probeMailer` resolves `ok` and the receiving end gets one message | no |
+| `probe.refusal` | a provider's refusal resolves `probeMailer` as `kind: 'refused'` with `MAIL_REFUSED`; nothing delivered | yes |
+| `probe.outage` | an outage resolves `probeMailer` as `kind: 'failed'` with `MAIL_FAILED`; nothing delivered | yes |
 
 The message they send is exported as `sampleMessage`, its attachment as
 `sampleAttachment`, its inline image as `sampleInlineImage`, and the cases as
 data: `sendCases` (the fourteen `send.*`), `batchCases` (the two `batch.*`),
-`failureCases` (the three `failure.*`) and `allMailerCases` (all three, in the
-order above). A transport's own tests can reuse them — send the sample
+`failureCases` (the three `failure.*`), `probeCases` (the three `probe.*`) and
+`allMailerCases` (all four, in the order above). A transport's own tests can reuse them — send the sample
 through your transport, or run only the cases that need no faults:
 
 ```ts
@@ -528,7 +531,7 @@ export function fakeProvider() {
 ```
 
 With the transport and the fake above, the example at the top of this page
-passes all nineteen cases.
+passes all twenty-two cases.
 
 ### Without faults
 

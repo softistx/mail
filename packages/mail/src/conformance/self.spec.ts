@@ -637,7 +637,9 @@ describe('the suite fails a bad transport', () => {
 		});
 		const skipped = declared.filter((d) => d.skipped).map((d) => d.name);
 
-		expect(skipped).toHaveLength(failureCases.length);
+		expect(skipped).toHaveLength(
+			allMailerCases.filter((c) => c.needs === 'faults').length,
+		);
 		for (const name of skipped)
 			expect(name).toContain(MAILER_SKIP_REASONS.faults);
 	});

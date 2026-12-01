@@ -208,6 +208,10 @@ A message reports a shape, never a value: no address, no password, no
 server answer. What the server said is on `cause`. Nothing is retried.
 Every case is in [Errors](docs/guide/errors.md).
 
+### Proving it sends
+
+Prove that the configured transport sends with `probeMailer` from `@softistx/mail`: see [Proving a transport sends](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/probing.md), the `mail:probe <to>` recipe.
+
 ### Testing
 
 In an application's tests, use `createMemoryMailer()` from `@softistx/mail`. To

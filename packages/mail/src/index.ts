@@ -54,6 +54,11 @@ export {
 	recipientsOf,
 } from './message';
 export {
+	type ProbeMailerOptions,
+	type ProbeMailerResult,
+	probeMailer,
+} from './probe';
+export {
 	type MailRetryOptions,
 	type RetryExhausted,
 	withRetry,

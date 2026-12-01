@@ -17,6 +17,7 @@ export {
 	allMailerCases,
 	batchCases,
 	failureCases,
+	probeCases,
 	sendCases,
 } from './cases/index';
 export {

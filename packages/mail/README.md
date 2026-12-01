@@ -45,7 +45,7 @@ imports the packed package under Node 20.
 
 | Import | What it holds |
 | --- | --- |
-| `@softistx/mail` | The port (`Mailer`, `MailMessage`, `Rendered`, `SentMail`, `MailBatchResult`, `Address`, `MailAttachment`), the errors (`MailError`, `MailFailure`, `MailRefused`, `MailScheduleRefused`), the neutral delivery events (`MailEvent` and its members, `MailWebhookRefused`), `createMemoryMailer`, `createConsoleMailer` with `ConsoleMailerOptions`, `redactTokens` and `DEFAULT_TOKEN_PARAMS`, `withRetry` with `MailRetryOptions` and `RetryExhausted`, `sendBatch`, `pickLocale` and `parseAcceptLanguage`, `listUnsubscribe` with `ListUnsubscribeOptions` and `ListUnsubscribeHeaders`, and what a transport calls first: `checkMessage`, `checkScheduledAt`, `recipientsOf`, `addressOf`. No Node built-in: it runs anywhere |
+| `@softistx/mail` | The port (`Mailer`, `MailMessage`, `Rendered`, `SentMail`, `MailBatchResult`, `Address`, `MailAttachment`), the errors (`MailError`, `MailFailure`, `MailRefused`, `MailScheduleRefused`), the neutral delivery events (`MailEvent` and its members, `MailWebhookRefused`), `createMemoryMailer`, `createConsoleMailer` with `ConsoleMailerOptions`, `redactTokens` and `DEFAULT_TOKEN_PARAMS`, `withRetry` with `MailRetryOptions` and `RetryExhausted`, `sendBatch`, `probeMailer` with `ProbeMailerOptions` and `ProbeMailerResult`, `pickLocale` and `parseAcceptLanguage`, `listUnsubscribe` with `ListUnsubscribeOptions` and `ListUnsubscribeHeaders`, and what a transport calls first: `checkMessage`, `checkScheduledAt`, `recipientsOf`, `addressOf`. No Node built-in: it runs anywhere |
 | `@softistx/mail/renderer` | The renderer: `createMailRenderer`, `MailRenderer`, `MailRendererOptions`, `RenderOptions`, `MailVariables`, the types that type it with a build's `MailEmails` (`MailEmailsOf`, `AnyMailEmails`, `RenderArguments`), and `MANIFEST_FORMAT`, the newest manifest format it reads. Reads the build with `node:fs` |
 | `@softistx/mail/conformance` | **For transport authors**: `describeMailer`, its cases as data, `runMailerCase`, the messages they send (`sampleMessage`, `sampleAttachment`, `sampleInlineImage`), and the memory mailer's harness as a worked example |
 | `@softistx/mail/unsubscribe-token` | `signUnsubscribeToken` and `verifyUnsubscribeToken`, the signed token an unsubscribe link carries (HMAC-SHA256, `node:crypto`), with `UnsubscribeClaims`. Imports `node:crypto`, so not for an edge runtime |
@@ -640,6 +640,26 @@ describeMailer({
 
 See [Writing a transport](docs/guide/transports.md) for the harness, faults and
 skips.
+
+### Proving a transport sends — `probeMailer`
+
+`probeMailer(mailer, { to, from?, idempotencyKey? })` sends one short, fixed
+test message and resolves to a result instead of throwing: `{ ok: true,
+messageId }`, `{ ok: false, kind: 'refused', code }` for a `MailRefused`, or
+`{ ok: false, kind: 'failed', code, retryAfterMs }` for a `MailFailure`. Any
+other error is rethrown. The result never holds an error's message or cause,
+so no key or URL reaches it.
+
+```ts
+import { probeMailer } from '@softistx/mail';
+
+const result = await probeMailer(mailer, { to: 'ops@example.com' });
+console.log(result);
+process.exit(result.ok ? 0 : 1);
+```
+
+The application-side `mail:probe <to>` script is in
+[Proving a transport sends](docs/guide/probing.md).
 
 ### Observability — `withMailTelemetry` and `withMailRendererTelemetry`
 
