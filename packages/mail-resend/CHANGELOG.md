@@ -1,5 +1,16 @@
 # @nxgt/mail-resend
 
+## 1.2.0
+
+### Minor Changes
+
+- [#195](https://github.com/softistx/mail/pull/195) [`52682a5`](https://github.com/softistx/mail/commit/52682a5008dbe3c17f555ba5ee8bba12595e4e3c) Thanks [@SteveGT96](https://github.com/SteveGT96)! - `MailRefused` and `MailFailure` carry an optional, readonly `transportCode` (up to 64 characters of `A-Za-z0-9_.-`: no free text, address or URL; a transport passes only a fixed provider code, never a message or a value), and `@softistx/mail` exports `MAIL_TRANSPORT_CODE_PATTERN`. `probeMailer` returns `transportCode` when set, read from `error.transportCode` first, then from the `cause`'s `code`, and checked against the pattern. `mail-bumail` sets bumail's error code, else `GRAPHQL_ERROR` (a GraphQL error at HTTP 200 with no usable code) or `HTTP_<status>`, plus `ETIMEDOUT`, `ECONNECTION`, `NO_SEND_ID` and `SEND_REFUSED`; `mail-smtp` sets `SMTP_<reply code>` or nodemailer's error code; `mail-resend` sets Resend's error name, else `HTTP_<status>`, plus `ETIMEDOUT` and `ECONNECTION`; a missing sender gives `NO_SENDER`. The conformance suite gains `probe.transportCode`.
+
+### Patch Changes
+
+- Updated dependencies [[`d17e299`](https://github.com/softistx/mail/commit/d17e2993ceda65d1eb9c548b92c8e3e4e8dc50a8), [`69c4842`](https://github.com/softistx/mail/commit/69c48421bb7cab3906644ca52dcf559442e581d0), [`52682a5`](https://github.com/softistx/mail/commit/52682a5008dbe3c17f555ba5ee8bba12595e4e3c)]:
+  - @softistx/mail@1.8.0
+
 ## 1.1.2
 
 ### Patch Changes
