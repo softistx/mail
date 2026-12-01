@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { MailFailure, MailRefused } from '../errors';
 import { createMemoryMailer } from '../memory';
-import { allMailerCases, failureCases } from './cases/index';
+import { allMailerCases } from './cases/index';
 import { describeMailer, MAILER_SKIP_REASONS, runMailerCase } from './describe';
 import { referenceMailerHarness } from './reference';
 import { sampleMessage } from './sample';
