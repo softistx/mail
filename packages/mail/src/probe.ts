@@ -1,4 +1,9 @@
-import { MailFailure, MailRefused } from './errors';
+import {
+	MAIL_TRANSPORT_CODE_PATTERN,
+	type MailError,
+	MailFailure,
+	MailRefused,
+} from './errors';
 import type { Address, Mailer, MailMessage } from './types';
 
 /** What {@link probeMailer} needs: where to send, and optionally from whom. */
@@ -26,7 +31,7 @@ export type ProbeMailerResult =
 			readonly ok: false;
 			readonly kind: 'refused';
 			readonly code: MailRefused['code'];
-			/** The transport's own code, when the error's cause carries one (bumail's `SEND_DOMAIN_UNVERIFIED`), otherwise absent. */
+			/** The transport's own code for why (`SEND_DOMAIN_UNVERIFIED`, `HTTP_503`, `SMTP_550`); absent when it gave none. Matches `MAIL_TRANSPORT_CODE_PATTERN`, so never a message, address or URL. */
 			readonly transportCode?: string;
 	  }
 	/** The hand-over failed: an outage, a timeout, a rate limit. `retryAfterMs` is the wait the provider asked for, or `null`. */
@@ -34,9 +39,9 @@ export type ProbeMailerResult =
 			readonly ok: false;
 			readonly kind: 'failed';
 			readonly code: MailFailure['code'];
-			readonly retryAfterMs: number | null;
-			/** The transport's own code, when the error's cause carries one, otherwise absent. */
+			/** The transport's own code for why; absent when it gave none. */
 			readonly transportCode?: string;
+			readonly retryAfterMs: number | null;
 	  };
 
 /** The fixed test message: it holds no variable and no link. */
@@ -54,19 +59,26 @@ function retryAfterOf(error: MailFailure): number | null {
 }
 
 /**
- * The transport's own code on the error's `cause` (a bumail `SEND_*` code),
- * kept only when it is an upper-case identifier: a code, never free text that
- * could quote an address or a key.
+ * The transport's own code: `error.transportCode` when the transport set one,
+ * else the `code` of the error's `cause` (a bumail `SEND_*` code, a node
+ * `ECONNREFUSED`). Each is checked against {@link MAIL_TRANSPORT_CODE_PATTERN}
+ * again here, so a code written onto the error after it was built, or free
+ * text that could quote an address or a URL, never reaches the result.
  */
-function transportCodeOf(error: Error): { readonly transportCode?: string } {
+function transportCodeOf(error: MailError): {
+	readonly transportCode?: string;
+} {
 	const cause: unknown = error.cause;
-	const code =
+	const fromCause =
 		typeof cause === 'object' && cause !== null
 			? (cause as { readonly code?: unknown }).code
 			: undefined;
-	return typeof code === 'string' && /^[A-Z][A-Z0-9_]{0,63}$/.test(code)
-		? { transportCode: code }
-		: {};
+	for (const code of [error.transportCode as unknown, fromCause]) {
+		if (typeof code === 'string' && MAIL_TRANSPORT_CODE_PATTERN.test(code)) {
+			return { transportCode: code };
+		}
+	}
+	return {};
 }
 
 /**

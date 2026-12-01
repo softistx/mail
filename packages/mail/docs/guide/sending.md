@@ -1163,6 +1163,40 @@ A refusal that can only come from how the application was wired — a bad option
 passed to a transport's factory — is a bare `TypeError`. No request handler
 should answer one, so none needs to tell it apart.
 
+### `transportCode` — why, without the message
+
+`MailRefused` and `MailFailure` carry an optional, readonly `transportCode`: a short
+code the transport sets so an application can tell a refusal or a failure
+apart without reading the message text. It is `undefined` when the transport
+has none. It holds up to 64 characters of `A-Z a-z 0-9 _ . -` (anything else
+is dropped when the error is built). The pattern rules out free text,
+addresses and URLs, but not a key: a transport passes only a fixed provider
+code, never a message or a value taken from the request. `MAIL_TRANSPORT_CODE_PATTERN`
+is exported.
+
+| Transport | `transportCode` |
+| --- | --- |
+| `@softistx/mail-bumail` | bumail's GraphQL error code (`SEND_DOMAIN_UNVERIFIED`), else `GRAPHQL_ERROR` (a GraphQL error at HTTP 200 with no usable code) or `HTTP_<status>` (`HTTP_503`); `ETIMEDOUT` for a timeout, `ECONNECTION` when unreachable, `SEND_REFUSED` for a `REFUSED` status, `NO_SEND_ID` for an answer with no id |
+| `@softistx/mail-smtp` | `SMTP_<reply code>` (`SMTP_550`), else nodemailer's error code (`ESOCKET`, `ECONNECTION`, `ETIMEDOUT`, `EAUTH`) |
+| `@softistx/mail-resend` | Resend's error name (`validation_error`), or `HTTP_<status>` |
+| all three | `NO_SENDER` when there is no `from` and no default sender |
+
+```ts
+try {
+	await mailer.send(message);
+} catch (error) {
+	if (error instanceof MailRefused && error.transportCode === 'SEND_DOMAIN_UNVERIFIED') {
+		// tell the operator to verify the domain
+	}
+}
+```
+
+`mail-resend`'s `MailScheduleRefused` (`cancel`, `reschedule`) carries no transportCode.
+
+[`probeMailer`](probing.md) returns it as `transportCode`, absent when there is none. Pass
+`{ transportCode }` to `new MailFailure(message, { cause, transportCode })` in your own
+transport; the conformance suite checks it is absent or matches the pattern.
+
 ## A realistic case — a sign-up handler
 
 The account is created whatever happens to the e-mail; what the visitor is told

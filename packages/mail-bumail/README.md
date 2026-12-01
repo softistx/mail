@@ -91,6 +91,16 @@ for it: a message's `scheduledAt` (bumail sends at once; send when due) and an
 attachment's `contentId` (inline images). A message's `tags` are not sent.
 `sendBatch` is sequential: it sends one message after the other.
 
+The errors this transport throws carry a `transportCode`: bumail's error code
+(`SEND_DOMAIN_UNVERIFIED`), else `GRAPHQL_ERROR` (a GraphQL error at HTTP 200 with no usable code) or `HTTP_<status>` (`HTTP_503`), `SEND_REFUSED`,
+`NO_SEND_ID`, `ETIMEDOUT`, `ECONNECTION` or `NO_SENDER`. `probeMailer` returns it.
+
+```ts
+catch (error) {
+	if (error instanceof MailRefused && error.transportCode === 'SEND_DOMAIN_UNVERIFIED') { /* verify the domain */ }
+}
+```
+
 ## Proving the key at boot — `probeKey`
 
 `probeKey({ url, key })` proves a service key without delivering anything and

@@ -10,7 +10,7 @@
  * The calls that **must keep compiling** are here too, unmarked: a refusal
  * that refuses the correct call is a bug.
  *
- * **36 plausible mistakes, 36 refused.**
+ * **37 plausible mistakes, 37 refused.**
  */
 
 import { recolor } from '../../src/brand-color';
@@ -485,3 +485,7 @@ const consoleMailer: Mailer = createConsoleMailer({
 // @ts-expect-error — `reveal` is not an option (`revealTokens` is)
 createConsoleMailer({ reveal: true });
 void consoleMailer;
+
+// ── 37. A transportCode that is not a string ────────────────────────────────────────
+// @ts-expect-error — `transportCode` is a short code, a string.
+new MailRefused('x', { transportCode: 42 });

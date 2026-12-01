@@ -645,11 +645,12 @@ skips.
 
 `probeMailer(mailer, { to, from?, idempotencyKey? })` sends one short, fixed
 test message and resolves to a result instead of throwing: `{ ok: true,
-messageId }`, `{ ok: false, kind: 'refused', code }` for a `MailRefused`, or
-`{ ok: false, kind: 'failed', code, retryAfterMs }` for a `MailFailure`, each
-with the transport's own `transportCode` (bumail's `SEND_DOMAIN_UNVERIFIED`)
-when the error's `cause.code` is an upper-case identifier (up to 64
-characters; any other value is left out). Any
+messageId }`, `{ ok: false, kind: 'refused', code, transportCode? }` for a `MailRefused`, or
+`{ ok: false, kind: 'failed', code, retryAfterMs, transportCode? }` for a `MailFailure`.
+`transportCode` is the transport's short, non-secret code (`HTTP_503`, `SMTP_550`,
+`SEND_DOMAIN_UNVERIFIED`), read from `error.transportCode`, else from
+`error.cause.code`; absent when there is none or it does not match
+`MAIL_TRANSPORT_CODE_PATTERN`. Any
 other error is rethrown. The result never holds an error's message or cause,
 so no key or URL reaches it.
 
@@ -797,7 +798,7 @@ gives a test file `describe` and `it` as bare identifiers, not on `globalThis`.
 
 ## Type safety, counted
 
-**36 plausible mistakes, 36 refused** at compile time, each measured by a
+**37 plausible mistakes, 37 refused** at compile time, each measured by a
 `@ts-expect-error` in
 [`test/types/refusals.ts`](https://github.com/softistx/mail/blob/develop/packages/mail/test/types/refusals.ts)
 that fails the typecheck the moment it stops holding:
@@ -889,6 +890,9 @@ And the unsubscribe token:
 35. `render` of a build with an optional variable (`preheader`), leaving out a
     required one beside it: the optional variables are `?` in `MailEmails`,
     the others stay required.
+36. `createConsoleMailer` with an option it does not have (`reveal` for
+    `revealTokens`).
+37. A `transportCode` that is not a string on `MailRefused` or `MailFailure`.
 
 The same file holds the calls that must keep compiling: a refusal that refuses
 the correct call is a bug.

@@ -134,6 +134,23 @@ function isPermanentRefusal(error: unknown): boolean {
 	);
 }
 
+/** The non-secret `transportCode` of an SMTP error: `SMTP_<reply code>`, else nodemailer's own error code (`ECONNECTION`, `EAUTH`…). */
+function transportCodeOf(error: unknown): string | undefined {
+	const { code, responseCode } = fieldsOf(error);
+	if (typeof responseCode === 'number' && Number.isInteger(responseCode)) {
+		return `SMTP_${responseCode}`;
+	}
+	return typeof code === 'string' ? code : undefined;
+}
+
+/** `{ cause, transportCode }`, leaving `transportCode` out when the error has none. */
+function causeOf(error: unknown): { cause: unknown; transportCode?: string } {
+	const transportCode = transportCodeOf(error);
+	return transportCode === undefined
+		? { cause: error }
+		: { cause: error, transportCode };
+}
+
 /**
  * Whether a rejected send is a refusal of the message. When every recipient
  * was refused, nodemailer's error carries the code of the **last** one only:
@@ -166,12 +183,12 @@ function throwOnPartialRejection(info: SmtpSentInfo): void {
 	if (errors.length > 0 && errors.every(isPermanentRefusal)) {
 		throw new MailRefused(
 			`send: the SMTP server refused ${counted}, and may have delivered to the others`,
-			{ cause },
+			causeOf(cause),
 		);
 	}
 	throw new MailFailure(
 		`send: the SMTP server could not take ${counted}, and may have delivered to the others`,
-		{ cause },
+		causeOf(cause),
 	);
 }
 
@@ -215,6 +232,7 @@ export function createSmtpMailer(options: SmtpMailerOptions): Mailer {
 			if (sender === undefined) {
 				throw new MailRefused(
 					'send: from is missing — give the message a from, or createSmtpMailer a default one',
+					{ transportCode: 'NO_SENDER' },
 				);
 			}
 			const to = Array.isArray(message.to) ? message.to : [message.to];
@@ -243,15 +261,14 @@ export function createSmtpMailer(options: SmtpMailerOptions): Mailer {
 				});
 			} catch (error) {
 				if (isRefusal(error)) {
-					throw new MailRefused('send: the SMTP server refused the message', {
-						cause: error,
-					});
+					throw new MailRefused(
+						'send: the SMTP server refused the message',
+						causeOf(error),
+					);
 				}
 				throw new MailFailure(
 					'send: the SMTP server could not take the message',
-					{
-						cause: error,
-					},
+					causeOf(error),
 				);
 			}
 			throwOnPartialRejection(info ?? {});

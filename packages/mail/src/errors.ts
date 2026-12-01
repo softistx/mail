@@ -34,7 +34,19 @@ export type MailErrorCode =
 export interface MailErrorOptions {
 	/** The error that caused this one, typically the transport's. */
 	readonly cause?: unknown;
+	/**
+	 * A short, non-secret code saying why: the provider's error code, an SMTP
+	 * reply code (`SMTP_550`), a node error code (`ECONNECTION`) or an HTTP
+	 * status (`HTTP_503`). Up to 64 characters of `A-Z a-z 0-9 _ . -`;
+	 * anything else is dropped. The pattern rules out free text, addresses and
+	 * URLs, but not a key: a transport passes only a fixed provider code, never
+	 * a message or a value taken from the request.
+	 */
+	readonly transportCode?: string;
 }
+
+/** What a {@link MailError.transportCode} may look like. */
+export const MAIL_TRANSPORT_CODE_PATTERN = /^[A-Za-z0-9_.-]{1,64}$/;
 
 /**
  * The base class of every error this package throws at call time. It is
@@ -57,8 +69,25 @@ export abstract class MailError extends Error {
 	 */
 	abstract readonly code: MailErrorCode;
 
+	/**
+	 * A short, non-secret code saying why the transport refused or failed
+	 * (see {@link MailErrorOptions.transportCode}), or `undefined` when it has none.
+	 */
+	declare readonly transportCode: string | undefined;
+
 	constructor(message: string, options?: MailErrorOptions) {
 		super(message, { cause: options?.cause });
+		const transportCode = options?.transportCode;
+		Object.defineProperty(this, 'transportCode', {
+			value:
+				typeof transportCode === 'string' &&
+				MAIL_TRANSPORT_CODE_PATTERN.test(transportCode)
+					? transportCode
+					: undefined,
+			enumerable: true,
+			writable: false,
+			configurable: true,
+		});
 	}
 }
 

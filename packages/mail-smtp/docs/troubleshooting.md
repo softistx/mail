@@ -41,6 +41,9 @@ A `send: …` message not on this page comes from `checkMessage` in
 
 ## Sending
 
+A send error carries a `transportCode` (`SMTP_550`, `ESOCKET`, `EAUTH`, `NO_SENDER`…) when the server or nodemailer gave a code, and none otherwise:
+read `error.transportCode`, or `transportCode` in `probeMailer`'s result, before the `cause`. A code that does not match `MAIL_TRANSPORT_CODE_PATTERN` is dropped.
+
 ### `send: the SMTP server could not take the message`
 
 A `MailFailure`, code `MAIL_FAILED`. **Nothing is known to have been sent**:

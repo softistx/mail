@@ -385,11 +385,12 @@ and when `skip` names a case that does not exist
 | `probe.delivers` | `probeMailer` resolves `ok` and the receiving end gets one message | no |
 | `probe.refusal` | a provider's refusal resolves `probeMailer` as `kind: 'refused'` with `MAIL_REFUSED`; nothing delivered | yes |
 | `probe.outage` | an outage resolves `probeMailer` as `kind: 'failed'` with `MAIL_FAILED`; nothing delivered | yes |
+| `probe.transportCode` | a refusal and an outage resolve with no `transportCode`, or one matching `MAIL_TRANSPORT_CODE_PATTERN` | yes |
 
 The message they send is exported as `sampleMessage`, its attachment as
 `sampleAttachment`, its inline image as `sampleInlineImage`, and the cases as
 data: `sendCases` (the fourteen `send.*`), `batchCases` (the two `batch.*`),
-`failureCases` (the three `failure.*`), `probeCases` (the three `probe.*`) and
+`failureCases` (the three `failure.*`), `probeCases` (the four `probe.*`) and
 `allMailerCases` (all four, in the order above). A transport's own tests can reuse them — send the sample
 through your transport, or run only the cases that need no faults:
 

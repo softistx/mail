@@ -86,6 +86,10 @@ A `send: …` message not on this page comes from `checkMessage` in
 
 ## Sending
 
+A send or batch error carries a `transportCode`: Resend's error name, or `HTTP_<status>`,
+`ETIMEDOUT`, `ECONNECTION`, `NO_SENDER`. Read `error.transportCode`, or `transportCode` in
+`probeMailer`'s result, before the `cause`; a `MailScheduleRefused` carries none.
+
 ### `send: Resend refused the message`
 
 A `MailRefused`, code `MAIL_REFUSED`.
