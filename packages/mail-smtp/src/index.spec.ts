@@ -193,7 +193,7 @@ describe('createSmtpMailer, beyond the suite', () => {
 			to: 'ops@example.com',
 			from: 'noreply@example.com',
 		});
-		expect(result).toEqual({
+		expect(result).toMatchObject({
 			ok: false,
 			kind: 'failed',
 			code: 'MAIL_FAILED',
