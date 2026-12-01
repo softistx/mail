@@ -6,29 +6,29 @@ import {
 	MailRefused,
 } from './errors';
 
-describe('MailError reason', () => {
+describe('MailError transportCode', () => {
 	it('keeps a code of exactly 64 characters and drops 65', () => {
-		expect(new MailRefused('x', { reason: 'A'.repeat(64) }).reason).toBe(
-			'A'.repeat(64),
-		);
-		expect(new MailRefused('x', { reason: 'A'.repeat(65) }).reason).toBe(
-			undefined,
-		);
+		expect(
+			new MailRefused('x', { transportCode: 'A'.repeat(64) }).transportCode,
+		).toBe('A'.repeat(64));
+		expect(
+			new MailRefused('x', { transportCode: 'A'.repeat(65) }).transportCode,
+		).toBe(undefined);
 	});
 
-	it('drops a reason that is not a string, an address or a URL', () => {
-		for (const reason of [42, null, {}, 'a@b.test', 'https://x.test/']) {
-			const options = { reason } as unknown as { reason: string };
-			expect(new MailFailure('x', options).reason).toBeUndefined();
+	it('drops a transportCode that is not a string, an address or a URL', () => {
+		for (const transportCode of [42, null, {}, 'a@b.test', 'https://x.test/']) {
+			const options = { transportCode } as unknown as { transportCode: string };
+			expect(new MailFailure('x', options).transportCode).toBeUndefined();
 		}
 	});
 
 	it('is read-only', () => {
-		const error = new MailRefused('x', { reason: 'HTTP_503' });
+		const error = new MailRefused('x', { transportCode: 'HTTP_503' });
 		expect(() => {
-			(error as { reason?: string }).reason = 'other';
+			(error as { transportCode?: string }).transportCode = 'other';
 		}).toThrow(TypeError);
-		expect(Object.keys(error)).toContain('reason');
+		expect(Object.keys(error)).toContain('transportCode');
 	});
 });
 

@@ -28,7 +28,7 @@ import {
 	type Address,
 	checkMessage,
 	checkScheduledAt,
-	MAIL_REASON_PATTERN,
+	MAIL_TRANSPORT_CODE_PATTERN,
 	type MailBatchResult,
 	type Mailer,
 	MailFailure,
@@ -298,7 +298,7 @@ function prepareBatch(
 			if (sender === undefined) {
 				throw new MailRefused(
 					'sendBatch: from is missing — give the message a from, or createResendMailer a default one',
-					{ reason: 'NO_SENDER' },
+					{ transportCode: 'NO_SENDER' },
 				);
 			}
 			if (message.attachments !== undefined && message.attachments.length > 0) {
@@ -378,14 +378,20 @@ async function sendBatchChunk(
 							status: 'refused',
 							error: new MailRefused(
 								'sendBatch: Resend refused the batch request',
-								{ cause, reason: reasonOf(cause, response.status) },
+								{
+									cause,
+									transportCode: transportCodeOf(cause, response.status),
+								},
 							),
 						}
 					: {
 							status: 'failed',
 							error: new MailFailure(
 								'sendBatch: Resend could not take the batch request',
-								{ cause, reason: reasonOf(cause, response.status) },
+								{
+									cause,
+									transportCode: transportCodeOf(cause, response.status),
+								},
 							),
 						};
 			}
@@ -414,12 +420,13 @@ async function sendBatchChunk(
 	}
 }
 
-/** Resend's error name when it sent one, else `HTTP_<status>`: the non-secret `reason` of an error. */
-function reasonOf(
+/** Resend's error name when it sent one, else `HTTP_<status>`: the non-secret `transportCode` of an error. */
+function transportCodeOf(
 	cause: { readonly errorName: string | null },
 	status: number,
 ): string {
-	return cause.errorName !== null && MAIL_REASON_PATTERN.test(cause.errorName)
+	return cause.errorName !== null &&
+		MAIL_TRANSPORT_CODE_PATTERN.test(cause.errorName)
 		? cause.errorName
 		: `HTTP_${status}`;
 }
@@ -457,7 +464,7 @@ function scheduleErrorFor(
 	}
 	return new MailFailure(`${action}: Resend could not take the request`, {
 		cause,
-		reason: reasonOf(cause, response.status),
+		transportCode: transportCodeOf(cause, response.status),
 	});
 }
 
@@ -509,13 +516,13 @@ async function resendCall(
 				`${action}: Resend did not answer within ${timeoutMs} ms`,
 				{
 					cause: error,
-					reason: 'ETIMEDOUT',
+					transportCode: 'ETIMEDOUT',
 				},
 			);
 		}
 		throw new MailFailure(`${action}: Resend could not be reached`, {
 			cause: error,
-			reason: 'ECONNECTION',
+			transportCode: 'ECONNECTION',
 		});
 	}
 	const answer = await readAnswer(response, signal);
@@ -594,7 +601,7 @@ export function createResendMailer(options: ResendMailerOptions): ResendMailer {
 			if (sender === undefined) {
 				throw new MailRefused(
 					'send: from is missing — give the message a from, or createResendMailer a default one',
-					{ reason: 'NO_SENDER' },
+					{ transportCode: 'NO_SENDER' },
 				);
 			}
 			if (Object.keys(message.tags ?? {}).length > MAX_TAGS) {
@@ -640,12 +647,12 @@ export function createResendMailer(options: ResendMailerOptions): ResendMailer {
 			) {
 				throw new MailRefused('send: Resend refused the message', {
 					cause,
-					reason: reasonOf(cause, response.status),
+					transportCode: transportCodeOf(cause, response.status),
 				});
 			}
 			throw new MailFailure('send: Resend could not take the message', {
 				cause,
-				reason: reasonOf(cause, response.status),
+				transportCode: transportCodeOf(cause, response.status),
 			});
 		},
 

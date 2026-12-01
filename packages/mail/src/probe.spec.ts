@@ -38,36 +38,40 @@ describe('probeMailer', () => {
 		});
 	});
 
-	it('carries the reason of the error, and none when it has no reason or an unsafe one', async () => {
+	it('carries the transportCode of the error, and none when it has no transportCode or an unsafe one', async () => {
 		expect(
 			await probeMailer(
-				throwing(new MailRefused('nope', { reason: 'HTTP_413' })),
+				throwing(new MailRefused('nope', { transportCode: 'HTTP_413' })),
 				{ to: 'ops@example.com' },
 			),
-		).toMatchObject({ kind: 'refused', reason: 'HTTP_413' });
+		).toMatchObject({ kind: 'refused', transportCode: 'HTTP_413' });
 		expect(
 			await probeMailer(
-				throwing(new MailFailure('down', { reason: 'ECONNECTION' })),
+				throwing(new MailFailure('down', { transportCode: 'ECONNECTION' })),
 				{ to: 'ops@example.com' },
 			),
-		).toMatchObject({ kind: 'failed', reason: 'ECONNECTION' });
+		).toMatchObject({ kind: 'failed', transportCode: 'ECONNECTION' });
 		for (const unsafe of ['a@b.test', 'https://x.test/k', 'x'.repeat(65), '']) {
 			const result = await probeMailer(
-				throwing(new MailRefused('nope', { reason: unsafe })),
+				throwing(new MailRefused('nope', { transportCode: unsafe })),
 				{ to: 'ops@example.com' },
 			);
-			expect(result).not.toHaveProperty('reason');
+			expect(result).not.toHaveProperty('transportCode');
 		}
 	});
 
-	it('re-validates a reason set on the error after it was built', async () => {
-		const forged = Object.defineProperty(new MailRefused('x'), 'reason', {
-			value: 'a@b.test',
-		});
+	it('re-validates a transportCode set on the error after it was built', async () => {
+		const forged = Object.defineProperty(
+			new MailRefused('x'),
+			'transportCode',
+			{
+				value: 'a@b.test',
+			},
+		);
 		const result = await probeMailer(throwing(forged), {
 			to: 'ops@example.com',
 		});
-		expect(result).not.toHaveProperty('reason');
+		expect(result).not.toHaveProperty('transportCode');
 	});
 
 	it('resolves failed with the code and retryAfterMs for a MailFailure', async () => {
@@ -92,6 +96,68 @@ describe('probeMailer', () => {
 			code: 'MAIL_FAILED',
 			retryAfterMs: null,
 		});
+	});
+
+	it("surfaces the transport's own code when the cause carries one", async () => {
+		const refused = new MailRefused('nope', {
+			cause: Object.assign(new Error('x'), { code: 'SEND_DOMAIN_UNVERIFIED' }),
+		});
+		expect(
+			await probeMailer(throwing(refused), { to: 'ops@example.com' }),
+		).toEqual({
+			ok: false,
+			kind: 'refused',
+			code: 'MAIL_REFUSED',
+			transportCode: 'SEND_DOMAIN_UNVERIFIED',
+		});
+		const failed = new MailFailure('down', {
+			cause: { code: 'SEND_QUOTA_EXCEEDED' },
+		});
+		expect(
+			await probeMailer(throwing(failed), { to: 'ops@example.com' }),
+		).toMatchObject({ kind: 'failed', transportCode: 'SEND_QUOTA_EXCEEDED' });
+	});
+
+	it('leaves out a cause code that is not an identifier', async () => {
+		const result = await probeMailer(
+			throwing(
+				new MailRefused('nope', { cause: { code: `key ${SECRET} for a@b.c` } }),
+			),
+			{ to: 'ops@example.com' },
+		);
+		expect(result).not.toHaveProperty('transportCode');
+		const none = await probeMailer(
+			throwing(new MailRefused('nope', { cause: { code: null } })),
+			{ to: 'ops@example.com' },
+		);
+		expect(none).not.toHaveProperty('transportCode');
+	});
+
+	it('leaves out a non-object cause and a 65-character code, keeps a lowercase code', async () => {
+		for (const cause of [
+			'SEND_REFUSED',
+			42,
+			undefined,
+			{ code: `A${'B'.repeat(64)}` },
+		]) {
+			const result = await probeMailer(
+				throwing(new MailRefused('nope', { cause })),
+				{ to: 'ops@example.com' },
+			);
+			expect(result).not.toHaveProperty('transportCode');
+		}
+		const edge = await probeMailer(
+			throwing(
+				new MailRefused('nope', { cause: { code: `A${'B'.repeat(63)}` } }),
+			),
+			{ to: 'ops@example.com' },
+		);
+		expect(edge).toHaveProperty('transportCode');
+		const lower = await probeMailer(
+			throwing(new MailRefused('nope', { cause: { code: 'send_refused' } })),
+			{ to: 'ops@example.com' },
+		);
+		expect(lower).toHaveProperty('transportCode', 'send_refused');
 	});
 
 	it('rethrows any other error', async () => {

@@ -486,6 +486,6 @@ const consoleMailer: Mailer = createConsoleMailer({
 createConsoleMailer({ reveal: true });
 void consoleMailer;
 
-// ── 37. A reason that is not a string ────────────────────────────────────────
-// @ts-expect-error — `reason` is a short code, a string.
-new MailRefused('x', { reason: 42 });
+// ── 37. A transportCode that is not a string ────────────────────────────────────────
+// @ts-expect-error — `transportCode` is a short code, a string.
+new MailRefused('x', { transportCode: 42 });

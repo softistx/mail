@@ -768,7 +768,7 @@ await mailer.send(receipt); // retries a MailFailure up to 5 times, by default
 interface MailRetryOptions {
 	readonly attempts?: number; // default 5, the first try included
 	readonly baseDelayMs?: number; // default 200
-	readonly maxDelayMs?: number; // default 30000 (30 s)
+	readonly maxDelayMs?: number; // default 30000 (30 s), also caps a provider's retryAfterMs
 	readonly signal?: AbortSignal;
 }
 
@@ -782,7 +782,7 @@ function withRetry(mailer: Mailer, options?: MailRetryOptions): Mailer;
 | --- | --- | --- | --- |
 | `attempts` | `number` | `5` | How many times `send` is tried in all, the first try included. `1` disables retrying |
 | `baseDelayMs` | `number` | `200` | The delay before the first retry. Later ones double it, up to `maxDelayMs` |
-| `maxDelayMs` | `number` | `30000` | The most a delay ever grows to |
+| `maxDelayMs` | `number` | `30000` | The most any delay lasts: the backoff's growth and a provider's `retryAfterMs` |
 | `signal` | `AbortSignal` | none | Stops retrying: the pending wait rejects with `signal.reason`, and no further attempt is made |
 
 **The backoff is exponential with full jitter**: before retry number `n`
@@ -864,9 +864,11 @@ of its own.
 A `MailFailure` may carry `retryAfterMs` — a number of milliseconds, typically
 read from a provider's `Retry-After` header on a rate limit. `withRetry`
 honours it instead of the computed backoff, for that one wait, when it is
-present and a non-negative, finite number. **No transport sets it today** —
-this is a convention a future one can implement cheaply, from its own answer;
-nothing here reads a header for you.
+present and a non-negative, finite number — **capped at `maxDelayMs`**, so a
+caller bounds every wait (a provider asking for ten minutes is waited on for
+30 s by default, or for `maxDelayMs`, and the retry may be refused again).
+`@softistx/mail-bumail` sets it on a rate limit; another transport can, from
+its own answer. Nothing here reads a header for you.
 
 ### Abort
 
@@ -1161,18 +1163,18 @@ A refusal that can only come from how the application was wired — a bad option
 passed to a transport's factory — is a bare `TypeError`. No request handler
 should answer one, so none needs to tell it apart.
 
-### `reason` — why, without the message
+### `transportCode` — why, without the message
 
-`MailRefused` and `MailFailure` carry an optional, readonly `reason`: a short
+`MailRefused` and `MailFailure` carry an optional, readonly `transportCode`: a short
 code the transport sets so an application can tell a refusal or a failure
 apart without reading the message text. It is `undefined` when the transport
 has none. It holds up to 64 characters of `A-Z a-z 0-9 _ . -` (anything else
 is dropped when the error is built). The pattern rules out free text,
 addresses and URLs, but not a key: a transport passes only a fixed provider
-code, never a message or a value taken from the request. `MAIL_REASON_PATTERN`
+code, never a message or a value taken from the request. `MAIL_TRANSPORT_CODE_PATTERN`
 is exported.
 
-| Transport | `reason` |
+| Transport | `transportCode` |
 | --- | --- |
 | `@softistx/mail-bumail` | bumail's GraphQL error code (`SEND_DOMAIN_UNVERIFIED`), or `HTTP_<status>` (`HTTP_503`); `ETIMEDOUT` for a timeout, `ECONNECTION` when unreachable, `SEND_REFUSED` for a `REFUSED` status, `NO_SEND_ID` for an answer with no id |
 | `@softistx/mail-smtp` | `SMTP_<reply code>` (`SMTP_550`), else nodemailer's error code (`ESOCKET`, `ECONNECTION`, `ETIMEDOUT`, `EAUTH`) |
@@ -1183,16 +1185,16 @@ is exported.
 try {
 	await mailer.send(message);
 } catch (error) {
-	if (error instanceof MailRefused && error.reason === 'SEND_DOMAIN_UNVERIFIED') {
+	if (error instanceof MailRefused && error.transportCode === 'SEND_DOMAIN_UNVERIFIED') {
 		// tell the operator to verify the domain
 	}
 }
 ```
 
-`mail-resend`'s `MailScheduleRefused` (`cancel`, `reschedule`) carries no reason.
+`mail-resend`'s `MailScheduleRefused` (`cancel`, `reschedule`) carries no transportCode.
 
-[`probeMailer`](probing.md) returns it as `reason`, absent when there is none. Pass
-`{ reason }` to `new MailFailure(message, { cause, reason })` in your own
+[`probeMailer`](probing.md) returns it as `transportCode`, absent when there is none. Pass
+`{ transportCode }` to `new MailFailure(message, { cause, transportCode })` in your own
 transport; the conformance suite checks it is absent or matches the pattern.
 
 ## A realistic case — a sign-up handler

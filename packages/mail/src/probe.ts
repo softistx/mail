@@ -1,4 +1,9 @@
-import { MAIL_REASON_PATTERN, MailFailure, MailRefused } from './errors';
+import {
+	MAIL_TRANSPORT_CODE_PATTERN,
+	type MailError,
+	MailFailure,
+	MailRefused,
+} from './errors';
 import type { Address, Mailer, MailMessage } from './types';
 
 /** What {@link probeMailer} needs: where to send, and optionally from whom. */
@@ -26,16 +31,16 @@ export type ProbeMailerResult =
 			readonly ok: false;
 			readonly kind: 'refused';
 			readonly code: MailRefused['code'];
-			/** Why, as the transport states it (`HTTP_503`, `SMTP_550`, a provider code); absent when it gave none. Never a message, address or URL. */
-			readonly reason?: string;
+			/** The transport's own code for why (`SEND_DOMAIN_UNVERIFIED`, `HTTP_503`, `SMTP_550`); absent when it gave none. Matches `MAIL_TRANSPORT_CODE_PATTERN`, so never a message, address or URL. */
+			readonly transportCode?: string;
 	  }
 	/** The hand-over failed: an outage, a timeout, a rate limit. `retryAfterMs` is the wait the provider asked for, or `null`. */
 	| {
 			readonly ok: false;
 			readonly kind: 'failed';
 			readonly code: MailFailure['code'];
-			/** Why, as the transport states it; absent when it gave none. */
-			readonly reason?: string;
+			/** The transport's own code for why; absent when it gave none. */
+			readonly transportCode?: string;
 			readonly retryAfterMs: number | null;
 	  };
 
@@ -45,20 +50,35 @@ const PROBE_TEXT =
 	'This message was sent to check that the mail transport works. Nothing is needed from you.';
 const PROBE_HTML = `<p>${PROBE_TEXT}</p>`;
 
-/** `{ reason }` when the error has one that still matches the pattern, else nothing. */
-function reasonOf(error: MailRefused | MailFailure): { reason?: string } {
-	const reason: unknown = error.reason;
-	return typeof reason === 'string' && MAIL_REASON_PATTERN.test(reason)
-		? { reason }
-		: {};
-}
-
 /** The wait a transport attached to a failure (bumail's rate limit), or `null`. */
 function retryAfterOf(error: MailFailure): number | null {
 	const wait = (error as { readonly retryAfterMs?: unknown }).retryAfterMs;
 	return typeof wait === 'number' && Number.isFinite(wait) && wait >= 0
 		? wait
 		: null;
+}
+
+/**
+ * The transport's own code: `error.transportCode` when the transport set one,
+ * else the `code` of the error's `cause` (a bumail `SEND_*` code, a node
+ * `ECONNREFUSED`). Each is checked against {@link MAIL_TRANSPORT_CODE_PATTERN}
+ * again here, so a code written onto the error after it was built, or free
+ * text that could quote an address or a URL, never reaches the result.
+ */
+function transportCodeOf(error: MailError): {
+	readonly transportCode?: string;
+} {
+	const cause: unknown = error.cause;
+	const fromCause =
+		typeof cause === 'object' && cause !== null
+			? (cause as { readonly code?: unknown }).code
+			: undefined;
+	for (const code of [error.transportCode as unknown, fromCause]) {
+		if (typeof code === 'string' && MAIL_TRANSPORT_CODE_PATTERN.test(code)) {
+			return { transportCode: code };
+		}
+	}
+	return {};
 }
 
 /**
@@ -99,7 +119,7 @@ export async function probeMailer(
 				ok: false,
 				kind: 'refused',
 				code: error.code,
-				...reasonOf(error),
+				...transportCodeOf(error),
 			};
 		}
 		if (error instanceof MailFailure) {
@@ -107,8 +127,8 @@ export async function probeMailer(
 				ok: false,
 				kind: 'failed',
 				code: error.code,
-				...reasonOf(error),
 				retryAfterMs: retryAfterOf(error),
+				...transportCodeOf(error),
 			};
 		}
 		throw error;

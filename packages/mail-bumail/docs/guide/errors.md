@@ -6,13 +6,51 @@ package defines no error class. `cause` is a `BumailAnswer`: `status`, `code`
 `retryAfterMs` and `detail` (bumail's own message, kept off the error's
 message because it may quote an address).
 
-## `reason`
+## `transportCode`
 
-Every error carries a `reason`, a short non-secret string: bumail's
-`extensions.code` when it sent one (`SEND_DOMAIN_UNVERIFIED`), else
-`HTTP_<status>` (`HTTP_503`); `ETIMEDOUT` for a timeout, `ECONNECTION` when
-bumail cannot be reached, `NO_SEND_ID` for an answer with no id and `NO_SENDER`
-for a missing `from`. `probeMailer` returns it.
+Every error this transport throws carries a `transportCode`, a short non-secret
+string: bumail's `extensions.code` when it sent one (`SEND_DOMAIN_UNVERIFIED`),
+else `HTTP_<status>` (`HTTP_503`); `ETIMEDOUT` for a timeout, `ECONNECTION` when
+bumail cannot be reached, `NO_SEND_ID` for an answer with no id, `SEND_REFUSED`
+for a `REFUSED` status and `NO_SENDER` for a missing `from`. `probeMailer`
+returns it.
+
+## Reading the answer: `answerOf`
+
+`answerOf(error)` returns the `BumailAnswer` in an error's `cause`, or
+`undefined` for an error with none (a network failure, a timeout, a message
+refused before any request):
+
+```ts
+import { answerOf } from '@softistx/mail-bumail';
+
+try {
+	await mailer.send(message);
+} catch (error) {
+	const answer = answerOf(error);
+	console.error(answer?.code, answer?.status, answer?.retryAfterMs);
+}
+```
+
+`probeMailer` surfaces the same code as `transportCode` in its result.
+
+## Proving the key: `probeKey`
+
+`probeKey({ url, key, fetch?, timeoutMs? })` sends one message from
+`invalid.example`, which bumail never lets a key use, so nothing is delivered:
+a good key is refused for the message, a bad one for itself. It resolves, it
+never throws for an answer, and its result never holds the key or the URL.
+
+"Never delivers" rests on bumail's contract: it refuses `invalid.example` with
+`SEND_DOMAIN_FORBIDDEN`, and checks that before `SEND_DOMAIN_UNVERIFIED` and
+`SEND_DKIM_MISSING`, so the message is refused before any delivery.
+
+| `status` | When | At boot |
+| --- | --- | --- |
+| `valid` | bumail refused the probe message itself (`SEND_DOMAIN_FORBIDDEN`, `INVALID`, …): it read the key | go on |
+| `rejected` | a 401, `UNAUTHENTICATED`, `FORBIDDEN` or `SEND_SCOPE_REQUIRED` | refuse to boot |
+| `scope` | `SEND_DOMAIN_UNVERIFIED` or `SEND_DKIM_MISSING`: the key works, its domain is not ready | warn |
+| `unreachable` | an outage, a timeout, `SEND_RATE_LIMITED` (a `MailFailure`, not a refusal), a quota, a suspension, or a refusal bumail gave no code for (a proxy's 413) | warn only |
 
 ## Refused: the message cannot go as it is
 
@@ -22,10 +60,13 @@ for a missing `from`. `probeMailer` returns it.
 `status` of `REFUSED` in the result, and the transport's own refusals
 (`scheduledAt`, `contentId`, no sender, a message `checkMessage` rejects).
 
-## Failure: about the key, the account or the moment
+A refused key or account is a `MailRefused` too, since no retry can succeed:
+a 401, `UNAUTHENTICATED`, `FORBIDDEN` and `SEND_SCOPE_REQUIRED` (the key lacks
+the `mail:send` scope).
 
-`SEND_SCOPE_REQUIRED`, `TENANT_SUSPENDED`, `SEND_QUOTA_EXCEEDED`,
-`SEND_UNAVAILABLE`, an authentication error, any code this package does not
+## Failure: about the account or the moment
+
+`TENANT_SUSPENDED`, `SEND_QUOTA_EXCEEDED`, `SEND_UNAVAILABLE`, any code this package does not
 know, an HTTP error, an unreachable server, a timeout, a non-JSON answer and an
 answer with no id.
 
@@ -36,7 +77,7 @@ answer with no id.
 ```ts
 import { withRetry } from '@softistx/mail';
 
-await withRetry(() => mailer.send(message)); // waits as long as bumail asked
+await withRetry(mailer).send(message); // waits as long as bumail asked, at most `maxDelayMs` (needs @softistx/mail with the cap; earlier versions waited the whole time)
 ```
 
 Any other code keeps what bumail said in `cause.retryAfterMs` only:

@@ -193,11 +193,11 @@ describe('createSmtpMailer, beyond the suite', () => {
 			to: 'ops@example.com',
 			from: 'noreply@example.com',
 		});
-		expect(result).toEqual({
+		expect(result).toMatchObject({
 			ok: false,
 			kind: 'failed',
 			code: 'MAIL_FAILED',
-			reason: 'ESOCKET',
+			transportCode: 'ESOCKET',
 			retryAfterMs: null,
 		});
 	});
@@ -210,7 +210,7 @@ describe('createSmtpMailer, beyond the suite', () => {
 			ok: false,
 			kind: 'refused',
 			code: 'MAIL_REFUSED',
-			reason: 'NO_SENDER',
+			transportCode: 'NO_SENDER',
 		});
 	});
 

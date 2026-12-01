@@ -6,7 +6,7 @@ import {
 	type MailerHarness,
 	sampleMessage,
 } from '@softistx/mail/conformance';
-import { createBumailMailer, formatAddress } from './index';
+import { answerOf, createBumailMailer, formatAddress, probeKey } from './index';
 
 const KEY = 'bumail_test_5ecr3t';
 
@@ -442,7 +442,7 @@ describe('createBumailMailer, refusals and failures', () => {
 			const { error, attempts } = await sendWith({ code });
 			expect(error).toBeInstanceOf(MailRefused);
 			expect((error as MailRefused).cause).toMatchObject({ code, status: 200 });
-			expect((error as MailRefused).reason).toBe(code);
+			expect((error as MailRefused).transportCode).toBe(code);
 			// A message reports a shape, never a value: bumail's own text may quote an address.
 			expect((error as MailRefused).message).not.toContain('ada@example.com');
 			expect(((error as MailRefused).cause as Error).message).not.toContain(
@@ -465,7 +465,7 @@ describe('createBumailMailer, refusals and failures', () => {
 			const { error, attempts } = await sendWith({ code });
 			expect(error).toBeInstanceOf(MailFailure);
 			expect((error as MailFailure).cause).toMatchObject({ code });
-			expect((error as MailFailure).reason).toBe(code);
+			expect((error as MailFailure).transportCode).toBe(code);
 			expect(attempts).toBe(1);
 		});
 	}
@@ -690,5 +690,140 @@ describe('createBumailMailer, wiring', () => {
 		});
 		expect(await mailer.send(sampleMessage)).toEqual({ messageId: 'x1' });
 		expect(urls).toEqual([ok.url]);
+	});
+});
+
+async function probeWith(fault: Fault | undefined) {
+	return withBumail(async (bumail) => {
+		if (fault !== undefined) bumail.faults.push(fault);
+		const result = await probeKey({
+			url: bumail.url,
+			key: KEY,
+			timeoutMs: 200,
+		});
+		return { result, delivered: bumail.delivered.length };
+	});
+}
+
+describe('probeKey', () => {
+	test('a key bumail answers about the message for is valid, and nothing is delivered', async () => {
+		const { result, delivered } = await probeWith({
+			code: 'SEND_DOMAIN_FORBIDDEN',
+		});
+		expect(result).toEqual({ status: 'valid', code: 'SEND_DOMAIN_FORBIDDEN' });
+		expect(delivered).toBe(0);
+	});
+
+	for (const code of ['UNAUTHENTICATED', 'FORBIDDEN', 'SEND_SCOPE_REQUIRED']) {
+		test(`${code} is rejected, with its code`, async () => {
+			expect((await probeWith({ code })).result).toEqual({
+				status: 'rejected',
+				code,
+			});
+		});
+	}
+
+	test('a message is accepted: valid, with no code', async () => {
+		expect((await probeWith(undefined)).result).toEqual({ status: 'valid' });
+	});
+
+	test('a refusal with no bumail code is unreachable, not valid', async () => {
+		expect((await probeWith('tooLargeHttp')).result).toEqual({
+			status: 'unreachable',
+		});
+	});
+
+	test('TENANT_SUSPENDED is unreachable', async () => {
+		expect((await probeWith({ code: 'TENANT_SUSPENDED' })).result).toEqual({
+			status: 'unreachable',
+			code: 'TENANT_SUSPENDED',
+		});
+	});
+
+	test('a fetch throwing a non-Error is unreachable', async () => {
+		const result = await probeKey({
+			url: 'http://127.0.0.1:1/graphql',
+			key: KEY,
+			fetch: () => Promise.reject('boom'),
+		});
+		expect(result).toEqual({ status: 'unreachable' });
+	});
+
+	test('a 401 is rejected', async () => {
+		expect((await probeWith('bareUnauthorized')).result.status).toBe(
+			'rejected',
+		);
+	});
+
+	for (const code of ['SEND_DOMAIN_UNVERIFIED', 'SEND_DKIM_MISSING']) {
+		test(`${code} is its own outcome, scope`, async () => {
+			expect((await probeWith({ code })).result).toEqual({
+				status: 'scope',
+				code,
+			});
+		});
+	}
+
+	test('an outage, a rate limit and a quota are unreachable, never rejected', async () => {
+		expect((await probeWith('outage')).result.status).toBe('unreachable');
+		expect((await probeWith({ code: 'SEND_RATE_LIMITED' })).result).toEqual({
+			status: 'unreachable',
+			code: 'SEND_RATE_LIMITED',
+		});
+		expect((await probeWith({ code: 'SEND_QUOTA_EXCEEDED' })).result).toEqual({
+			status: 'unreachable',
+			code: 'SEND_QUOTA_EXCEEDED',
+		});
+	});
+
+	test('a server that does not answer is unreachable', async () => {
+		expect((await probeWith('hang')).result.status).toBe('unreachable');
+	});
+
+	test('a refused port is unreachable', async () => {
+		const result = await probeKey({
+			url: 'http://127.0.0.1:1/graphql',
+			key: KEY,
+		});
+		expect(result).toEqual({ status: 'unreachable' });
+	});
+
+	test('the result never holds the key or the URL', async () => {
+		const { result } = await probeWith({ code: 'UNAUTHENTICATED' });
+		expect(JSON.stringify(result)).not.toContain(KEY);
+		expect(JSON.stringify(result)).not.toContain('http');
+	});
+
+	test('a bad option is a TypeError', async () => {
+		await expect(probeKey({ url: 'nope', key: KEY })).rejects.toBeInstanceOf(
+			TypeError,
+		);
+	});
+});
+
+describe('answerOf', () => {
+	test('reads what bumail answered off a refusal and a failure', async () => {
+		const refused = (await sendWith({ code: 'SEND_DOMAIN_UNVERIFIED' })).error;
+		expect(answerOf(refused)).toMatchObject({
+			status: 200,
+			code: 'SEND_DOMAIN_UNVERIFIED',
+		});
+		const limited = (
+			await sendWith({ code: 'SEND_RATE_LIMITED', retryAfter: 2 })
+		).error;
+		expect(answerOf(limited)?.retryAfterMs).toBe(2000);
+		expect(answerOf((await sendWith('outage')).error)?.status).toBe(503);
+	});
+
+	test('is undefined when the error holds no answer', async () => {
+		expect(answerOf(new Error('x'))).toBeUndefined();
+		expect(answerOf(new Error('x', { cause: new Error('y') }))).toBeUndefined();
+		expect(
+			answerOf(new Error('x', { cause: { status: 500 } })),
+		).toBeUndefined();
+		expect(answerOf('nope')).toBeUndefined();
+		expect(answerOf(undefined)).toBeUndefined();
+		const timeout = (await sendWith('hang', 50)).error;
+		expect(answerOf(timeout)).toBeUndefined();
 	});
 });

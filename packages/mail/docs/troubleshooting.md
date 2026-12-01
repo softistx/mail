@@ -565,17 +565,17 @@ thrown by `checkMessage` — which every transport calls first, so the refusals
 are the same whichever transport is wired. **Nothing was sent**, and sending
 the same message again fails again.
 
-### `conformance: the reason of a refusal must be absent or match /^[A-Za-z0-9_.-]{1,64}$/ …`
+### `conformance: the transportCode of a refusal must be absent or match /^[A-Za-z0-9_.-]{1,64}$/ …`
 
-**When:** the `probe.reason` case of `allMailerCases` fails.
-**Why:** your transport passed a `reason` that is not a short code (the error
+**When:** the `probe.transportCode` case of `allMailerCases` fails.
+**Why:** your transport passed a `transportCode` that is not a short code (the error
 drops one that does not match, so `probeMailer` would show none), or a harness
 fault built the error with free text.
 **Fix:** pass only a fixed provider code, never a message or a value taken
 from the request:
 
 ```ts
-throw new MailRefused('send: the provider refused the message', { cause, reason: 'HTTP_422' });
+throw new MailRefused('send: the provider refused the message', { cause, transportCode: 'HTTP_422' });
 ```
 
 ### `MAIL_FAILED` — `MailFailure`: the transport could not hand the message over
@@ -1227,6 +1227,12 @@ const results = await sendBatch(mailer, [message]); // not sendBatch(mailer, mes
 ---
 
 ## Retrying
+
+### A rate limit is retried sooner than the provider asked
+
+**When:** a `MailFailure` carries a long `retryAfterMs` (bumail's `SEND_RATE_LIMITED`) and `withRetry` retries after less.
+**Why:** `maxDelayMs` (default 30 s) now also caps a provider's `retryAfterMs`, so every wait is bounded; the retry may be refused again.
+**Fix:** raise `maxDelayMs` to wait longer, or lower `attempts`.
 
 ### `withRetry: mailer must be a Mailer, as { send }`
 

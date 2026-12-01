@@ -15,5 +15,6 @@ Nothing in progress.
 
 ## Shipped
 
+- **Key probe** — `probeKey` and `answerOf`; `withRetry` caps a rate limit's wait with `maxDelayMs`.
 - **First release** — `createBumailMailer`, typed errors with `retryAfterMs`,
   and `./webhooks` with delivery events and inbound e-mail.

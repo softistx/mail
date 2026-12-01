@@ -42,11 +42,11 @@ export interface MailErrorOptions {
 	 * URLs, but not a key: a transport passes only a fixed provider code, never
 	 * a message or a value taken from the request.
 	 */
-	readonly reason?: string;
+	readonly transportCode?: string;
 }
 
-/** What a {@link MailError.reason} may look like. */
-export const MAIL_REASON_PATTERN = /^[A-Za-z0-9_.-]{1,64}$/;
+/** What a {@link MailError.transportCode} may look like. */
+export const MAIL_TRANSPORT_CODE_PATTERN = /^[A-Za-z0-9_.-]{1,64}$/;
 
 /**
  * The base class of every error this package throws at call time. It is
@@ -71,17 +71,18 @@ export abstract class MailError extends Error {
 
 	/**
 	 * A short, non-secret code saying why the transport refused or failed
-	 * (see {@link MailErrorOptions.reason}), or `undefined` when it has none.
+	 * (see {@link MailErrorOptions.transportCode}), or `undefined` when it has none.
 	 */
-	declare readonly reason: string | undefined;
+	declare readonly transportCode: string | undefined;
 
 	constructor(message: string, options?: MailErrorOptions) {
 		super(message, { cause: options?.cause });
-		const reason = options?.reason;
-		Object.defineProperty(this, 'reason', {
+		const transportCode = options?.transportCode;
+		Object.defineProperty(this, 'transportCode', {
 			value:
-				typeof reason === 'string' && MAIL_REASON_PATTERN.test(reason)
-					? reason
+				typeof transportCode === 'string' &&
+				MAIL_TRANSPORT_CODE_PATTERN.test(transportCode)
+					? transportCode
 					: undefined,
 			enumerable: true,
 			writable: false,

@@ -134,8 +134,8 @@ function isPermanentRefusal(error: unknown): boolean {
 	);
 }
 
-/** The non-secret `reason` of an SMTP error: `SMTP_<reply code>`, else nodemailer's own error code (`ECONNECTION`, `EAUTH`…). */
-function reasonOf(error: unknown): string | undefined {
+/** The non-secret `transportCode` of an SMTP error: `SMTP_<reply code>`, else nodemailer's own error code (`ECONNECTION`, `EAUTH`…). */
+function transportCodeOf(error: unknown): string | undefined {
 	const { code, responseCode } = fieldsOf(error);
 	if (typeof responseCode === 'number' && Number.isInteger(responseCode)) {
 		return `SMTP_${responseCode}`;
@@ -143,10 +143,12 @@ function reasonOf(error: unknown): string | undefined {
 	return typeof code === 'string' ? code : undefined;
 }
 
-/** `{ cause, reason }`, leaving `reason` out when the error has none. */
-function causeOf(error: unknown): { cause: unknown; reason?: string } {
-	const reason = reasonOf(error);
-	return reason === undefined ? { cause: error } : { cause: error, reason };
+/** `{ cause, transportCode }`, leaving `transportCode` out when the error has none. */
+function causeOf(error: unknown): { cause: unknown; transportCode?: string } {
+	const transportCode = transportCodeOf(error);
+	return transportCode === undefined
+		? { cause: error }
+		: { cause: error, transportCode };
 }
 
 /**
@@ -230,7 +232,7 @@ export function createSmtpMailer(options: SmtpMailerOptions): Mailer {
 			if (sender === undefined) {
 				throw new MailRefused(
 					'send: from is missing — give the message a from, or createSmtpMailer a default one',
-					{ reason: 'NO_SENDER' },
+					{ transportCode: 'NO_SENDER' },
 				);
 			}
 			const to = Array.isArray(message.to) ? message.to : [message.to];

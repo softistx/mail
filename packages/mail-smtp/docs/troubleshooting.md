@@ -41,8 +41,8 @@ A `send: …` message not on this page comes from `checkMessage` in
 
 ## Sending
 
-A send error carries a `reason` (`SMTP_550`, `ESOCKET`, `EAUTH`, `NO_SENDER`…) when the server or nodemailer gave a code, and none otherwise:
-read `error.reason`, or `reason` in `probeMailer`'s result, before the `cause`.
+A send error carries a `transportCode` (`SMTP_550`, `ESOCKET`, `EAUTH`, `NO_SENDER`…) when the server or nodemailer gave a code, and none otherwise:
+read `error.transportCode`, or `transportCode` in `probeMailer`'s result, before the `cause`.
 
 ### `send: the SMTP server could not take the message`
 

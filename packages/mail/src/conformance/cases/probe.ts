@@ -1,4 +1,4 @@
-import { MAIL_REASON_PATTERN } from '../../errors';
+import { MAIL_TRANSPORT_CODE_PATTERN } from '../../errors';
 import { probeMailer } from '../../probe';
 import { check, nothingDelivered } from '../assert';
 import type { MailerCase } from '../types';
@@ -59,9 +59,9 @@ export const probeCases: readonly MailerCase[] = [
 		},
 	},
 	{
-		id: 'probe.reason',
+		id: 'probe.transportCode',
 		title:
-			'a refusal and an outage carry no reason, or a short code matching the pattern',
+			'a refusal and an outage carry no transportCode, or a short code matching the pattern',
 		needs: 'faults',
 		async run(context) {
 			const faults = context.faults;
@@ -71,9 +71,9 @@ export const probeCases: readonly MailerCase[] = [
 				const result = await probeMailer(context.mailer, { to, from });
 				check(!result.ok, `a ${kind} must not resolve ok`);
 				check(
-					result.reason === undefined ||
-						MAIL_REASON_PATTERN.test(result.reason),
-					`the reason of a ${kind} must be absent or match ${MAIL_REASON_PATTERN} (A-Z a-z 0-9 _ . -, up to 64 characters): it never holds an address, a URL or a key`,
+					result.transportCode === undefined ||
+						MAIL_TRANSPORT_CODE_PATTERN.test(result.transportCode),
+					`the transportCode of a ${kind} must be absent or match ${MAIL_TRANSPORT_CODE_PATTERN} (A-Z a-z 0-9 _ . -, up to 64 characters): it never holds an address, a URL or a key`,
 				);
 			}
 		},

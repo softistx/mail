@@ -645,10 +645,12 @@ skips.
 
 `probeMailer(mailer, { to, from?, idempotencyKey? })` sends one short, fixed
 test message and resolves to a result instead of throwing: `{ ok: true,
-messageId }`, `{ ok: false, kind: 'refused', code, reason }` for a `MailRefused`, or
-`{ ok: false, kind: 'failed', code, reason, retryAfterMs }` for a `MailFailure`.
-`reason` is the transport's short, non-secret code (`HTTP_503`, `SMTP_550`,
-a provider code) or absent. Any
+messageId }`, `{ ok: false, kind: 'refused', code, transportCode? }` for a `MailRefused`, or
+`{ ok: false, kind: 'failed', code, retryAfterMs, transportCode? }` for a `MailFailure`.
+`transportCode` is the transport's short, non-secret code (`HTTP_503`, `SMTP_550`,
+`SEND_DOMAIN_UNVERIFIED`), read from `error.transportCode`, else from
+`error.cause.code`; absent when there is none or it does not match
+`MAIL_TRANSPORT_CODE_PATTERN`. Any
 other error is rethrown. The result never holds an error's message or cause,
 so no key or URL reaches it.
 
@@ -888,7 +890,7 @@ And the unsubscribe token:
 35. `render` of a build with an optional variable (`preheader`), leaving out a
     required one beside it: the optional variables are `?` in `MailEmails`,
     the others stay required.
-36. A `reason` that is not a string on `MailRefused` or `MailFailure`.
+36. A `transportCode` that is not a string on `MailRefused` or `MailFailure`.
 
 The same file holds the calls that must keep compiling: a refusal that refuses
 the correct call is a bug.

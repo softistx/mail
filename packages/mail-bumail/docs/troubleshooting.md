@@ -3,7 +3,7 @@
 A message names where the problem is, never the value; bumail's own answer is
 on `cause` (`status`, `code`, `retryAfterMs`, `detail`).
 
-Read `error.reason` first (bumail's code, or `HTTP_<status>`), or `reason` in `probeMailer`'s result; it is set on every error this transport throws except a message `checkMessage` rejects.
+Read `error.transportCode` first (bumail's code, or `HTTP_<status>`), or `transportCode` in `probeMailer`'s result; it is set on every error this transport throws except a message `checkMessage` rejects.
 
 ## `send: bumail refused the message (<code>)`
 
@@ -28,6 +28,12 @@ cannot help: issue a new key with the send scope (or re-enable the account), set
 it in the mailer's `key` option and redeploy. `cause` holds `status` and `code`.
 Up to 1.0.1 these were a `MailFailure`; a caller that caught `MailFailure` for
 them now gets `MailRefused`.
+
+### Finding it at boot
+
+`probeKey({ url, key })` answers `rejected` for this case and `scope` for
+`SEND_DOMAIN_UNVERIFIED` / `SEND_DKIM_MISSING`, without sending anything: see
+[Errors](guide/errors.md).
 
 ## `send: bumail could not be reached` / `did not answer within <timeoutMs> ms`
 

@@ -385,7 +385,7 @@ and when `skip` names a case that does not exist
 | `probe.delivers` | `probeMailer` resolves `ok` and the receiving end gets one message | no |
 | `probe.refusal` | a provider's refusal resolves `probeMailer` as `kind: 'refused'` with `MAIL_REFUSED`; nothing delivered | yes |
 | `probe.outage` | an outage resolves `probeMailer` as `kind: 'failed'` with `MAIL_FAILED`; nothing delivered | yes |
-| `probe.reason` | a refusal and an outage resolve with no `reason`, or one matching `MAIL_REASON_PATTERN` | yes |
+| `probe.transportCode` | a refusal and an outage resolve with no `transportCode`, or one matching `MAIL_TRANSPORT_CODE_PATTERN` | yes |
 
 The message they send is exported as `sampleMessage`, its attachment as
 `sampleAttachment`, its inline image as `sampleInlineImage`, and the cases as

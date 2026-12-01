@@ -395,15 +395,15 @@ and [Svix's signing algorithm](https://docs.svix.com/receiving/verifying-payload
 and [`@softistx/mail`'s guide to delivery events](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/events.md)
 for the `MailEvent` shape. Needs `@softistx/mail` 0.8 or later.
 
-### Why it failed — `reason`
+### Why it failed — `transportCode`
 
-A send error carries a `reason`: Resend's error name (`validation_error`) or
+A send error carries a `transportCode`: Resend's error name (`validation_error`) or
 `HTTP_<status>`, `ETIMEDOUT`, `ECONNECTION`, or `NO_SENDER`. `probeMailer`
 returns it. `MailScheduleRefused` carries none.
 
 ```ts
 catch (error) {
-	if (error instanceof MailRefused && error.reason === 'validation_error') { /* fix the message */ }
+	if (error instanceof MailRefused && error.transportCode === 'validation_error') { /* fix the message */ }
 }
 ```
 

@@ -36,13 +36,30 @@
 import {
 	type Address,
 	checkMessage,
-	MAIL_REASON_PATTERN,
+	MAIL_TRANSPORT_CODE_PATTERN,
 	type Mailer,
 	MailFailure,
 	type MailMessage,
 	MailRefused,
 	type SentMail,
 } from '@softistx/mail';
+import {
+	type BumailAnswer,
+	bumailAnswer,
+	KEY_REFUSED_CODES,
+	REFUSED_CODES,
+} from './answer';
+
+export {
+	answerOf,
+	type BumailAnswer,
+	type BumailErrorCode,
+} from './answer';
+export {
+	type ProbeKeyOptions,
+	type ProbeKeyResult,
+	probeKey,
+} from './probe';
 
 /** What `createBumailMailer` takes. */
 export interface BumailMailerOptions {
@@ -57,71 +74,6 @@ export interface BumailMailerOptions {
 	/** How long a send may take before it fails. Default `30000`. */
 	readonly timeoutMs?: number;
 }
-
-/**
- * The `SEND_*` codes (and `INVALID`) `sendEmail` refuses with, in the order
- * it checks them, plus `TENANT_SUSPENDED`. Every one reaches the `cause` of
- * the error `send` throws as its `code`. `UNAUTHENTICATED` and `FORBIDDEN`
- * (a rejected key or account) are not in the union: they come through as a
- * plain string, as does any future code, which is a `MailFailure` unless it
- * is one of the refusals below, never a guess.
- */
-export type BumailErrorCode =
-	| 'SEND_SCOPE_REQUIRED'
-	| 'INVALID'
-	| 'SEND_HEADER_FORBIDDEN'
-	| 'SEND_TOO_LARGE'
-	| 'SEND_RATE_LIMITED'
-	| 'TENANT_SUSPENDED'
-	| 'SEND_DOMAIN_FORBIDDEN'
-	| 'SEND_DOMAIN_UNVERIFIED'
-	| 'SEND_DKIM_MISSING'
-	| 'SEND_IDEMPOTENCY_CONFLICT'
-	| 'SEND_RECIPIENTS_SUPPRESSED'
-	| 'SEND_QUOTA_EXCEEDED'
-	| 'SEND_REFUSED'
-	| 'SEND_UNAVAILABLE';
-
-/** The `cause` of every error `send` throws for an answer bumail gave. */
-export type BumailAnswer = Error & {
-	/** The HTTP status. */
-	readonly status: number;
-	/** `extensions.code` of the first GraphQL error, or `null`. */
-	readonly code: string | null;
-	/** How long bumail said to wait, in milliseconds, or `null`. */
-	readonly retryAfterMs: number | null;
-	/** bumail's own message. It may quote an address, so it is not in the error's message. */
-	readonly detail: string | null;
-};
-
-/**
- * The codes that mean the message itself cannot go as it is: sending it
- * again unchanged fails again. A rejected key or account is refused apart
- * (`KEY_REFUSED_CODES`). The others are about the moment (rate limit, quota,
- * suspension, an outage) and are a `MailFailure`.
- */
-const REFUSED_CODES: ReadonlySet<string> = new Set([
-	'INVALID',
-	'SEND_HEADER_FORBIDDEN',
-	'SEND_TOO_LARGE',
-	'SEND_DOMAIN_FORBIDDEN',
-	'SEND_DOMAIN_UNVERIFIED',
-	'SEND_DKIM_MISSING',
-	'SEND_IDEMPOTENCY_CONFLICT',
-	'SEND_RECIPIENTS_SUPPRESSED',
-	'SEND_REFUSED',
-]);
-
-/**
- * The codes that mean the service key or its account is refused: no retry can
- * succeed. A 401 is refused whatever its body; a 403 with no GraphQL error is
- * still a `MailFailure`, since only the API's own answer says why.
- */
-const KEY_REFUSED_CODES: ReadonlySet<string> = new Set([
-	'UNAUTHENTICATED',
-	'FORBIDDEN',
-	'SEND_SCOPE_REQUIRED',
-]);
 
 /** The mutation. The message travels as a variable, never spliced into the document. */
 const MUTATION =
@@ -183,18 +135,6 @@ function inputOf(message: MailMessage, sender: Address) {
 			? {}
 			: { idempotencyKey: message.idempotencyKey }),
 	};
-}
-
-function answerOf(
-	status: number,
-	code: string | null,
-	retryAfterMs: number | null,
-	detail: string | null,
-): BumailAnswer {
-	return Object.assign(
-		new Error(`bumail answered ${status}${code === null ? '' : ` ${code}`}`),
-		{ status, code, retryAfterMs, detail },
-	);
 }
 
 /**
@@ -307,13 +247,13 @@ function checkOptions(options: BumailMailerOptions): void {
 function keyRejected(cause: BumailAnswer): MailRefused {
 	return new MailRefused(
 		`send: bumail refused the service key or its account (${cause.code ?? cause.status}); it is wrong, issued for another deployment, revoked, or its account is disabled, and retrying will not help`,
-		{ cause, reason: reasonOf(cause.code, cause.status) },
+		{ cause, transportCode: transportCodeOf(cause.code, cause.status) },
 	);
 }
 
-/** bumail's error code when it sent one, else `HTTP_<status>`: the non-secret `reason` of an error. */
-function reasonOf(code: string | null, status: number): string {
-	return code !== null && MAIL_REASON_PATTERN.test(code)
+/** bumail's error code when it sent one, else `HTTP_<status>`: the non-secret `transportCode` of an error. */
+function transportCodeOf(code: string | null, status: number): string {
+	return code !== null && MAIL_TRANSPORT_CODE_PATTERN.test(code)
 		? code
 		: `HTTP_${status}`;
 }
@@ -323,11 +263,11 @@ function failure(
 	message: string,
 	cause: unknown,
 	retryAfterMs: number | null,
-	reason?: string,
+	transportCode?: string,
 ): MailFailure {
 	const error = new MailFailure(message, {
 		cause,
-		...(reason === undefined ? {} : { reason }),
+		...(transportCode === undefined ? {} : { transportCode }),
 	});
 	return retryAfterMs === null ? error : Object.assign(error, { retryAfterMs });
 }
@@ -356,7 +296,7 @@ function senderOf(
 	if (sender === undefined) {
 		throw new MailRefused(
 			'send: from is missing — give the message a from, or createBumailMailer a default one',
-			{ reason: 'NO_SENDER' },
+			{ transportCode: 'NO_SENDER' },
 		);
 	}
 	return sender;
@@ -401,7 +341,7 @@ function classifyAnswer(response: Response, body: unknown): SentMail {
 		retryAfterHeader(response.headers.get('retry-after'));
 
 	if (errors.length > 0) {
-		const cause = answerOf(
+		const cause = bumailAnswer(
 			response.status,
 			code,
 			retryAfterMs,
@@ -416,32 +356,32 @@ function classifyAnswer(response: Response, body: unknown): SentMail {
 		if (code !== null && REFUSED_CODES.has(code)) {
 			throw new MailRefused(`send: bumail refused the message (${code})`, {
 				cause,
-				reason: reasonOf(code, response.status),
+				transportCode: transportCodeOf(code, response.status),
 			});
 		}
 		throw failure(
 			`send: bumail could not take the message${code === null ? '' : ` (${code})`}`,
 			cause,
 			code === 'SEND_RATE_LIMITED' ? retryAfterMs : null,
-			reasonOf(code, response.status),
+			transportCodeOf(code, response.status),
 		);
 	}
 	if (!response.ok) {
 		// No GraphQL error: the HTTP layer answered — a 413 from the body
 		// limit (a message too large), a 429 from a proxy, a 5xx.
-		const cause = answerOf(response.status, null, retryAfterMs, null);
+		const cause = bumailAnswer(response.status, null, retryAfterMs, null);
 		if (response.status === 401) throw keyRejected(cause);
 		if (response.status === 413) {
 			throw new MailRefused('send: bumail refused the message (too large)', {
 				cause,
-				reason: 'HTTP_413',
+				transportCode: 'HTTP_413',
 			});
 		}
 		throw failure(
 			'send: bumail could not take the message',
 			cause,
 			response.status === 429 ? retryAfterMs : null,
-			reasonOf(null, response.status),
+			transportCodeOf(null, response.status),
 		);
 	}
 
@@ -451,15 +391,15 @@ function classifyAnswer(response: Response, body: unknown): SentMail {
 		throw new MailFailure(
 			"send: bumail's answer holds no send id — nothing is known to have been sent",
 			{
-				cause: answerOf(response.status, null, null, null),
-				reason: 'NO_SEND_ID',
+				cause: bumailAnswer(response.status, null, null, null),
+				transportCode: 'NO_SEND_ID',
 			},
 		);
 	}
 	if (result.status === 'REFUSED') {
 		throw new MailRefused('send: bumail refused the message (REFUSED)', {
-			cause: answerOf(response.status, 'SEND_REFUSED', null, null),
-			reason: 'SEND_REFUSED',
+			cause: bumailAnswer(response.status, 'SEND_REFUSED', null, null),
+			transportCode: 'SEND_REFUSED',
 		});
 	}
 	return { messageId: id };
@@ -487,12 +427,12 @@ export function createBumailMailer(options: BumailMailerOptions): Mailer {
 				if (error instanceof DOMException && error.name === 'TimeoutError') {
 					throw new MailFailure(
 						`send: bumail did not answer within ${timeoutMs} ms`,
-						{ cause: error, reason: 'ETIMEDOUT' },
+						{ cause: error, transportCode: 'ETIMEDOUT' },
 					);
 				}
 				throw new MailFailure('send: bumail could not be reached', {
 					cause: error,
-					reason: 'ECONNECTION',
+					transportCode: 'ECONNECTION',
 				});
 			}
 			const body = await beforeAbort(response.json(), signal).then(
