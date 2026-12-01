@@ -12,6 +12,7 @@ const API_KEY = 're_test_5ecr3t';
 
 type Fault =
 	| 'outage'
+	| 'badNameOutage'
 	| 'refusal'
 	| 'badRequest'
 	| 'tooLarge'
@@ -96,6 +97,8 @@ function startResend() {
 		switch (fault) {
 			case 'outage':
 				return error(503, 'internal_server_error', 'Service unavailable.');
+			case 'badNameOutage':
+				return error(503, 'bad code!', 'Service unavailable.');
 			case 'refusal':
 				return error(
 					422,
@@ -324,13 +327,19 @@ async function sendWith(fault: Fault, timeoutMs?: number) {
 }
 
 describe('createResendMailer, refusals and failures', () => {
+	test('an error name that does not match the pattern falls back to HTTP_<status>', async () => {
+		const { error } = await sendWith('badNameOutage');
+		expect(error).toBeInstanceOf(MailFailure);
+		expect((error as MailFailure).transportCode).toBe('HTTP_503');
+	});
+
 	test('a 422 is a refusal: MailRefused, with what Resend answered as the cause', async () => {
 		const { error } = await sendWith('refusal');
 		expect(error).toBeInstanceOf(MailRefused);
 		expect((error as MailRefused).message).toBe(
 			'send: Resend refused the message',
 		);
-		expect((error as MailRefused).transportCode).toMatch(/^[A-Za-z0-9_.-]+$/);
+		expect((error as MailRefused).transportCode).toBe('validation_error');
 		expect((error as MailRefused).cause).toMatchObject({
 			message: 'Resend answered 422 validation_error',
 			status: 422,

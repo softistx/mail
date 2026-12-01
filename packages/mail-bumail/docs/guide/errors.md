@@ -10,7 +10,7 @@ message because it may quote an address).
 
 Every error this transport throws carries a `transportCode`, a short non-secret
 string: bumail's `extensions.code` when it sent one (`SEND_DOMAIN_UNVERIFIED`),
-else `HTTP_<status>` (`HTTP_503`); `ETIMEDOUT` for a timeout, `ECONNECTION` when
+else `GRAPHQL_ERROR` (a GraphQL error at HTTP 200 with no usable code) or `HTTP_<status>` (`HTTP_503`); `ETIMEDOUT` for a timeout, `ECONNECTION` when
 bumail cannot be reached, `NO_SEND_ID` for an answer with no id, `SEND_REFUSED`
 for a `REFUSED` status and `NO_SENDER` for a missing `from`. `probeMailer`
 returns it.

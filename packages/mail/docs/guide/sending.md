@@ -1176,7 +1176,7 @@ is exported.
 
 | Transport | `transportCode` |
 | --- | --- |
-| `@softistx/mail-bumail` | bumail's GraphQL error code (`SEND_DOMAIN_UNVERIFIED`), or `HTTP_<status>` (`HTTP_503`); `ETIMEDOUT` for a timeout, `ECONNECTION` when unreachable, `SEND_REFUSED` for a `REFUSED` status, `NO_SEND_ID` for an answer with no id |
+| `@softistx/mail-bumail` | bumail's GraphQL error code (`SEND_DOMAIN_UNVERIFIED`), else `GRAPHQL_ERROR` (a GraphQL error at HTTP 200 with no usable code) or `HTTP_<status>` (`HTTP_503`); `ETIMEDOUT` for a timeout, `ECONNECTION` when unreachable, `SEND_REFUSED` for a `REFUSED` status, `NO_SEND_ID` for an answer with no id |
 | `@softistx/mail-smtp` | `SMTP_<reply code>` (`SMTP_550`), else nodemailer's error code (`ESOCKET`, `ECONNECTION`, `ETIMEDOUT`, `EAUTH`) |
 | `@softistx/mail-resend` | Resend's error name (`validation_error`), or `HTTP_<status>` |
 | all three | `NO_SENDER` when there is no `from` and no default sender |

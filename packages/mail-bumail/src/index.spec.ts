@@ -11,7 +11,11 @@ import { answerOf, createBumailMailer, formatAddress, probeKey } from './index';
 const KEY = 'bumail_test_5ecr3t';
 
 type Fault =
-	| { readonly code: string; readonly retryAfter?: number }
+	| {
+			readonly code: string;
+			readonly retryAfter?: number;
+			readonly status?: number;
+	  }
 	| 'outage'
 	| 'tooLargeHttp'
 	| 'rateLimitHttp'
@@ -137,7 +141,8 @@ function startBumail() {
 					data: { sendEmail: { id: 'x', status: 'REFUSED' } },
 				});
 			}
-			if (fault !== undefined) return refuse(fault.code, fault.retryAfter);
+			if (fault !== undefined)
+				return refuse(fault.code, fault.retryAfter, fault.status);
 
 			const input = body.variables.input;
 			const key = input.idempotencyKey as string | undefined;
@@ -469,6 +474,14 @@ describe('createBumailMailer, refusals and failures', () => {
 			expect(attempts).toBe(1);
 		});
 	}
+
+	test('a code that does not match the pattern falls back to HTTP_<status>, or GRAPHQL_ERROR at HTTP 200', async () => {
+		const http = await sendWith({ code: 'bad code!', status: 422 });
+		expect(http.error).toBeInstanceOf(MailFailure);
+		expect((http.error as MailFailure).transportCode).toBe('HTTP_422');
+		const graphql = await sendWith({ code: 'bad code!' });
+		expect((graphql.error as MailFailure).transportCode).toBe('GRAPHQL_ERROR');
+	});
 
 	test('SEND_RATE_LIMITED is a failure carrying extensions.retryAfter as retryAfterMs, where withRetry reads it', async () => {
 		const { error } = await sendWith({

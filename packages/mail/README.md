@@ -890,7 +890,9 @@ And the unsubscribe token:
 35. `render` of a build with an optional variable (`preheader`), leaving out a
     required one beside it: the optional variables are `?` in `MailEmails`,
     the others stay required.
-36. A `transportCode` that is not a string on `MailRefused` or `MailFailure`.
+36. `createConsoleMailer` with an option it does not have (`reveal` for
+    `revealTokens`).
+37. A `transportCode` that is not a string on `MailRefused` or `MailFailure`.
 
 The same file holds the calls that must keep compiling: a refusal that refuses
 the correct call is a bug.

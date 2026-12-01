@@ -251,11 +251,14 @@ function keyRejected(cause: BumailAnswer): MailRefused {
 	);
 }
 
-/** bumail's error code when it sent one, else `HTTP_<status>`: the non-secret `transportCode` of an error. */
+/**
+ * bumail's error code when it sent a usable one, else `GRAPHQL_ERROR` for a
+ * GraphQL error answered at HTTP 2xx, else `HTTP_<status>`: the non-secret
+ * `transportCode` of an error.
+ */
 function transportCodeOf(code: string | null, status: number): string {
-	return code !== null && MAIL_TRANSPORT_CODE_PATTERN.test(code)
-		? code
-		: `HTTP_${status}`;
+	if (code !== null && MAIL_TRANSPORT_CODE_PATTERN.test(code)) return code;
+	return status >= 200 && status < 300 ? 'GRAPHQL_ERROR' : `HTTP_${status}`;
 }
 
 /** A `MailFailure` that also carries the delay bumail asked for, where `withRetry` reads it. */

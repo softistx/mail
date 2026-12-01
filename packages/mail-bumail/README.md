@@ -92,7 +92,7 @@ attachment's `contentId` (inline images). A message's `tags` are not sent.
 `sendBatch` is sequential: it sends one message after the other.
 
 The errors this transport throws carry a `transportCode`: bumail's error code
-(`SEND_DOMAIN_UNVERIFIED`), or `HTTP_<status>` (`HTTP_503`), `SEND_REFUSED`,
+(`SEND_DOMAIN_UNVERIFIED`), else `GRAPHQL_ERROR` (a GraphQL error at HTTP 200 with no usable code) or `HTTP_<status>` (`HTTP_503`), `SEND_REFUSED`,
 `NO_SEND_ID`, `ETIMEDOUT`, `ECONNECTION` or `NO_SENDER`. `probeMailer` returns it.
 
 ```ts

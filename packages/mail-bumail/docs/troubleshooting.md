@@ -3,7 +3,7 @@
 A message names where the problem is, never the value; bumail's own answer is
 on `cause` (`status`, `code`, `retryAfterMs`, `detail`).
 
-Read `error.transportCode` first (bumail's code, or `HTTP_<status>`), or `transportCode` in `probeMailer`'s result; it is set on every error this transport throws except a message `checkMessage` rejects.
+Read `error.transportCode` first (bumail's code, `GRAPHQL_ERROR` or `HTTP_<status>`), or `transportCode` in `probeMailer`'s result; it is set on every error this transport throws except a message `checkMessage` rejects.
 
 ## `send: bumail refused the message (<code>)`
 
