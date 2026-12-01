@@ -30,7 +30,7 @@ interface ProbeMailerOptions {
 | Outcome | Result | When |
 | --- | --- | --- |
 | Sent | `{ ok: true, messageId }` | The transport accepted the message. `messageId` is `null` when it gives none |
-| Refused | `{ ok: false, kind: 'refused', code }` | `send` threw `MailRefused`: a rejected key, an unknown sender, a malformed message. Running it again unchanged fails again |
+| Refused | `{ ok: false, kind: 'refused', code }` | `send` threw `MailRefused`: a rejected key, an unknown sender, a malformed message. Running it again unchanged fails again. A probe with no `from`, on a transport with no default sender, is refused before any connection is made: give it a `from` before reading an outage into the result |
 | Failed | `{ ok: false, kind: 'failed', code, retryAfterMs }` | `send` threw `MailFailure`: an outage, a timeout, a rate limit. `retryAfterMs` is the wait the transport asked for, or `null` |
 
 Any other error is **rethrown**: it is a bug in the code, not an answer of the

@@ -1,6 +1,6 @@
 import { describe, expect, it, test } from 'bun:test';
 import type { AddressInfo } from 'node:net';
-import { MailFailure, MailRefused } from '@softistx/mail';
+import { MailFailure, MailRefused, probeMailer } from '@softistx/mail';
 import {
 	type DeliveredMail,
 	describeMailer,
@@ -182,6 +182,36 @@ describe('createSmtpMailer, beyond the suite', () => {
 		expect(((error as MailFailure).cause as { code?: string }).code).toBe(
 			'ESOCKET',
 		);
+	});
+
+	test('probeMailer reports an unreachable server (connection refused) as failed, not refused', async () => {
+		const server = await startServer();
+		const { port } = server;
+		await server.close();
+		const mailer = createSmtpMailer({ transporter: transporterFor(port) });
+		const result = await probeMailer(mailer, {
+			to: 'ops@example.com',
+			from: 'noreply@example.com',
+		});
+		expect(result).toEqual({
+			ok: false,
+			kind: 'failed',
+			code: 'MAIL_FAILED',
+			retryAfterMs: null,
+		});
+	});
+
+	test('probeMailer with no sender anywhere is refused before any connection, whatever the server', async () => {
+		const server = await startServer();
+		const { port } = server;
+		await server.close();
+		const mailer = createSmtpMailer({ transporter: transporterFor(port) });
+		const result = await probeMailer(mailer, { to: 'ops@example.com' });
+		expect(result).toEqual({
+			ok: false,
+			kind: 'refused',
+			code: 'MAIL_REFUSED',
+		});
 	});
 
 	test('an authentication refusal is a failure, not a refusal of the message', async () => {
