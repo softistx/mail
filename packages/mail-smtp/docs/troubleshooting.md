@@ -177,6 +177,13 @@ A `MailRefused`, thrown before the transporter is called.
 
 **When:** the message has no `from`, and the mailer was created without one.
 
+**Looks like a connection problem:** `probeMailer(mailer, { to })` with no
+`from`, on a mailer with no default sender, resolves to `kind: 'refused'`
+(`MAIL_REFUSED`) **whatever the server does**, since no connection is made. A
+closed port or an unreachable host is `kind: 'failed'` (`MAIL_FAILED`, nodemailer's
+`ESOCKET` or `ECONNECTION` as the cause) once the message has a sender. Give
+the probe a `from`, or the mailer a default one, before reading the result.
+
 **Fix:** give the mailer a default sender, or the message its own:
 
 ```ts

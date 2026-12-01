@@ -1215,6 +1215,12 @@ const results = await sendBatch(mailer, [message]); // not sendBatch(mailer, mes
 
 ## Retrying
 
+### A rate limit is retried sooner than the provider asked
+
+**When:** a `MailFailure` carries a long `retryAfterMs` (bumail's `SEND_RATE_LIMITED`) and `withRetry` retries after less.
+**Why:** `maxDelayMs` (default 30 s) now also caps a provider's `retryAfterMs`, so every wait is bounded; the retry may be refused again.
+**Fix:** raise `maxDelayMs` to wait longer, or lower `attempts`.
+
 ### `withRetry: mailer must be a Mailer, as { send }`
 
 **When:** `withRetry(mailer, …)`, with a first argument that is not an object
