@@ -8,8 +8,9 @@ Repository tooling, not a package: the packages' own pages are in their
 `bun run verify:artifacts` packs every package, then installs the tarballs in
 a throwaway directory the way a consumer would. The install prints this 404
 (then "The install failed.") when it reads a `@softistx` package without a
-token. Those packages are restricted, so an anonymous request answers 404, as
-for a name that does not exist.
+token. This repository's own `@softistx/mail*` packages are public, so the 404
+now only comes from a `@softistx` dependency that is still private: an
+anonymous request answers 404 for it, as for a name that does not exist.
 
 The throwaway directory sits outside the repository, so it does not see the
 repository's `bunfig.toml`. `scripts/verify-artifacts.ts` copies that file into
