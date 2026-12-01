@@ -15,7 +15,13 @@ export interface MailRetryOptions {
 	 * baseDelayMs * 2 ** (retry - 1))`. Default `200`.
 	 */
 	readonly baseDelayMs?: number;
-	/** The most a delay ever grows to, in milliseconds. Default `30000` (30 s). */
+	/**
+	 * The most any delay ever lasts, in milliseconds: the backoff's growth
+	 * **and** a `retryAfterMs` a provider asked for (bumail's rate limit), so
+	 * a caller can bound each wait. A provider asking for longer is waited on
+	 * for this long only, and the retry may be refused again. Default `30000`
+	 * (30 s).
+	 */
 	readonly maxDelayMs?: number;
 	/**
 	 * Stops retrying: the pending delay rejects with `signal.reason`, and no
@@ -122,8 +128,8 @@ function checkOptions(options: MailRetryOptions): void {
  * The delay before one retry: a provider's own `retryAfterMs` on the
  * `MailFailure` it threw, when it carries a non-negative, finite one — no
  * transport sets it today, but a future one cheaply can, from a `Retry-After`
- * header — otherwise exponential backoff with full jitter, capped at
- * `maxDelayMs`.
+ * header — capped at `maxDelayMs` — otherwise exponential backoff with full
+ * jitter, capped at `maxDelayMs` too.
  */
 function delayFor(
 	failure: MailFailure,
@@ -139,7 +145,7 @@ function delayFor(
 		Number.isFinite(retryAfterMs) &&
 		retryAfterMs >= 0
 	) {
-		return retryAfterMs;
+		return Math.min(retryAfterMs, maxDelayMs);
 	}
 	const cap = Math.min(maxDelayMs, baseDelayMs * 2 ** (retry - 1));
 	return random() * cap;

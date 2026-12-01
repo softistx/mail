@@ -6,6 +6,39 @@ package defines no error class. `cause` is a `BumailAnswer`: `status`, `code`
 `retryAfterMs` and `detail` (bumail's own message, kept off the error's
 message because it may quote an address).
 
+## Reading the answer: `answerOf`
+
+`answerOf(error)` returns the `BumailAnswer` in an error's `cause`, or
+`undefined` for an error with none (a network failure, a timeout, a message
+refused before any request):
+
+```ts
+import { answerOf } from '@softistx/mail-bumail';
+
+try {
+	await mailer.send(message);
+} catch (error) {
+	const answer = answerOf(error);
+	console.error(answer?.code, answer?.status, answer?.retryAfterMs);
+}
+```
+
+`probeMailer` surfaces the same code as `transportCode` in its result.
+
+## Proving the key: `probeKey`
+
+`probeKey({ url, key, fetch?, timeoutMs? })` sends one message from
+`invalid.example`, which bumail never lets a key use, so nothing is delivered:
+a good key is refused for the message, a bad one for itself. It resolves to
+`{ status, code? }` and never holds the key or the URL.
+
+| `status` | When | At boot |
+| --- | --- | --- |
+| `valid` | bumail answered about the message (`SEND_DOMAIN_FORBIDDEN`, `INVALID`, …) | go on |
+| `rejected` | a 401, `UNAUTHENTICATED`, `FORBIDDEN` or `SEND_SCOPE_REQUIRED` | refuse to boot |
+| `scope` | `SEND_DOMAIN_UNVERIFIED` or `SEND_DKIM_MISSING`: the key works, its domain is not ready | warn |
+| `unreachable` | an outage, a timeout, a rate limit, a quota, a suspension | warn only |
+
 ## Refused: the message cannot go as it is
 
 `INVALID`, `SEND_HEADER_FORBIDDEN`, `SEND_TOO_LARGE` (also HTTP `413`),
@@ -28,7 +61,7 @@ answer with no id.
 ```ts
 import { withRetry } from '@softistx/mail';
 
-await withRetry(() => mailer.send(message)); // waits as long as bumail asked
+await withRetry(mailer).send(message); // waits as long as bumail asked, at most `maxDelayMs`
 ```
 
 Any other code keeps what bumail said in `cause.retryAfterMs` only:

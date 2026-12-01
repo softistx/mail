@@ -768,7 +768,7 @@ await mailer.send(receipt); // retries a MailFailure up to 5 times, by default
 interface MailRetryOptions {
 	readonly attempts?: number; // default 5, the first try included
 	readonly baseDelayMs?: number; // default 200
-	readonly maxDelayMs?: number; // default 30000 (30 s)
+	readonly maxDelayMs?: number; // default 30000 (30 s), also caps a provider's retryAfterMs
 	readonly signal?: AbortSignal;
 }
 
@@ -782,7 +782,7 @@ function withRetry(mailer: Mailer, options?: MailRetryOptions): Mailer;
 | --- | --- | --- | --- |
 | `attempts` | `number` | `5` | How many times `send` is tried in all, the first try included. `1` disables retrying |
 | `baseDelayMs` | `number` | `200` | The delay before the first retry. Later ones double it, up to `maxDelayMs` |
-| `maxDelayMs` | `number` | `30000` | The most a delay ever grows to |
+| `maxDelayMs` | `number` | `30000` | The most any delay lasts: the backoff's growth and a provider's `retryAfterMs` |
 | `signal` | `AbortSignal` | none | Stops retrying: the pending wait rejects with `signal.reason`, and no further attempt is made |
 
 **The backoff is exponential with full jitter**: before retry number `n`
@@ -864,9 +864,11 @@ of its own.
 A `MailFailure` may carry `retryAfterMs` — a number of milliseconds, typically
 read from a provider's `Retry-After` header on a rate limit. `withRetry`
 honours it instead of the computed backoff, for that one wait, when it is
-present and a non-negative, finite number. **No transport sets it today** —
-this is a convention a future one can implement cheaply, from its own answer;
-nothing here reads a header for you.
+present and a non-negative, finite number — **capped at `maxDelayMs`**, so a
+caller bounds every wait (a provider asking for ten minutes is waited on for
+30 s by default, or for `maxDelayMs`, and the retry may be refused again).
+`@softistx/mail-bumail` sets it on a rate limit; another transport can, from
+its own answer. Nothing here reads a header for you.
 
 ### Abort
 

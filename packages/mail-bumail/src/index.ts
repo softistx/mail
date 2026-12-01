@@ -184,7 +184,7 @@ function inputOf(message: MailMessage, sender: Address) {
 	};
 }
 
-function answerOf(
+function bumailAnswer(
 	status: number,
 	code: string | null,
 	retryAfterMs: number | null,
@@ -388,7 +388,7 @@ function classifyAnswer(response: Response, body: unknown): SentMail {
 		retryAfterHeader(response.headers.get('retry-after'));
 
 	if (errors.length > 0) {
-		const cause = answerOf(
+		const cause = bumailAnswer(
 			response.status,
 			code,
 			retryAfterMs,
@@ -414,7 +414,7 @@ function classifyAnswer(response: Response, body: unknown): SentMail {
 	if (!response.ok) {
 		// No GraphQL error: the HTTP layer answered — a 413 from the body
 		// limit (a message too large), a 429 from a proxy, a 5xx.
-		const cause = answerOf(response.status, null, retryAfterMs, null);
+		const cause = bumailAnswer(response.status, null, retryAfterMs, null);
 		if (response.status === 401) throw keyRejected(cause);
 		if (response.status === 413) {
 			throw new MailRefused('send: bumail refused the message (too large)', {
@@ -433,12 +433,12 @@ function classifyAnswer(response: Response, body: unknown): SentMail {
 	if (id === null) {
 		throw new MailFailure(
 			"send: bumail's answer holds no send id — nothing is known to have been sent",
-			{ cause: answerOf(response.status, null, null, null) },
+			{ cause: bumailAnswer(response.status, null, null, null) },
 		);
 	}
 	if (result.status === 'REFUSED') {
 		throw new MailRefused('send: bumail refused the message (REFUSED)', {
-			cause: answerOf(response.status, 'SEND_REFUSED', null, null),
+			cause: bumailAnswer(response.status, 'SEND_REFUSED', null, null),
 		});
 	}
 	return { messageId: id };
@@ -480,4 +480,125 @@ export function createBumailMailer(options: BumailMailerOptions): Mailer {
 			return classifyAnswer(response, body);
 		},
 	};
+}
+
+/**
+ * What bumail answered, read off an error `send` threw: the {@link BumailAnswer}
+ * in its `cause`, or `undefined` when the error holds none (a network failure,
+ * a timeout, a message refused before any request, anything that is not an
+ * error). Use it to log or print bumail's `code` and `status` without reading
+ * `error.cause` by hand.
+ *
+ * ```ts
+ * try {
+ *   await mailer.send(message);
+ * } catch (error) {
+ *   console.error(answerOf(error)?.code ?? 'no answer');
+ * }
+ * ```
+ */
+export function answerOf(error: unknown): BumailAnswer | undefined {
+	if (!(error instanceof Error)) return undefined;
+	const cause: unknown = error.cause;
+	if (!(cause instanceof Error)) return undefined;
+	const fields = cause as Partial<Record<keyof BumailAnswer, unknown>>;
+	const nullable = (value: unknown, type: string) =>
+		value === null || typeof value === type;
+	return typeof fields.status === 'number' &&
+		nullable(fields.code, 'string') &&
+		nullable(fields.retryAfterMs, 'number') &&
+		nullable(fields.detail, 'string')
+		? (cause as BumailAnswer)
+		: undefined;
+}
+
+/** What `probeKey` takes: where bumail is and the key to prove. */
+export interface ProbeKeyOptions {
+	/** The URL of bumail's GraphQL endpoint, as for `createBumailMailer`. */
+	readonly url: string;
+	/** The service key to prove. */
+	readonly key: string;
+	/** Default the global `fetch`. For a proxy, or a test. */
+	readonly fetch?: BumailMailerOptions['fetch'];
+	/** How long the probe may take before bumail counts as unreachable. Default `10000`. */
+	readonly timeoutMs?: number;
+}
+
+/**
+ * What `probeKey` resolves to. It holds a status and bumail's `code`, never a
+ * message, a cause or the key, so it can be logged as is.
+ *
+ * - `valid`: bumail knows the key and answered about the message, as it does
+ *   for the probe's sender (`SEND_DOMAIN_FORBIDDEN`) or its content.
+ * - `rejected`: the key or its account is refused (a 401, `UNAUTHENTICATED`,
+ *   `FORBIDDEN`, `SEND_SCOPE_REQUIRED`). Refuse to boot.
+ * - `scope`: the key works but its sending domain is not ready
+ *   (`SEND_DOMAIN_UNVERIFIED`, `SEND_DKIM_MISSING`). Warn, and fix the domain.
+ * - `unreachable`: bumail did not answer, or answered with an outage, a rate
+ *   limit, a quota or a suspension. Warn only: the key is not known to be wrong.
+ */
+export type ProbeKeyResult =
+	| { readonly status: 'valid'; readonly code?: string }
+	| { readonly status: 'rejected'; readonly code?: string }
+	| { readonly status: 'scope'; readonly code?: string }
+	| { readonly status: 'unreachable'; readonly code?: string };
+
+/** The codes that say the key works but the sending domain is not ready. */
+const SCOPE_CODES: ReadonlySet<string> = new Set([
+	'SEND_DOMAIN_UNVERIFIED',
+	'SEND_DKIM_MISSING',
+]);
+
+/**
+ * Proves a service key against bumail without delivering anything: it sends
+ * one message from `invalid.example`, a domain bumail never lets a key use, so
+ * a good key is refused for the message and a bad one for itself. Resolves, it
+ * does not throw for an answer; a bad option is a `TypeError`, as for
+ * `createBumailMailer`.
+ *
+ * ```ts
+ * const probe = await probeKey({ url, key });
+ * if (probe.status === 'rejected') throw new Error(`bumail key refused (${probe.code})`);
+ * if (probe.status !== 'valid') console.warn('bumail key not proven:', probe);
+ * ```
+ */
+export async function probeKey(
+	options: ProbeKeyOptions,
+): Promise<ProbeKeyResult> {
+	const mailer = createBumailMailer({
+		url: options?.url,
+		key: options?.key,
+		from: 'probe@invalid.example',
+		timeoutMs: options?.timeoutMs ?? 10_000,
+		...(options?.fetch === undefined ? {} : { fetch: options.fetch }),
+	});
+	try {
+		await mailer.send({
+			to: 'probe@invalid.example',
+			subject: 'Key probe',
+			text: 'Key probe.',
+			html: '<p>Key probe.</p>',
+		});
+		return { status: 'valid' };
+	} catch (error) {
+		const code = answerOf(error)?.code ?? undefined;
+		const withCode = code === undefined ? {} : { code };
+		if (error instanceof MailRefused) {
+			const answer = answerOf(error);
+			if (
+				answer !== undefined &&
+				(answer.status === 401 ||
+					(code !== undefined && KEY_REFUSED_CODES.has(code)))
+			) {
+				return { status: 'rejected', ...withCode };
+			}
+			if (code !== undefined && SCOPE_CODES.has(code)) {
+				return { status: 'scope', ...withCode };
+			}
+			return { status: 'valid', ...withCode };
+		}
+		if (error instanceof MailFailure)
+			return { status: 'unreachable', ...withCode };
+		throw error;
+	}
 }

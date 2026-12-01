@@ -89,6 +89,29 @@ for it: a message's `scheduledAt` (bumail sends at once; send when due) and an
 attachment's `contentId` (inline images). A message's `tags` are not sent.
 `sendBatch` is sequential: it sends one message after the other.
 
+## Proving the key at boot — `probeKey`
+
+`probeKey({ url, key })` proves a service key without delivering anything and
+resolves to `{ status, code? }`: `valid`, `rejected` (refuse to boot), `scope`
+(the key works but its sending domain is `SEND_DOMAIN_UNVERIFIED` or
+`SEND_DKIM_MISSING`: warn) or `unreachable` (an outage, a rate limit, a quota:
+warn only). `answerOf(error)` reads bumail's `BumailAnswer` (`status`, `code`,
+`retryAfterMs`) off an error `send` threw, or `undefined` when it holds none.
+
+```ts
+import { answerOf, probeKey } from '@softistx/mail-bumail';
+
+const probe = await probeKey({ url, key });
+if (probe.status === 'rejected') throw new Error(`bumail key refused (${probe.code})`);
+if (probe.status !== 'valid') console.warn('bumail key not proven', probe);
+
+try {
+	await mailer.send(message);
+} catch (error) {
+	console.error(answerOf(error)?.code ?? 'no answer from bumail');
+}
+```
+
 ## Proving it sends
 
 Prove that the configured transport sends with `probeMailer` from `@softistx/mail`: see [Proving a transport sends](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/probing.md), the `mail:probe <to>` recipe.
