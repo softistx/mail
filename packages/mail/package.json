@@ -1,6 +1,6 @@
 {
 	"name": "@softistx/mail",
-	"version": "1.8.0",
+	"version": "1.8.1",
 	"description": "The run-time side of transactional e-mail: the renderer that fills a Maizzle build made with @softistx/mail-i18n, the Mailer a transport implements, its errors, a memory transport and locale selection. No dependency.",
 	"license": "MIT",
 	"type": "module",

@@ -1,6 +1,6 @@
 {
 	"name": "@softistx/mail-resend",
-	"version": "1.2.0",
+	"version": "1.2.1",
 	"description": "A Resend transport for @softistx/mail over fetch, with no SDK: it throws the MailFailure and MailRefused of its @softistx/mail peer, and passes the conformance suite.",
 	"license": "MIT",
 	"type": "module",
