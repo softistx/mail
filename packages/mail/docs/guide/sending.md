@@ -1167,11 +1167,14 @@ should answer one, so none needs to tell it apart.
 code the transport sets so an application can tell a refusal or a failure
 apart without reading the message text. It is `undefined` when the transport
 has none. It holds up to 64 characters of `A-Z a-z 0-9 _ . -` (anything else
-is dropped when the error is built) and **never** an address, a URL or a key.
+is dropped when the error is built). The pattern rules out free text,
+addresses and URLs, but not a key: a transport passes only a fixed provider
+code, never a message or a value taken from the request. `MAIL_REASON_PATTERN`
+is exported.
 
 | Transport | `reason` |
 | --- | --- |
-| `@softistx/mail-bumail` | bumail's GraphQL error code (`SEND_DOMAIN_UNVERIFIED`), or `HTTP_<status>` (`HTTP_503`); `ETIMEDOUT` for a timeout, `ECONNECTION` when unreachable |
+| `@softistx/mail-bumail` | bumail's GraphQL error code (`SEND_DOMAIN_UNVERIFIED`), or `HTTP_<status>` (`HTTP_503`); `ETIMEDOUT` for a timeout, `ECONNECTION` when unreachable, `SEND_REFUSED` for a `REFUSED` status, `NO_SEND_ID` for an answer with no id |
 | `@softistx/mail-smtp` | `SMTP_<reply code>` (`SMTP_550`), else nodemailer's error code (`ESOCKET`, `ECONNECTION`, `ETIMEDOUT`, `EAUTH`) |
 | `@softistx/mail-resend` | Resend's error name (`validation_error`), or `HTTP_<status>` |
 | all three | `NO_SENDER` when there is no `from` and no default sender |
@@ -1186,9 +1189,11 @@ try {
 }
 ```
 
-[`probeMailer`](probing.md) returns it as `reason: string | null`. Pass
+`mail-resend`'s `MailScheduleRefused` (`cancel`, `reschedule`) carries no reason.
+
+[`probeMailer`](probing.md) returns it as `reason`, absent when there is none. Pass
 `{ reason }` to `new MailFailure(message, { cause, reason })` in your own
-transport; the conformance suite checks it is `null` or matches the pattern.
+transport; the conformance suite checks it is absent or matches the pattern.
 
 ## A realistic case — a sign-up handler
 

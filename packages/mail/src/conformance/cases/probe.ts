@@ -61,7 +61,7 @@ export const probeCases: readonly MailerCase[] = [
 	{
 		id: 'probe.reason',
 		title:
-			'a refusal and an outage carry a reason that is null or a short code',
+			'a refusal and an outage carry no reason, or a short code matching the pattern',
 		needs: 'faults',
 		async run(context) {
 			const faults = context.faults;
@@ -71,8 +71,9 @@ export const probeCases: readonly MailerCase[] = [
 				const result = await probeMailer(context.mailer, { to, from });
 				check(!result.ok, `a ${kind} must not resolve ok`);
 				check(
-					result.reason === null || MAIL_REASON_PATTERN.test(result.reason),
-					`the reason of a ${kind} must be null or match ${MAIL_REASON_PATTERN} (A-Z a-z 0-9 _ . -, up to 64 characters): it never holds an address, a URL or a key`,
+					result.reason === undefined ||
+						MAIL_REASON_PATTERN.test(result.reason),
+					`the reason of a ${kind} must be absent or match ${MAIL_REASON_PATTERN} (A-Z a-z 0-9 _ . -, up to 64 characters): it never holds an address, a URL or a key`,
 				);
 			}
 		},

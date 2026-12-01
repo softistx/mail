@@ -28,6 +28,7 @@ import {
 	type Address,
 	checkMessage,
 	checkScheduledAt,
+	MAIL_REASON_PATTERN,
 	type MailBatchResult,
 	type Mailer,
 	MailFailure,
@@ -418,7 +419,9 @@ function reasonOf(
 	cause: { readonly errorName: string | null },
 	status: number,
 ): string {
-	return cause.errorName ?? `HTTP_${status}`;
+	return cause.errorName !== null && MAIL_REASON_PATTERN.test(cause.errorName)
+		? cause.errorName
+		: `HTTP_${status}`;
 }
 
 /**

@@ -6,6 +6,32 @@ import {
 	MailRefused,
 } from './errors';
 
+describe('MailError reason', () => {
+	it('keeps a code of exactly 64 characters and drops 65', () => {
+		expect(new MailRefused('x', { reason: 'A'.repeat(64) }).reason).toBe(
+			'A'.repeat(64),
+		);
+		expect(new MailRefused('x', { reason: 'A'.repeat(65) }).reason).toBe(
+			undefined,
+		);
+	});
+
+	it('drops a reason that is not a string, an address or a URL', () => {
+		for (const reason of [42, null, {}, 'a@b.test', 'https://x.test/']) {
+			const options = { reason } as unknown as { reason: string };
+			expect(new MailFailure('x', options).reason).toBeUndefined();
+		}
+	});
+
+	it('is read-only', () => {
+		const error = new MailRefused('x', { reason: 'HTTP_503' });
+		expect(() => {
+			(error as { reason?: string }).reason = 'other';
+		}).toThrow(TypeError);
+		expect(Object.keys(error)).toContain('reason');
+	});
+});
+
 describe('MailError', () => {
 	it("carries the cause, so the transport's error is not lost", () => {
 		const cause = new Error('econnrefused');

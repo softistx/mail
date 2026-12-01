@@ -89,9 +89,15 @@ for it: a message's `scheduledAt` (bumail sends at once; send when due) and an
 attachment's `contentId` (inline images). A message's `tags` are not sent.
 `sendBatch` is sequential: it sends one message after the other.
 
-Each error carries a `reason`: bumail's error code (`SEND_DOMAIN_UNVERIFIED`),
-or `HTTP_<status>` (`HTTP_503`), `ETIMEDOUT`, `ECONNECTION` or `NO_SENDER`.
-`probeMailer` returns it.
+The errors this transport throws carry a `reason`: bumail's error code
+(`SEND_DOMAIN_UNVERIFIED`), or `HTTP_<status>` (`HTTP_503`), `SEND_REFUSED`,
+`NO_SEND_ID`, `ETIMEDOUT`, `ECONNECTION` or `NO_SENDER`. `probeMailer` returns it.
+
+```ts
+catch (error) {
+	if (error instanceof MailRefused && error.reason === 'SEND_DOMAIN_UNVERIFIED') { /* verify the domain */ }
+}
+```
 
 ## Proving it sends
 

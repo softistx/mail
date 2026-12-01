@@ -1,4 +1,4 @@
-import { MailFailure, MailRefused } from './errors';
+import { MAIL_REASON_PATTERN, MailFailure, MailRefused } from './errors';
 import type { Address, Mailer, MailMessage } from './types';
 
 /** What {@link probeMailer} needs: where to send, and optionally from whom. */
@@ -26,16 +26,16 @@ export type ProbeMailerResult =
 			readonly ok: false;
 			readonly kind: 'refused';
 			readonly code: MailRefused['code'];
-			/** Why, as the transport states it (`HTTP_503`, `SMTP_550`, a provider code), or `null`. Never a message, address, URL or key. */
-			readonly reason: string | null;
+			/** Why, as the transport states it (`HTTP_503`, `SMTP_550`, a provider code); absent when it gave none. Never a message, address or URL. */
+			readonly reason?: string;
 	  }
 	/** The hand-over failed: an outage, a timeout, a rate limit. `retryAfterMs` is the wait the provider asked for, or `null`. */
 	| {
 			readonly ok: false;
 			readonly kind: 'failed';
 			readonly code: MailFailure['code'];
-			/** Why, as the transport states it, or `null`. Never a message, address, URL or key. */
-			readonly reason: string | null;
+			/** Why, as the transport states it; absent when it gave none. */
+			readonly reason?: string;
 			readonly retryAfterMs: number | null;
 	  };
 
@@ -44,6 +44,14 @@ const PROBE_SUBJECT = 'Mail transport test';
 const PROBE_TEXT =
 	'This message was sent to check that the mail transport works. Nothing is needed from you.';
 const PROBE_HTML = `<p>${PROBE_TEXT}</p>`;
+
+/** `{ reason }` when the error has one that still matches the pattern, else nothing. */
+function reasonOf(error: MailRefused | MailFailure): { reason?: string } {
+	const reason: unknown = error.reason;
+	return typeof reason === 'string' && MAIL_REASON_PATTERN.test(reason)
+		? { reason }
+		: {};
+}
 
 /** The wait a transport attached to a failure (bumail's rate limit), or `null`. */
 function retryAfterOf(error: MailFailure): number | null {
@@ -91,7 +99,7 @@ export async function probeMailer(
 				ok: false,
 				kind: 'refused',
 				code: error.code,
-				reason: error.reason ?? null,
+				...reasonOf(error),
 			};
 		}
 		if (error instanceof MailFailure) {
@@ -99,7 +107,7 @@ export async function probeMailer(
 				ok: false,
 				kind: 'failed',
 				code: error.code,
-				reason: error.reason ?? null,
+				...reasonOf(error),
 				retryAfterMs: retryAfterOf(error),
 			};
 		}

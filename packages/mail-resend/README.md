@@ -397,9 +397,15 @@ for the `MailEvent` shape. Needs `@softistx/mail` 0.8 or later.
 
 ### Why it failed — `reason`
 
-Each error carries a `reason`: Resend's error name (`validation_error`) or
+A send error carries a `reason`: Resend's error name (`validation_error`) or
 `HTTP_<status>`, `ETIMEDOUT`, `ECONNECTION`, or `NO_SENDER`. `probeMailer`
-returns it.
+returns it. `MailScheduleRefused` carries none.
+
+```ts
+catch (error) {
+	if (error instanceof MailRefused && error.reason === 'validation_error') { /* fix the message */ }
+}
+```
 
 ## Traps
 

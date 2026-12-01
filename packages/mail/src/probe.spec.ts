@@ -35,11 +35,10 @@ describe('probeMailer', () => {
 			ok: false,
 			kind: 'refused',
 			code: 'MAIL_REFUSED',
-			reason: null,
 		});
 	});
 
-	it('carries the reason of the error, or null when it has none or an unsafe one', async () => {
+	it('carries the reason of the error, and none when it has no reason or an unsafe one', async () => {
 		expect(
 			await probeMailer(
 				throwing(new MailRefused('nope', { reason: 'HTTP_413' })),
@@ -53,13 +52,22 @@ describe('probeMailer', () => {
 			),
 		).toMatchObject({ kind: 'failed', reason: 'ECONNECTION' });
 		for (const unsafe of ['a@b.test', 'https://x.test/k', 'x'.repeat(65), '']) {
-			expect(
-				await probeMailer(
-					throwing(new MailRefused('nope', { reason: unsafe })),
-					{ to: 'ops@example.com' },
-				),
-			).toMatchObject({ reason: null });
+			const result = await probeMailer(
+				throwing(new MailRefused('nope', { reason: unsafe })),
+				{ to: 'ops@example.com' },
+			);
+			expect(result).not.toHaveProperty('reason');
 		}
+	});
+
+	it('re-validates a reason set on the error after it was built', async () => {
+		const forged = Object.defineProperty(new MailRefused('x'), 'reason', {
+			value: 'a@b.test',
+		});
+		const result = await probeMailer(throwing(forged), {
+			to: 'ops@example.com',
+		});
+		expect(result).not.toHaveProperty('reason');
 	});
 
 	it('resolves failed with the code and retryAfterMs for a MailFailure', async () => {
@@ -72,7 +80,6 @@ describe('probeMailer', () => {
 			ok: false,
 			kind: 'failed',
 			code: 'MAIL_FAILED',
-			reason: null,
 			retryAfterMs: 1500,
 		});
 		expect(
@@ -83,7 +90,6 @@ describe('probeMailer', () => {
 			ok: false,
 			kind: 'failed',
 			code: 'MAIL_FAILED',
-			reason: null,
 			retryAfterMs: null,
 		});
 	});

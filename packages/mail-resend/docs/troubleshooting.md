@@ -86,9 +86,9 @@ A `send: …` message not on this page comes from `checkMessage` in
 
 ## Sending
 
-Every error here carries a `reason`: Resend's error name, or `HTTP_<status>`,
+A send or batch error carries a `reason`: Resend's error name, or `HTTP_<status>`,
 `ETIMEDOUT`, `ECONNECTION`, `NO_SENDER`. Read `error.reason`, or `reason` in
-`probeMailer`'s result, before the `cause`.
+`probeMailer`'s result, before the `cause`; a `MailScheduleRefused` carries none.
 
 ### `send: Resend refused the message`
 

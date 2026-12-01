@@ -648,7 +648,7 @@ test message and resolves to a result instead of throwing: `{ ok: true,
 messageId }`, `{ ok: false, kind: 'refused', code, reason }` for a `MailRefused`, or
 `{ ok: false, kind: 'failed', code, reason, retryAfterMs }` for a `MailFailure`.
 `reason` is the transport's short, non-secret code (`HTTP_503`, `SMTP_550`,
-a provider code) or `null`. Any
+a provider code) or absent. Any
 other error is rethrown. The result never holds an error's message or cause,
 so no key or URL reaches it.
 
@@ -796,7 +796,7 @@ gives a test file `describe` and `it` as bare identifiers, not on `globalThis`.
 
 ## Type safety, counted
 
-**36 plausible mistakes, 36 refused** at compile time, each measured by a
+**37 plausible mistakes, 37 refused** at compile time, each measured by a
 `@ts-expect-error` in
 [`test/types/refusals.ts`](https://github.com/softistx/mail/blob/develop/packages/mail/test/types/refusals.ts)
 that fails the typecheck the moment it stops holding:
@@ -888,6 +888,7 @@ And the unsubscribe token:
 35. `render` of a build with an optional variable (`preheader`), leaving out a
     required one beside it: the optional variables are `?` in `MailEmails`,
     the others stay required.
+36. A `reason` that is not a string on `MailRefused` or `MailFailure`.
 
 The same file holds the calls that must keep compiling: a refusal that refuses
 the correct call is a bug.

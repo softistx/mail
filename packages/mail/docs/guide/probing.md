@@ -11,8 +11,8 @@ import { probeMailer } from '@softistx/mail';
 
 const result = await probeMailer(mailer, { to: 'ops@example.com' });
 // { ok: true, messageId: '…' }
-// { ok: false, kind: 'refused', code: 'MAIL_REFUSED', reason: 'SEND_DOMAIN_UNVERIFIED' | null }
-// { ok: false, kind: 'failed', code: 'MAIL_FAILED', reason: 'HTTP_503' | null, retryAfterMs: 1500 | null }
+// { ok: false, kind: 'refused', code: 'MAIL_REFUSED', reason?: 'SEND_DOMAIN_UNVERIFIED' }
+// { ok: false, kind: 'failed', code: 'MAIL_FAILED', reason?: 'HTTP_503', retryAfterMs: 1500 | null }
 ```
 
 ## The signature
@@ -33,7 +33,7 @@ interface ProbeMailerOptions {
 | Refused | `{ ok: false, kind: 'refused', code, reason }` | `send` threw `MailRefused`: a rejected key, an unknown sender, a malformed message. Running it again unchanged fails again. A probe with no `from`, on a transport with no default sender, is refused before any connection is made: give it a `from` before reading an outage into the result |
 | Failed | `{ ok: false, kind: 'failed', code, reason, retryAfterMs }` | `send` threw `MailFailure`: an outage, a timeout, a rate limit. `retryAfterMs` is the wait the transport asked for, or `null` |
 
-`reason` is the transport's short, non-secret code for why (`SEND_DOMAIN_UNVERIFIED`, `HTTP_503`, `SMTP_550`, `ECONNECTION`, `NO_SENDER`), or `null` when it gave none; see [Errors](sending.md#errors). Switch on it instead of reading a message.
+`reason` is the transport's short, non-secret code for why (`SEND_DOMAIN_UNVERIFIED`, `HTTP_503`, `SMTP_550`, `ECONNECTION`, `NO_SENDER`), and absent when it gave none; see [Errors](sending.md#errors). Switch on it instead of reading a message.
 
 Any other error is **rethrown**: it is a bug in the code, not an answer of the
 transport.
@@ -109,8 +109,8 @@ A probe sends a real e-mail. Point `to` at a mailbox you own, and give it an
 ## In the conformance suite
 
 `@softistx/mail/conformance` runs `probeMailer` through every transport
-(`probe.delivers`, `probe.refusal` and `probe.outage`, in `probeCases`), so a
+(`probe.delivers`, `probe.refusal`, `probe.outage` and `probe.reason`, in `probeCases`), so a
 transport that maps a refusal to anything but `MailRefused`, or an outage to
-anything but `MailFailure`, fails here too.
+anything but `MailFailure`, or puts anything but a short code matching `MAIL_REASON_PATTERN` in `reason`, fails here too.
 
-A transport package that runs `allMailerCases` against its own harness runs these three cases too once it bumps: its harness must pass them, and the two failure cases skip when it sets no `faults`.
+A transport package that runs `allMailerCases` against its own harness runs these four cases too once it bumps: its harness must pass them, and the two failure cases skip when it sets no `faults`.

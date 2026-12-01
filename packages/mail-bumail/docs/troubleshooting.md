@@ -3,6 +3,8 @@
 A message names where the problem is, never the value; bumail's own answer is
 on `cause` (`status`, `code`, `retryAfterMs`, `detail`).
 
+Read `error.reason` first (bumail's code, or `HTTP_<status>`), or `reason` in `probeMailer`'s result; it is set on every error this transport throws except a message `checkMessage` rejects.
+
 ## `send: bumail refused the message (<code>)`
 
 A `MailRefused`. The code says why: `SEND_DOMAIN_UNVERIFIED` and

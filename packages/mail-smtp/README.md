@@ -234,10 +234,16 @@ answers `@softistx/mail`'s neutral `MailEvent` instead; see
 
 ### Why it failed — `reason`
 
-Each error carries a `reason`: `SMTP_<reply code>` (`SMTP_550`) when the server
+A send error carries a `reason` when the server or nodemailer gave a code: `SMTP_<reply code>` (`SMTP_550`) when the server
 answered, else nodemailer's error code (`ESOCKET`, `ECONNECTION`, `ETIMEDOUT`,
 `EAUTH`), or `NO_SENDER` when no `from` is set. It never holds an address, and
 `probeMailer` returns it.
+
+```ts
+catch (error) {
+	if (error instanceof MailFailure && error.reason === 'EAUTH') { /* check the credentials */ }
+}
+```
 
 ## Traps
 

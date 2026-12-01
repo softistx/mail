@@ -36,6 +36,7 @@
 import {
 	type Address,
 	checkMessage,
+	MAIL_REASON_PATTERN,
 	type Mailer,
 	MailFailure,
 	type MailMessage,
@@ -312,7 +313,9 @@ function keyRejected(cause: BumailAnswer): MailRefused {
 
 /** bumail's error code when it sent one, else `HTTP_<status>`: the non-secret `reason` of an error. */
 function reasonOf(code: string | null, status: number): string {
-	return code ?? `HTTP_${status}`;
+	return code !== null && MAIL_REASON_PATTERN.test(code)
+		? code
+		: `HTTP_${status}`;
 }
 
 /** A `MailFailure` that also carries the delay bumail asked for, where `withRetry` reads it. */
@@ -413,7 +416,7 @@ function classifyAnswer(response: Response, body: unknown): SentMail {
 		if (code !== null && REFUSED_CODES.has(code)) {
 			throw new MailRefused(`send: bumail refused the message (${code})`, {
 				cause,
-				reason: code,
+				reason: reasonOf(code, response.status),
 			});
 		}
 		throw failure(

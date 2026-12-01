@@ -22,6 +22,7 @@ export {
 	redactTokens,
 } from './console';
 export {
+	MAIL_REASON_PATTERN,
 	MailError,
 	type MailErrorCode,
 	type MailErrorOptions,
