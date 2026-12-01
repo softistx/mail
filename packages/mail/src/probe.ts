@@ -26,6 +26,8 @@ export type ProbeMailerResult =
 			readonly ok: false;
 			readonly kind: 'refused';
 			readonly code: MailRefused['code'];
+			/** The transport's own code, when the error's cause carries one (bumail's `SEND_DOMAIN_UNVERIFIED`), otherwise absent. */
+			readonly transportCode?: string;
 	  }
 	/** The hand-over failed: an outage, a timeout, a rate limit. `retryAfterMs` is the wait the provider asked for, or `null`. */
 	| {
@@ -33,6 +35,8 @@ export type ProbeMailerResult =
 			readonly kind: 'failed';
 			readonly code: MailFailure['code'];
 			readonly retryAfterMs: number | null;
+			/** The transport's own code, when the error's cause carries one, otherwise absent. */
+			readonly transportCode?: string;
 	  };
 
 /** The fixed test message: it holds no variable and no link. */
@@ -47,6 +51,22 @@ function retryAfterOf(error: MailFailure): number | null {
 	return typeof wait === 'number' && Number.isFinite(wait) && wait >= 0
 		? wait
 		: null;
+}
+
+/**
+ * The transport's own code on the error's `cause` (a bumail `SEND_*` code),
+ * kept only when it is an upper-case identifier: a code, never free text that
+ * could quote an address or a key.
+ */
+function transportCodeOf(error: Error): { readonly transportCode?: string } {
+	const cause: unknown = error.cause;
+	const code =
+		typeof cause === 'object' && cause !== null
+			? (cause as { readonly code?: unknown }).code
+			: undefined;
+	return typeof code === 'string' && /^[A-Z][A-Z0-9_]{0,63}$/.test(code)
+		? { transportCode: code }
+		: {};
 }
 
 /**
@@ -83,7 +103,12 @@ export async function probeMailer(
 		return { ok: true, messageId: sent.messageId };
 	} catch (error) {
 		if (error instanceof MailRefused) {
-			return { ok: false, kind: 'refused', code: error.code };
+			return {
+				ok: false,
+				kind: 'refused',
+				code: error.code,
+				...transportCodeOf(error),
+			};
 		}
 		if (error instanceof MailFailure) {
 			return {
@@ -91,6 +116,7 @@ export async function probeMailer(
 				kind: 'failed',
 				code: error.code,
 				retryAfterMs: retryAfterOf(error),
+				...transportCodeOf(error),
 			};
 		}
 		throw error;

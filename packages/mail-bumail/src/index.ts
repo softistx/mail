@@ -42,6 +42,23 @@ import {
 	MailRefused,
 	type SentMail,
 } from '@softistx/mail';
+import {
+	type BumailAnswer,
+	bumailAnswer,
+	KEY_REFUSED_CODES,
+	REFUSED_CODES,
+} from './answer';
+
+export {
+	answerOf,
+	type BumailAnswer,
+	type BumailErrorCode,
+} from './answer';
+export {
+	type ProbeKeyOptions,
+	type ProbeKeyResult,
+	probeKey,
+} from './probe';
 
 /** What `createBumailMailer` takes. */
 export interface BumailMailerOptions {
@@ -56,71 +73,6 @@ export interface BumailMailerOptions {
 	/** How long a send may take before it fails. Default `30000`. */
 	readonly timeoutMs?: number;
 }
-
-/**
- * The `SEND_*` codes (and `INVALID`) `sendEmail` refuses with, in the order
- * it checks them, plus `TENANT_SUSPENDED`. Every one reaches the `cause` of
- * the error `send` throws as its `code`. `UNAUTHENTICATED` and `FORBIDDEN`
- * (a rejected key or account) are not in the union: they come through as a
- * plain string, as does any future code, which is a `MailFailure` unless it
- * is one of the refusals below, never a guess.
- */
-export type BumailErrorCode =
-	| 'SEND_SCOPE_REQUIRED'
-	| 'INVALID'
-	| 'SEND_HEADER_FORBIDDEN'
-	| 'SEND_TOO_LARGE'
-	| 'SEND_RATE_LIMITED'
-	| 'TENANT_SUSPENDED'
-	| 'SEND_DOMAIN_FORBIDDEN'
-	| 'SEND_DOMAIN_UNVERIFIED'
-	| 'SEND_DKIM_MISSING'
-	| 'SEND_IDEMPOTENCY_CONFLICT'
-	| 'SEND_RECIPIENTS_SUPPRESSED'
-	| 'SEND_QUOTA_EXCEEDED'
-	| 'SEND_REFUSED'
-	| 'SEND_UNAVAILABLE';
-
-/** The `cause` of every error `send` throws for an answer bumail gave. */
-export type BumailAnswer = Error & {
-	/** The HTTP status. */
-	readonly status: number;
-	/** `extensions.code` of the first GraphQL error, or `null`. */
-	readonly code: string | null;
-	/** How long bumail said to wait, in milliseconds, or `null`. */
-	readonly retryAfterMs: number | null;
-	/** bumail's own message. It may quote an address, so it is not in the error's message. */
-	readonly detail: string | null;
-};
-
-/**
- * The codes that mean the message itself cannot go as it is: sending it
- * again unchanged fails again. A rejected key or account is refused apart
- * (`KEY_REFUSED_CODES`). The others are about the moment (rate limit, quota,
- * suspension, an outage) and are a `MailFailure`.
- */
-const REFUSED_CODES: ReadonlySet<string> = new Set([
-	'INVALID',
-	'SEND_HEADER_FORBIDDEN',
-	'SEND_TOO_LARGE',
-	'SEND_DOMAIN_FORBIDDEN',
-	'SEND_DOMAIN_UNVERIFIED',
-	'SEND_DKIM_MISSING',
-	'SEND_IDEMPOTENCY_CONFLICT',
-	'SEND_RECIPIENTS_SUPPRESSED',
-	'SEND_REFUSED',
-]);
-
-/**
- * The codes that mean the service key or its account is refused: no retry can
- * succeed. A 401 is refused whatever its body; a 403 with no GraphQL error is
- * still a `MailFailure`, since only the API's own answer says why.
- */
-const KEY_REFUSED_CODES: ReadonlySet<string> = new Set([
-	'UNAUTHENTICATED',
-	'FORBIDDEN',
-	'SEND_SCOPE_REQUIRED',
-]);
 
 /** The mutation. The message travels as a variable, never spliced into the document. */
 const MUTATION =
@@ -182,18 +134,6 @@ function inputOf(message: MailMessage, sender: Address) {
 			? {}
 			: { idempotencyKey: message.idempotencyKey }),
 	};
-}
-
-function answerOf(
-	status: number,
-	code: string | null,
-	retryAfterMs: number | null,
-	detail: string | null,
-): BumailAnswer {
-	return Object.assign(
-		new Error(`bumail answered ${status}${code === null ? '' : ` ${code}`}`),
-		{ status, code, retryAfterMs, detail },
-	);
 }
 
 /**
@@ -388,7 +328,7 @@ function classifyAnswer(response: Response, body: unknown): SentMail {
 		retryAfterHeader(response.headers.get('retry-after'));
 
 	if (errors.length > 0) {
-		const cause = answerOf(
+		const cause = bumailAnswer(
 			response.status,
 			code,
 			retryAfterMs,
@@ -414,7 +354,7 @@ function classifyAnswer(response: Response, body: unknown): SentMail {
 	if (!response.ok) {
 		// No GraphQL error: the HTTP layer answered — a 413 from the body
 		// limit (a message too large), a 429 from a proxy, a 5xx.
-		const cause = answerOf(response.status, null, retryAfterMs, null);
+		const cause = bumailAnswer(response.status, null, retryAfterMs, null);
 		if (response.status === 401) throw keyRejected(cause);
 		if (response.status === 413) {
 			throw new MailRefused('send: bumail refused the message (too large)', {
@@ -433,12 +373,12 @@ function classifyAnswer(response: Response, body: unknown): SentMail {
 	if (id === null) {
 		throw new MailFailure(
 			"send: bumail's answer holds no send id — nothing is known to have been sent",
-			{ cause: answerOf(response.status, null, null, null) },
+			{ cause: bumailAnswer(response.status, null, null, null) },
 		);
 	}
 	if (result.status === 'REFUSED') {
 		throw new MailRefused('send: bumail refused the message (REFUSED)', {
-			cause: answerOf(response.status, 'SEND_REFUSED', null, null),
+			cause: bumailAnswer(response.status, 'SEND_REFUSED', null, null),
 		});
 	}
 	return { messageId: id };

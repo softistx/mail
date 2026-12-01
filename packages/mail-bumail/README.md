@@ -49,6 +49,8 @@ runtime — and imports no Node built-in, in `.` and in `./webhooks`.
 | `createBumailMailer(options)` | A `Mailer` that sends each message with the `sendEmail` mutation |
 | `BumailMailerOptions` | `{ url, key, from?, fetch?, timeoutMs? }` |
 | `BumailErrorCode`, `BumailAnswer` | The codes bumail refuses with, and the shape of the `cause` of an error it answered |
+| `probeKey(options)`, `ProbeKeyOptions`, `ProbeKeyResult` | Proves a service key at boot without delivering anything: `{ status: 'valid' \| 'rejected' \| 'scope' \| 'unreachable', code? }` |
+| `answerOf(error)` | The `BumailAnswer` in an error's `cause`, or `undefined` |
 | `formatAddress(address)` | An `Address` as `sendEmail` reads it: bare, or `"name" <address>` with the name quoted |
 | `@softistx/mail-bumail/webhooks` | `createBumailWebhook`, `parseInboundEmail` and their types, see below |
 
@@ -88,6 +90,30 @@ What this transport refuses before sending, because `sendEmail` has no field
 for it: a message's `scheduledAt` (bumail sends at once; send when due) and an
 attachment's `contentId` (inline images). A message's `tags` are not sent.
 `sendBatch` is sequential: it sends one message after the other.
+
+## Proving the key at boot — `probeKey`
+
+`probeKey({ url, key })` proves a service key without delivering anything and
+resolves to `{ status, code? }`: `valid`, `rejected` (refuse to boot), `scope`
+(the key works but its sending domain is `SEND_DOMAIN_UNVERIFIED` or
+`SEND_DKIM_MISSING`: warn) or `unreachable` (an outage, a rate limit, a quota:
+warn only). `answerOf(error)` reads bumail's `BumailAnswer` (`status`, `code`,
+`retryAfterMs`) off an error `send` threw, or `undefined` when it holds none.
+
+```ts
+import { answerOf, probeKey } from '@softistx/mail-bumail';
+
+// `url`, `key`, `mailer` and `message` stand for your own configuration.
+const probe = await probeKey({ url, key });
+if (probe.status === 'rejected') throw new Error(`bumail key refused (${probe.code})`);
+if (probe.status !== 'valid') console.warn('bumail key not proven', probe);
+
+try {
+	await mailer.send(message);
+} catch (error) {
+	console.error(answerOf(error)?.code ?? 'no answer from bumail');
+}
+```
 
 ## Proving it sends
 

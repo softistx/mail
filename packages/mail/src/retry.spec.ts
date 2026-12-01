@@ -158,6 +158,26 @@ describe('createRetryingMailer', () => {
 		expect(hooks.delays).toEqual([12_345]);
 	});
 
+	it("caps a MailFailure's retryAfterMs with maxDelayMs, the default included", async () => {
+		const slow = () =>
+			Object.assign(new MailFailure('send: rate limited'), {
+				retryAfterMs: 600_000,
+			});
+		const defaults = createMemoryMailer();
+		defaults.failNext(slow());
+		const defaultHooks = fakeHooks();
+		await createRetryingMailer(defaults, {}, defaultHooks).send(message);
+		expect(defaultHooks.delays).toEqual([30_000]);
+
+		const memory = createMemoryMailer();
+		memory.failNext(slow());
+		const hooks = fakeHooks();
+		await createRetryingMailer(memory, { maxDelayMs: 5_000 }, hooks).send(
+			message,
+		);
+		expect(hooks.delays).toEqual([5_000]);
+	});
+
 	it('grows the computed delay exponentially, capped at maxDelayMs, with full jitter', async () => {
 		const memory = createMemoryMailer();
 		memory.failNext();
