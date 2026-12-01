@@ -110,3 +110,5 @@ A probe sends a real e-mail. Point `to` at a mailbox you own, and give it an
 (`probe.delivers`, `probe.refusal` and `probe.outage`, in `probeCases`), so a
 transport that maps a refusal to anything but `MailRefused`, or an outage to
 anything but `MailFailure`, fails here too.
+
+A transport package that runs `allMailerCases` against its own harness runs these three cases too once it bumps: its harness must pass them, and the two failure cases skip when it sets no `faults`.
