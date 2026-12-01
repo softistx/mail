@@ -47,7 +47,7 @@ mailer. CI builds, renders and serves it on every change.
 
 ## Status
 
-**Released, 1.0.0** — every package below is at `1.x` (public on npmjs; they were `@nxgt/mail*` on npm, then public on npmjs), and follows
+**Released, 1.0.0** — every package below is at `1.x` (public on npmjs; they were `@nxgt/mail*` on npm, then private until 2026-12-01), and follows
 semantic versioning: a breaking change waits for the next major. What `1.0`
 froze, and the rules since, are in [docs/plan-1.0.md](./docs/plan-1.0.md);
 the 0.x work is in [docs/plan.md](./docs/plan.md).
