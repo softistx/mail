@@ -386,7 +386,7 @@ describe('noNodeBuiltinProblems', () => {
 describe('accessProblems', () => {
 	const ok = {
 		registry: 'https://registry.npmjs.org',
-		access: 'restricted',
+		access: 'public',
 	};
 
 	test('accepts the npmjs, public pair', () => {
@@ -395,11 +395,11 @@ describe('accessProblems', () => {
 		).toEqual([]);
 	});
 
-	test('refuses a package published as public', () => {
+	test('refuses a package published as restricted', () => {
 		expect(
 			accessProblems({
 				name: '@softistx/mail',
-				publishConfig: { ...ok, access: 'public' },
+				publishConfig: { ...ok, access: 'restricted' },
 			}),
 		).toHaveLength(1);
 	});
@@ -420,7 +420,7 @@ describe('accessProblems', () => {
 
 	test('refuses a package with no publishConfig', () => {
 		expect(accessProblems({ name: '@softistx/mail' })).toEqual([
-			'@softistx/mail: publishConfig must be { registry: "https://registry.npmjs.org", access: "restricted" }; every package is private on npmjs',
+			'@softistx/mail: publishConfig must be { registry: "https://registry.npmjs.org", access: "public" }; every package is public on npmjs',
 		]);
 	});
 

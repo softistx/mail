@@ -7,9 +7,12 @@ Repository tooling, not a package: the packages' own pages are in their
 
 `bun run verify:artifacts` packs every package, then installs the tarballs in
 a throwaway directory the way a consumer would. The install prints this 404
-(then "The install failed.") when it reads a `@softistx` package without a
-token. Those packages are restricted, so an anonymous request answers 404, as
-for a name that does not exist.
+(then "The install failed.") for `@softistx/i18n-vue`, which is still private
+and is a runtime dependency of `@softistx/mail-i18n` (so also of mail-presets
+and mail-ui). This repository's own `@softistx/mail*` packages are public; an
+anonymous request for a private package answers 404, as for a name that does
+not exist. Until `@softistx/i18n-vue` is public, an `NPM_SOFTISTX_READ_TOKEN`
+with read access to it fixes the error.
 
 The throwaway directory sits outside the repository, so it does not see the
 repository's `bunfig.toml`. `scripts/verify-artifacts.ts` copies that file into

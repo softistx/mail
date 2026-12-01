@@ -31,7 +31,7 @@ template `t`, `locale`, `dir` and `placeholder`.
 bun add @softistx/mail-i18n @softistx/mail-config @maizzle/framework @maizzle/tailwindcss
 ```
 
-Public on npmjs, `@softistx/i18n-vue` included: no registry to configure.
+`@softistx/mail-i18n` is public on npmjs. It depends on `@softistx/i18n-vue`, which is not public yet, so an anonymous install of mail-i18n, mail-presets or mail-ui needs read access to `@softistx/i18n-vue` until it is published publicly.
 
 Peers:
 

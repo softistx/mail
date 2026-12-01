@@ -90,9 +90,9 @@ async function readPackages(): Promise<Pkg[]> {
  *     plus a `bun.lock` entry no manifest declared and `bun install` kept
  *     re-creating. A package self-references through its `name` and `exports`.
  *   - a **package whose `publishConfig` is not exactly
- *     `{ registry: "https://registry.npmjs.org", access: "restricted" }`**
+ *     `{ registry: "https://registry.npmjs.org", access: "public" }`**
  *     (owner, 2026-11-19). `bun publish` reads the manifest, not the
- *     changeset config's `access`: every package is private on npmjs and
+ *     changeset config's `access`: every package is public on npmjs and
  *     nowhere else.
  *   - a **license other than MIT, or no `LICENSE` in the tarball**. npm only
  *     ships the `LICENSE` in the package's own directory, never the root's.
@@ -164,11 +164,11 @@ export function accessProblems(manifest: Record<string, unknown>): string[] {
 	const problems: string[] = [];
 	if (
 		config?.registry !== 'https://registry.npmjs.org' ||
-		config.access !== 'restricted'
+		config.access !== 'public'
 	) {
 		problems.push(
-			`${name}: publishConfig must be { registry: "https://registry.npmjs.org", access: "restricted" }; ` +
-				'every package is private on npmjs',
+			`${name}: publishConfig must be { registry: "https://registry.npmjs.org", access: "public" }; ` +
+				'every package is public on npmjs',
 		);
 	}
 	if (manifest.private === true) {
@@ -531,9 +531,10 @@ async function main(): Promise<void> {
 		);
 
 		// The probe sits outside the repository, so it does not see its
-		// bunfig.toml. Without that file the restricted @softistx scope is read
-		// anonymously and its packages 404. A laptop hides this through
-		// ~/.bunfig.toml, CI does not.
+		// bunfig.toml. Copy it so the probe resolves the @softistx scope as a
+		// consumer of the repository does (the read token is optional now that
+		// the packages are public, but a still-private @softistx dependency
+		// needs it).
 		await Bun.write(
 			join(workdir, 'bunfig.toml'),
 			Bun.file(`${ROOT}/bunfig.toml`),

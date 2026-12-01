@@ -299,17 +299,19 @@ through untouched, and never branches or computes on it
   the starter already ignores.
 - **Imports carry no extension**, in sources and in emitted declarations.
   `moduleResolution: nodenext` is not supported.
-- **Every package is private on npmjs and nowhere else** (npmjs only: owner,
-  2026-11-19; restricted access since #171): `publishConfig` is `{ "registry":
-  "https://registry.npmjs.org", "access": "restricted" }`, held by
+- **Every package is public on npmjs and nowhere else** (npmjs only: owner,
+  2026-11-19; public access since #171's reversal): `publishConfig` is `{ "registry":
+  "https://registry.npmjs.org", "access": "public" }`, held by
   `verify:artifacts` (`accessProblems`). Never `"private":
   true` in a manifest, not even for a package that is not ready (a private
   manifest fails `verify:artifacts` too); `changeset:private` refuses a
   changeset that names an unknown package. Never published to npm.softistx.com
   or GitHub Packages, and never to two registries (dual publishing once gave
   one version different bytes per registry). There is no `.npmrc`:
-  `bunfig.toml` reads the `@softistx` scope from npmjs with the read-only
-  token in `NPM_SOFTISTX_READ_TOKEN` (`@softistx/i18n-vue` included), and
+  `bunfig.toml` reads the `@softistx` scope from npmjs, with the read-only
+  token in `NPM_SOFTISTX_READ_TOKEN` when it is set (this repository's packages
+  are public; the token is still needed for the private `@softistx/i18n-vue`,
+  a dependency of mail-i18n, mail-presets and mail-ui, until it goes public), and
   there is no publish token on the laptop, so publishing is for CI.
 - **`publish.yml` is the one workflow that publishes**, with the org secret
   `NPM_TOKEN` (no `environment`, no repository secret), on `push: tags` (`v*`,
@@ -428,8 +430,9 @@ bun run typecheck    # includes test/types/, the fixtures' templates and the sta
                      # the type-safety measurement
 bun run test
 bun run verify:artifacts   # on the tarball actually packed; its throwaway install copies
-                     # bunfig.toml, so NPM_SOFTISTX_READ_TOKEN must be set (a 404 on
-                     # @softistx/… means it is not: docs/troubleshooting.md)
+                     # bunfig.toml (a 404 on a still-private
+                     # @softistx/… dependency means NPM_SOFTISTX_READ_TOKEN is
+                     # unset: docs/troubleshooting.md)
 bun run changeset:private  # no changeset names a private or unknown package
 ```
 
