@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { MailFailure, MailRefused } from '../errors';
 import { createMemoryMailer } from '../memory';
-import { allMailerCases, failureCases } from './cases/index';
+import { allMailerCases } from './cases/index';
 import { describeMailer, MAILER_SKIP_REASONS, runMailerCase } from './describe';
 import { referenceMailerHarness } from './reference';
 import { sampleMessage } from './sample';
@@ -637,7 +637,9 @@ describe('the suite fails a bad transport', () => {
 		});
 		const skipped = declared.filter((d) => d.skipped).map((d) => d.name);
 
-		expect(skipped).toHaveLength(failureCases.length);
+		expect(skipped).toHaveLength(
+			allMailerCases.filter((c) => c.needs === 'faults').length,
+		);
 		for (const name of skipped)
 			expect(name).toContain(MAILER_SKIP_REASONS.faults);
 	});

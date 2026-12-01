@@ -89,6 +89,10 @@ for it: a message's `scheduledAt` (bumail sends at once; send when due) and an
 attachment's `contentId` (inline images). A message's `tags` are not sent.
 `sendBatch` is sequential: it sends one message after the other.
 
+## Proving it sends
+
+Prove that the configured transport sends with `probeMailer` from `@softistx/mail`: see [Proving a transport sends](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/probing.md), the `mail:probe <to>` recipe.
+
 ## Webhooks
 
 ```ts

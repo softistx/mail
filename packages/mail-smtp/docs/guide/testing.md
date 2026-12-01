@@ -133,7 +133,7 @@ describeMailer({
 });
 ```
 
-All nineteen cases pass: a send answers `SentMail`, the message arrives byte for
+All twenty-two cases pass: a send answers `SentMail`, the message arrives byte for
 byte (accents, an emoji, `&amp;` in a link), every recipient is delivered to,
 a hostile name reaches only its own address, an attachment arrives byte for
 byte with its name and type, an inline image arrives with its content id, a message with an idempotency key is delivered
