@@ -1,6 +1,6 @@
 {
 	"name": "@softistx/mail-bumail",
-	"version": "1.2.1",
+	"version": "1.2.2",
 	"description": "A bumail transport for @softistx/mail over its GraphQL sendEmail mutation, with no SDK, plus a verifier for its signed delivery webhooks: it throws the MailFailure and MailRefused of its @softistx/mail peer, and passes the conformance suite.",
 	"license": "MIT",
 	"type": "module",

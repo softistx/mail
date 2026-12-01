@@ -1,5 +1,11 @@
 # @nxgt/mail-resend
 
+## 1.2.2
+
+### Patch Changes
+
+- [#200](https://github.com/softistx/mail/pull/200) [`5cd11fa`](https://github.com/softistx/mail/commit/5cd11fa24eef14ace8ddbddc55868db4981cebb6) Thanks [@SteveGT96](https://github.com/SteveGT96)! - internal: error classification moved to src/errors.ts (no behaviour change); mail-resend index split by role
+
 ## 1.2.1
 
 ### Patch Changes
