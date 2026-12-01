@@ -6,6 +6,14 @@ package defines no error class. `cause` is a `BumailAnswer`: `status`, `code`
 `retryAfterMs` and `detail` (bumail's own message, kept off the error's
 message because it may quote an address).
 
+## `reason`
+
+Every error carries a `reason`, a short non-secret string: bumail's
+`extensions.code` when it sent one (`SEND_DOMAIN_UNVERIFIED`), else
+`HTTP_<status>` (`HTTP_503`); `ETIMEDOUT` for a timeout, `ECONNECTION` when
+bumail cannot be reached, `NO_SEND_ID` for an answer with no id and `NO_SENDER`
+for a missing `from`. `probeMailer` returns it.
+
 ## Refused: the message cannot go as it is
 
 `INVALID`, `SEND_HEADER_FORBIDDEN`, `SEND_TOO_LARGE` (also HTTP `413`),

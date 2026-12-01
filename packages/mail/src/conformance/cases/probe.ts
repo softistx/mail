@@ -1,3 +1,4 @@
+import { MAIL_REASON_PATTERN } from '../../errors';
 import { probeMailer } from '../../probe';
 import { check, nothingDelivered } from '../assert';
 import type { MailerCase } from '../types';
@@ -55,6 +56,25 @@ export const probeCases: readonly MailerCase[] = [
 				'an outage must resolve probeMailer as { kind: "failed", code: "MAIL_FAILED" }',
 			);
 			await nothingDelivered(context, 'the hand-over failed');
+		},
+	},
+	{
+		id: 'probe.reason',
+		title:
+			'a refusal and an outage carry a reason that is null or a short code',
+		needs: 'faults',
+		async run(context) {
+			const faults = context.faults;
+			check(faults !== null, 'faults are required');
+			for (const kind of ['refusal', 'outage'] as const) {
+				await faults.failNext(kind);
+				const result = await probeMailer(context.mailer, { to, from });
+				check(!result.ok, `a ${kind} must not resolve ok`);
+				check(
+					result.reason === null || MAIL_REASON_PATTERN.test(result.reason),
+					`the reason of a ${kind} must be null or match ${MAIL_REASON_PATTERN} (A-Z a-z 0-9 _ . -, up to 64 characters): it never holds an address, a URL or a key`,
+				);
+			}
 		},
 	},
 ];

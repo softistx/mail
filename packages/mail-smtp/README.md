@@ -232,6 +232,13 @@ webhook — [`@softistx/mail-resend/webhooks`](https://github.com/softistx/mail/
 answers `@softistx/mail`'s neutral `MailEvent` instead; see
 [its guide to delivery events](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/events.md).
 
+### Why it failed — `reason`
+
+Each error carries a `reason`: `SMTP_<reply code>` (`SMTP_550`) when the server
+answered, else nodemailer's error code (`ESOCKET`, `ECONNECTION`, `ETIMEDOUT`,
+`EAUTH`), or `NO_SENDER` when no `from` is set. It never holds an address, and
+`probeMailer` returns it.
+
 ## Traps
 
 **Close a pooled transporter when the process stops.** With `pool: true`,

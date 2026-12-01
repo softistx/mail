@@ -297,6 +297,7 @@ function prepareBatch(
 			if (sender === undefined) {
 				throw new MailRefused(
 					'sendBatch: from is missing — give the message a from, or createResendMailer a default one',
+					{ reason: 'NO_SENDER' },
 				);
 			}
 			if (message.attachments !== undefined && message.attachments.length > 0) {
@@ -376,14 +377,14 @@ async function sendBatchChunk(
 							status: 'refused',
 							error: new MailRefused(
 								'sendBatch: Resend refused the batch request',
-								{ cause },
+								{ cause, reason: reasonOf(cause, response.status) },
 							),
 						}
 					: {
 							status: 'failed',
 							error: new MailFailure(
 								'sendBatch: Resend could not take the batch request',
-								{ cause },
+								{ cause, reason: reasonOf(cause, response.status) },
 							),
 						};
 			}
@@ -410,6 +411,14 @@ async function sendBatchChunk(
 		if (!(error instanceof MailFailure)) throw error;
 		for (const index of group) results[index] = { status: 'failed', error };
 	}
+}
+
+/** Resend's error name when it sent one, else `HTTP_<status>`: the non-secret `reason` of an error. */
+function reasonOf(
+	cause: { readonly errorName: string | null },
+	status: number,
+): string {
+	return cause.errorName ?? `HTTP_${status}`;
 }
 
 /**
@@ -445,6 +454,7 @@ function scheduleErrorFor(
 	}
 	return new MailFailure(`${action}: Resend could not take the request`, {
 		cause,
+		reason: reasonOf(cause, response.status),
 	});
 }
 
@@ -496,11 +506,13 @@ async function resendCall(
 				`${action}: Resend did not answer within ${timeoutMs} ms`,
 				{
 					cause: error,
+					reason: 'ETIMEDOUT',
 				},
 			);
 		}
 		throw new MailFailure(`${action}: Resend could not be reached`, {
 			cause: error,
+			reason: 'ECONNECTION',
 		});
 	}
 	const answer = await readAnswer(response, signal);
@@ -579,6 +591,7 @@ export function createResendMailer(options: ResendMailerOptions): ResendMailer {
 			if (sender === undefined) {
 				throw new MailRefused(
 					'send: from is missing — give the message a from, or createResendMailer a default one',
+					{ reason: 'NO_SENDER' },
 				);
 			}
 			if (Object.keys(message.tags ?? {}).length > MAX_TAGS) {
@@ -622,10 +635,14 @@ export function createResendMailer(options: ResendMailerOptions): ResendMailer {
 				(response.status === 409 &&
 					cause.errorName === 'invalid_idempotent_request')
 			) {
-				throw new MailRefused('send: Resend refused the message', { cause });
+				throw new MailRefused('send: Resend refused the message', {
+					cause,
+					reason: reasonOf(cause, response.status),
+				});
 			}
 			throw new MailFailure('send: Resend could not take the message', {
 				cause,
+				reason: reasonOf(cause, response.status),
 			});
 		},
 

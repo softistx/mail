@@ -306,8 +306,13 @@ function checkOptions(options: BumailMailerOptions): void {
 function keyRejected(cause: BumailAnswer): MailRefused {
 	return new MailRefused(
 		`send: bumail refused the service key or its account (${cause.code ?? cause.status}); it is wrong, issued for another deployment, revoked, or its account is disabled, and retrying will not help`,
-		{ cause },
+		{ cause, reason: reasonOf(cause.code, cause.status) },
 	);
+}
+
+/** bumail's error code when it sent one, else `HTTP_<status>`: the non-secret `reason` of an error. */
+function reasonOf(code: string | null, status: number): string {
+	return code ?? `HTTP_${status}`;
 }
 
 /** A `MailFailure` that also carries the delay bumail asked for, where `withRetry` reads it. */
@@ -315,8 +320,12 @@ function failure(
 	message: string,
 	cause: unknown,
 	retryAfterMs: number | null,
+	reason?: string,
 ): MailFailure {
-	const error = new MailFailure(message, { cause });
+	const error = new MailFailure(message, {
+		cause,
+		...(reason === undefined ? {} : { reason }),
+	});
 	return retryAfterMs === null ? error : Object.assign(error, { retryAfterMs });
 }
 
@@ -344,6 +353,7 @@ function senderOf(
 	if (sender === undefined) {
 		throw new MailRefused(
 			'send: from is missing — give the message a from, or createBumailMailer a default one',
+			{ reason: 'NO_SENDER' },
 		);
 	}
 	return sender;
@@ -403,12 +413,14 @@ function classifyAnswer(response: Response, body: unknown): SentMail {
 		if (code !== null && REFUSED_CODES.has(code)) {
 			throw new MailRefused(`send: bumail refused the message (${code})`, {
 				cause,
+				reason: code,
 			});
 		}
 		throw failure(
 			`send: bumail could not take the message${code === null ? '' : ` (${code})`}`,
 			cause,
 			code === 'SEND_RATE_LIMITED' ? retryAfterMs : null,
+			reasonOf(code, response.status),
 		);
 	}
 	if (!response.ok) {
@@ -419,12 +431,14 @@ function classifyAnswer(response: Response, body: unknown): SentMail {
 		if (response.status === 413) {
 			throw new MailRefused('send: bumail refused the message (too large)', {
 				cause,
+				reason: 'HTTP_413',
 			});
 		}
 		throw failure(
 			'send: bumail could not take the message',
 			cause,
 			response.status === 429 ? retryAfterMs : null,
+			reasonOf(null, response.status),
 		);
 	}
 
@@ -433,12 +447,16 @@ function classifyAnswer(response: Response, body: unknown): SentMail {
 	if (id === null) {
 		throw new MailFailure(
 			"send: bumail's answer holds no send id — nothing is known to have been sent",
-			{ cause: answerOf(response.status, null, null, null) },
+			{
+				cause: answerOf(response.status, null, null, null),
+				reason: 'NO_SEND_ID',
+			},
 		);
 	}
 	if (result.status === 'REFUSED') {
 		throw new MailRefused('send: bumail refused the message (REFUSED)', {
 			cause: answerOf(response.status, 'SEND_REFUSED', null, null),
+			reason: 'SEND_REFUSED',
 		});
 	}
 	return { messageId: id };
@@ -466,11 +484,12 @@ export function createBumailMailer(options: BumailMailerOptions): Mailer {
 				if (error instanceof DOMException && error.name === 'TimeoutError') {
 					throw new MailFailure(
 						`send: bumail did not answer within ${timeoutMs} ms`,
-						{ cause: error },
+						{ cause: error, reason: 'ETIMEDOUT' },
 					);
 				}
 				throw new MailFailure('send: bumail could not be reached', {
 					cause: error,
+					reason: 'ECONNECTION',
 				});
 			}
 			const body = await beforeAbort(response.json(), signal).then(

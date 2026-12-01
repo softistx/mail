@@ -330,6 +330,7 @@ describe('createResendMailer, refusals and failures', () => {
 		expect((error as MailRefused).message).toBe(
 			'send: Resend refused the message',
 		);
+		expect((error as MailRefused).reason).toMatch(/^[A-Za-z0-9_.-]+$/);
 		expect((error as MailRefused).cause).toMatchObject({
 			message: 'Resend answered 422 validation_error',
 			status: 422,

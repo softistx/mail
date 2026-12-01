@@ -35,7 +35,31 @@ describe('probeMailer', () => {
 			ok: false,
 			kind: 'refused',
 			code: 'MAIL_REFUSED',
+			reason: null,
 		});
+	});
+
+	it('carries the reason of the error, or null when it has none or an unsafe one', async () => {
+		expect(
+			await probeMailer(
+				throwing(new MailRefused('nope', { reason: 'HTTP_413' })),
+				{ to: 'ops@example.com' },
+			),
+		).toMatchObject({ kind: 'refused', reason: 'HTTP_413' });
+		expect(
+			await probeMailer(
+				throwing(new MailFailure('down', { reason: 'ECONNECTION' })),
+				{ to: 'ops@example.com' },
+			),
+		).toMatchObject({ kind: 'failed', reason: 'ECONNECTION' });
+		for (const unsafe of ['a@b.test', 'https://x.test/k', 'x'.repeat(65), '']) {
+			expect(
+				await probeMailer(
+					throwing(new MailRefused('nope', { reason: unsafe })),
+					{ to: 'ops@example.com' },
+				),
+			).toMatchObject({ reason: null });
+		}
 	});
 
 	it('resolves failed with the code and retryAfterMs for a MailFailure', async () => {
@@ -48,6 +72,7 @@ describe('probeMailer', () => {
 			ok: false,
 			kind: 'failed',
 			code: 'MAIL_FAILED',
+			reason: null,
 			retryAfterMs: 1500,
 		});
 		expect(
@@ -58,6 +83,7 @@ describe('probeMailer', () => {
 			ok: false,
 			kind: 'failed',
 			code: 'MAIL_FAILED',
+			reason: null,
 			retryAfterMs: null,
 		});
 	});

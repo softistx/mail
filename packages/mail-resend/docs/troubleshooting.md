@@ -86,6 +86,10 @@ A `send: …` message not on this page comes from `checkMessage` in
 
 ## Sending
 
+Every error here carries a `reason`: Resend's error name, or `HTTP_<status>`,
+`ETIMEDOUT`, `ECONNECTION`, `NO_SENDER`. Read `error.reason`, or `reason` in
+`probeMailer`'s result, before the `cause`.
+
 ### `send: Resend refused the message`
 
 A `MailRefused`, code `MAIL_REFUSED`.

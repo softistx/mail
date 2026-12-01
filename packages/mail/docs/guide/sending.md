@@ -1161,6 +1161,35 @@ A refusal that can only come from how the application was wired — a bad option
 passed to a transport's factory — is a bare `TypeError`. No request handler
 should answer one, so none needs to tell it apart.
 
+### `reason` — why, without the message
+
+`MailRefused` and `MailFailure` carry an optional, readonly `reason`: a short
+code the transport sets so an application can tell a refusal or a failure
+apart without reading the message text. It is `undefined` when the transport
+has none. It holds up to 64 characters of `A-Z a-z 0-9 _ . -` (anything else
+is dropped when the error is built) and **never** an address, a URL or a key.
+
+| Transport | `reason` |
+| --- | --- |
+| `@softistx/mail-bumail` | bumail's GraphQL error code (`SEND_DOMAIN_UNVERIFIED`), or `HTTP_<status>` (`HTTP_503`); `ETIMEDOUT` for a timeout, `ECONNECTION` when unreachable |
+| `@softistx/mail-smtp` | `SMTP_<reply code>` (`SMTP_550`), else nodemailer's error code (`ESOCKET`, `ECONNECTION`, `ETIMEDOUT`, `EAUTH`) |
+| `@softistx/mail-resend` | Resend's error name (`validation_error`), or `HTTP_<status>` |
+| all three | `NO_SENDER` when there is no `from` and no default sender |
+
+```ts
+try {
+	await mailer.send(message);
+} catch (error) {
+	if (error instanceof MailRefused && error.reason === 'SEND_DOMAIN_UNVERIFIED') {
+		// tell the operator to verify the domain
+	}
+}
+```
+
+[`probeMailer`](probing.md) returns it as `reason: string | null`. Pass
+`{ reason }` to `new MailFailure(message, { cause, reason })` in your own
+transport; the conformance suite checks it is `null` or matches the pattern.
+
 ## A realistic case — a sign-up handler
 
 The account is created whatever happens to the e-mail; what the visitor is told

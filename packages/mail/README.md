@@ -645,8 +645,10 @@ skips.
 
 `probeMailer(mailer, { to, from?, idempotencyKey? })` sends one short, fixed
 test message and resolves to a result instead of throwing: `{ ok: true,
-messageId }`, `{ ok: false, kind: 'refused', code }` for a `MailRefused`, or
-`{ ok: false, kind: 'failed', code, retryAfterMs }` for a `MailFailure`. Any
+messageId }`, `{ ok: false, kind: 'refused', code, reason }` for a `MailRefused`, or
+`{ ok: false, kind: 'failed', code, reason, retryAfterMs }` for a `MailFailure`.
+`reason` is the transport's short, non-secret code (`HTTP_503`, `SMTP_550`,
+a provider code) or `null`. Any
 other error is rethrown. The result never holds an error's message or cause,
 so no key or URL reaches it.
 

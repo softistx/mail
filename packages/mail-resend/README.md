@@ -395,6 +395,12 @@ and [Svix's signing algorithm](https://docs.svix.com/receiving/verifying-payload
 and [`@softistx/mail`'s guide to delivery events](https://github.com/softistx/mail/blob/develop/packages/mail/docs/guide/events.md)
 for the `MailEvent` shape. Needs `@softistx/mail` 0.8 or later.
 
+### Why it failed — `reason`
+
+Each error carries a `reason`: Resend's error name (`validation_error`) or
+`HTTP_<status>`, `ETIMEDOUT`, `ECONNECTION`, or `NO_SENDER`. `probeMailer`
+returns it.
+
 ## Traps
 
 **Read the key where the process starts, and decide its absence there.**

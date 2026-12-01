@@ -197,20 +197,20 @@ describe('createSmtpMailer, beyond the suite', () => {
 			ok: false,
 			kind: 'failed',
 			code: 'MAIL_FAILED',
+			reason: 'ESOCKET',
 			retryAfterMs: null,
 		});
 	});
 
 	test('probeMailer with no sender anywhere is refused before any connection, whatever the server', async () => {
-		const server = await startServer();
-		const { port } = server;
-		await server.close();
-		const mailer = createSmtpMailer({ transporter: transporterFor(port) });
+		// No server: the refusal comes before any connection.
+		const mailer = createSmtpMailer({ transporter: transporterFor(1) });
 		const result = await probeMailer(mailer, { to: 'ops@example.com' });
 		expect(result).toEqual({
 			ok: false,
 			kind: 'refused',
 			code: 'MAIL_REFUSED',
+			reason: 'NO_SENDER',
 		});
 	});
 

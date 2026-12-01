@@ -442,6 +442,7 @@ describe('createBumailMailer, refusals and failures', () => {
 			const { error, attempts } = await sendWith({ code });
 			expect(error).toBeInstanceOf(MailRefused);
 			expect((error as MailRefused).cause).toMatchObject({ code, status: 200 });
+			expect((error as MailRefused).reason).toBe(code);
 			// A message reports a shape, never a value: bumail's own text may quote an address.
 			expect((error as MailRefused).message).not.toContain('ada@example.com');
 			expect(((error as MailRefused).cause as Error).message).not.toContain(
@@ -464,6 +465,7 @@ describe('createBumailMailer, refusals and failures', () => {
 			const { error, attempts } = await sendWith({ code });
 			expect(error).toBeInstanceOf(MailFailure);
 			expect((error as MailFailure).cause).toMatchObject({ code });
+			expect((error as MailFailure).reason).toBe(code);
 			expect(attempts).toBe(1);
 		});
 	}

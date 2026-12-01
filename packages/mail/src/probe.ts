@@ -26,12 +26,16 @@ export type ProbeMailerResult =
 			readonly ok: false;
 			readonly kind: 'refused';
 			readonly code: MailRefused['code'];
+			/** Why, as the transport states it (`HTTP_503`, `SMTP_550`, a provider code), or `null`. Never a message, address, URL or key. */
+			readonly reason: string | null;
 	  }
 	/** The hand-over failed: an outage, a timeout, a rate limit. `retryAfterMs` is the wait the provider asked for, or `null`. */
 	| {
 			readonly ok: false;
 			readonly kind: 'failed';
 			readonly code: MailFailure['code'];
+			/** Why, as the transport states it, or `null`. Never a message, address, URL or key. */
+			readonly reason: string | null;
 			readonly retryAfterMs: number | null;
 	  };
 
@@ -83,13 +87,19 @@ export async function probeMailer(
 		return { ok: true, messageId: sent.messageId };
 	} catch (error) {
 		if (error instanceof MailRefused) {
-			return { ok: false, kind: 'refused', code: error.code };
+			return {
+				ok: false,
+				kind: 'refused',
+				code: error.code,
+				reason: error.reason ?? null,
+			};
 		}
 		if (error instanceof MailFailure) {
 			return {
 				ok: false,
 				kind: 'failed',
 				code: error.code,
+				reason: error.reason ?? null,
 				retryAfterMs: retryAfterOf(error),
 			};
 		}

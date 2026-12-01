@@ -41,6 +41,9 @@ A `send: …` message not on this page comes from `checkMessage` in
 
 ## Sending
 
+Every error here carries a `reason` (`SMTP_550`, `ESOCKET`, `EAUTH`, `NO_SENDER`…):
+read `error.reason`, or `reason` in `probeMailer`'s result, before the `cause`.
+
 ### `send: the SMTP server could not take the message`
 
 A `MailFailure`, code `MAIL_FAILED`. **Nothing is known to have been sent**:
