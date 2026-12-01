@@ -309,9 +309,9 @@ through untouched, and never branches or computes on it
   or GitHub Packages, and never to two registries (dual publishing once gave
   one version different bytes per registry). There is no `.npmrc`:
   `bunfig.toml` reads the `@softistx` scope from npmjs, with the read-only
-  token in `NPM_SOFTISTX_READ_TOKEN` when it is set (anonymous installs of
-  this repository's packages work; the token only matters for a `@softistx`
-  dependency that is still private, `@softistx/i18n-vue` included), and
+  token in `NPM_SOFTISTX_READ_TOKEN` when it is set (this repository's packages
+  are public; the token is still needed for the private `@softistx/i18n-vue`,
+  a dependency of mail-i18n, mail-presets and mail-ui, until it goes public), and
   there is no publish token on the laptop, so publishing is for CI.
 - **`publish.yml` is the one workflow that publishes**, with the org secret
   `NPM_TOKEN` (no `environment`, no repository secret), on `push: tags` (`v*`,

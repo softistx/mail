@@ -9,4 +9,4 @@
 '@softistx/mail-ui': patch
 ---
 
-Published with public access on npmjs; installing no longer needs an npm token.
+Published with public access on npmjs. mail-i18n, mail-presets and mail-ui still pull the private `@softistx/i18n-vue` until it goes public.
