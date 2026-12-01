@@ -1,5 +1,11 @@
 # @nxgt/mail
 
+## 1.8.1
+
+### Patch Changes
+
+- [`f0f8158`](https://github.com/softistx/mail/commit/f0f815887846a231d609d7d24ef28a096344e09e) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Published with public access on npmjs. mail-i18n, mail-presets and mail-ui still pull the private `@softistx/i18n-vue` until it goes public.
+
 ## 1.8.0
 
 ### Minor Changes
