@@ -42,6 +42,23 @@ import {
 	MailRefused,
 	type SentMail,
 } from '@softistx/mail';
+import {
+	type BumailAnswer,
+	bumailAnswer,
+	KEY_REFUSED_CODES,
+	REFUSED_CODES,
+} from './answer';
+
+export {
+	answerOf,
+	type BumailAnswer,
+	type BumailErrorCode,
+} from './answer';
+export {
+	type ProbeKeyOptions,
+	type ProbeKeyResult,
+	probeKey,
+} from './probe';
 
 /** What `createBumailMailer` takes. */
 export interface BumailMailerOptions {
@@ -56,71 +73,6 @@ export interface BumailMailerOptions {
 	/** How long a send may take before it fails. Default `30000`. */
 	readonly timeoutMs?: number;
 }
-
-/**
- * The `SEND_*` codes (and `INVALID`) `sendEmail` refuses with, in the order
- * it checks them, plus `TENANT_SUSPENDED`. Every one reaches the `cause` of
- * the error `send` throws as its `code`. `UNAUTHENTICATED` and `FORBIDDEN`
- * (a rejected key or account) are not in the union: they come through as a
- * plain string, as does any future code, which is a `MailFailure` unless it
- * is one of the refusals below, never a guess.
- */
-export type BumailErrorCode =
-	| 'SEND_SCOPE_REQUIRED'
-	| 'INVALID'
-	| 'SEND_HEADER_FORBIDDEN'
-	| 'SEND_TOO_LARGE'
-	| 'SEND_RATE_LIMITED'
-	| 'TENANT_SUSPENDED'
-	| 'SEND_DOMAIN_FORBIDDEN'
-	| 'SEND_DOMAIN_UNVERIFIED'
-	| 'SEND_DKIM_MISSING'
-	| 'SEND_IDEMPOTENCY_CONFLICT'
-	| 'SEND_RECIPIENTS_SUPPRESSED'
-	| 'SEND_QUOTA_EXCEEDED'
-	| 'SEND_REFUSED'
-	| 'SEND_UNAVAILABLE';
-
-/** The `cause` of every error `send` throws for an answer bumail gave. */
-export type BumailAnswer = Error & {
-	/** The HTTP status. */
-	readonly status: number;
-	/** `extensions.code` of the first GraphQL error, or `null`. */
-	readonly code: string | null;
-	/** How long bumail said to wait, in milliseconds, or `null`. */
-	readonly retryAfterMs: number | null;
-	/** bumail's own message. It may quote an address, so it is not in the error's message. */
-	readonly detail: string | null;
-};
-
-/**
- * The codes that mean the message itself cannot go as it is: sending it
- * again unchanged fails again. A rejected key or account is refused apart
- * (`KEY_REFUSED_CODES`). The others are about the moment (rate limit, quota,
- * suspension, an outage) and are a `MailFailure`.
- */
-const REFUSED_CODES: ReadonlySet<string> = new Set([
-	'INVALID',
-	'SEND_HEADER_FORBIDDEN',
-	'SEND_TOO_LARGE',
-	'SEND_DOMAIN_FORBIDDEN',
-	'SEND_DOMAIN_UNVERIFIED',
-	'SEND_DKIM_MISSING',
-	'SEND_IDEMPOTENCY_CONFLICT',
-	'SEND_RECIPIENTS_SUPPRESSED',
-	'SEND_REFUSED',
-]);
-
-/**
- * The codes that mean the service key or its account is refused: no retry can
- * succeed. A 401 is refused whatever its body; a 403 with no GraphQL error is
- * still a `MailFailure`, since only the API's own answer says why.
- */
-const KEY_REFUSED_CODES: ReadonlySet<string> = new Set([
-	'UNAUTHENTICATED',
-	'FORBIDDEN',
-	'SEND_SCOPE_REQUIRED',
-]);
 
 /** The mutation. The message travels as a variable, never spliced into the document. */
 const MUTATION =
@@ -182,18 +134,6 @@ function inputOf(message: MailMessage, sender: Address) {
 			? {}
 			: { idempotencyKey: message.idempotencyKey }),
 	};
-}
-
-function bumailAnswer(
-	status: number,
-	code: string | null,
-	retryAfterMs: number | null,
-	detail: string | null,
-): BumailAnswer {
-	return Object.assign(
-		new Error(`bumail answered ${status}${code === null ? '' : ` ${code}`}`),
-		{ status, code, retryAfterMs, detail },
-	);
 }
 
 /**
@@ -480,130 +420,4 @@ export function createBumailMailer(options: BumailMailerOptions): Mailer {
 			return classifyAnswer(response, body);
 		},
 	};
-}
-
-/**
- * What bumail answered, read off an error `send` threw: the {@link BumailAnswer}
- * in its `cause`, or `undefined` when the error holds none (a network failure,
- * a timeout, a message refused before any request, anything that is not an
- * error). Use it to log or print bumail's `code` and `status` without reading
- * `error.cause` by hand.
- *
- * ```ts
- * try {
- *   await mailer.send(message);
- * } catch (error) {
- *   console.error(answerOf(error)?.code ?? 'no answer');
- * }
- * ```
- */
-export function answerOf(error: unknown): BumailAnswer | undefined {
-	if (!(error instanceof Error)) return undefined;
-	const cause: unknown = error.cause;
-	if (!(cause instanceof Error)) return undefined;
-	const fields = cause as Partial<Record<keyof BumailAnswer, unknown>>;
-	const nullable = (value: unknown, type: string) =>
-		value === null || typeof value === type;
-	return typeof fields.status === 'number' &&
-		nullable(fields.code, 'string') &&
-		nullable(fields.retryAfterMs, 'number') &&
-		nullable(fields.detail, 'string')
-		? (cause as BumailAnswer)
-		: undefined;
-}
-
-/** What `probeKey` takes: where bumail is and the key to prove. */
-export interface ProbeKeyOptions {
-	/** The URL of bumail's GraphQL endpoint, as for `createBumailMailer`. */
-	readonly url: string;
-	/** The service key to prove. */
-	readonly key: string;
-	/** Default the global `fetch`. For a proxy, or a test. */
-	readonly fetch?: BumailMailerOptions['fetch'];
-	/** How long the probe may take before bumail counts as unreachable. Default `10000`. */
-	readonly timeoutMs?: number;
-}
-
-/**
- * What `probeKey` resolves to. It holds a status and bumail's `code`, never a
- * message, a cause or the key, so it can be logged as is.
- *
- * - `valid`: bumail read the key and refused the probe message itself, as it
- *   does for the probe's sender (`SEND_DOMAIN_FORBIDDEN`). A refusal with no
- *   bumail code (a proxy's 413) is `unreachable`.
- * - `rejected`: the key or its account is refused (a 401, `UNAUTHENTICATED`,
- *   `FORBIDDEN`, `SEND_SCOPE_REQUIRED`). Refuse to boot.
- * - `scope`: the key works but its sending domain is not ready
- *   (`SEND_DOMAIN_UNVERIFIED`, `SEND_DKIM_MISSING`). Warn, and fix the domain.
- * - `unreachable`: bumail did not answer, or answered with an outage, a rate
- *   limit, a quota or a suspension. Warn only: the key is not known to be wrong.
- */
-export type ProbeKeyResult =
-	| { readonly status: 'valid'; readonly code?: string }
-	| { readonly status: 'rejected'; readonly code?: string }
-	| { readonly status: 'scope'; readonly code?: string }
-	| { readonly status: 'unreachable'; readonly code?: string };
-
-/** The codes that say the key works but the sending domain is not ready. */
-const SCOPE_CODES: ReadonlySet<string> = new Set([
-	'SEND_DOMAIN_UNVERIFIED',
-	'SEND_DKIM_MISSING',
-]);
-
-/**
- * Proves a service key against bumail without delivering anything: it sends
- * one message from `invalid.example`, a domain bumail never lets a key use, so
- * a good key is refused for the message and a bad one for itself. Resolves, it
- * does not throw for an answer; a bad option is a `TypeError`, as for
- * `createBumailMailer`.
- *
- * ```ts
- * const probe = await probeKey({ url, key });
- * if (probe.status === 'rejected') throw new Error(`bumail key refused (${probe.code})`);
- * if (probe.status !== 'valid') console.warn('bumail key not proven:', probe);
- * ```
- */
-export async function probeKey(
-	options: ProbeKeyOptions,
-): Promise<ProbeKeyResult> {
-	const mailer = createBumailMailer({
-		url: options?.url,
-		key: options?.key,
-		from: 'probe@invalid.example',
-		timeoutMs: options?.timeoutMs ?? 10_000,
-		...(options?.fetch === undefined ? {} : { fetch: options.fetch }),
-	});
-	try {
-		await mailer.send({
-			to: 'probe@invalid.example',
-			subject: 'Key probe',
-			text: 'Key probe.',
-			html: '<p>Key probe.</p>',
-		});
-		return { status: 'valid' };
-	} catch (error) {
-		const answer = answerOf(error);
-		const code = answer?.code ?? undefined;
-		const withCode = code === undefined ? {} : { code };
-		if (error instanceof MailRefused) {
-			if (
-				answer !== undefined &&
-				(answer.status === 401 ||
-					(code !== undefined && KEY_REFUSED_CODES.has(code)))
-			) {
-				return { status: 'rejected', ...withCode };
-			}
-			if (code !== undefined && SCOPE_CODES.has(code)) {
-				return { status: 'scope', ...withCode };
-			}
-			// Only bumail's own refusal of the probe message proves the key was
-			// read; a refusal with no code (a 413 from a proxy) proves nothing.
-			if (code !== undefined && REFUSED_CODES.has(code)) {
-				return { status: 'valid', ...withCode };
-			}
-		}
-		// A MailFailure (an outage, a rate limit, a quota, a suspension), or a
-		// refusal bumail gave no code for: the key is not known to be wrong.
-		return { status: 'unreachable', ...withCode };
-	}
 }
