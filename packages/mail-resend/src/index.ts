@@ -28,7 +28,6 @@ import {
 	type Address,
 	checkMessage,
 	checkScheduledAt,
-	MAIL_TRANSPORT_CODE_PATTERN,
 	type MailBatchResult,
 	type Mailer,
 	MailFailure,
@@ -37,6 +36,13 @@ import {
 	MailScheduleRefused,
 	type SentMail,
 } from '@softistx/mail';
+import {
+	answerCauseOf,
+	batchErrorFor,
+	scheduleErrorFor,
+	sendErrorFor,
+	text,
+} from './errors';
 
 /**
  * What `createResendMailer` answers: a {@link Mailer}, plus what only Resend
@@ -122,30 +128,6 @@ export function formatAddress(address: Address): string {
 	if (typeof address === 'string') return address;
 	const name = address.name.replace(/[\\"]/g, (char) => `\\${char}`);
 	return `"${name}" <${address.address}>`;
-}
-
-/**
- * What Resend answered, kept as the `cause`: a plain `Error` — a transport
- * defines no error class of its own — with the status, Resend's error name
- * (`validation_error`, `rate_limit_exceeded`…) and its message as `detail`.
- * Its own message holds the status and the name only: Resend's message can
- * quote an address, and a message reports a shape, never a value.
- */
-function resendAnswer(
-	status: number,
-	errorName: string | null,
-	detail: string | null,
-): Error & {
-	readonly status: number;
-	readonly errorName: string | null;
-	readonly detail: string | null;
-} {
-	return Object.assign(
-		new Error(
-			`Resend answered ${status}${errorName === null ? '' : ` ${errorName}`}`,
-		),
-		{ status, errorName, detail },
-	);
 }
 
 /**
@@ -266,9 +248,6 @@ const BATCH_LIMIT = 100;
 /** The largest delay a timer takes, 2³¹ − 1 ms — about 24.8 days. */
 const MAX_TIMEOUT_MS = 2_147_483_647;
 
-const text = (value: unknown) =>
-	typeof value === 'string' && value !== '' ? value : null;
-
 /** `items`, split into groups of at most `size`, in order. */
 function chunk<T>(items: readonly T[], size: number): T[][] {
 	const chunks: T[][] = [];
@@ -363,37 +342,13 @@ async function sendBatchChunk(
 			'sendBatch',
 		);
 		if (!response.ok) {
-			const cause = resendAnswer(
-				response.status,
-				text(answer.name),
-				text(answer.message),
-			);
-			const refused =
-				response.status === 400 ||
-				response.status === 413 ||
-				response.status === 422;
+			const cause = answerCauseOf(response, answer);
 			for (const index of group) {
-				results[index] = refused
-					? {
-							status: 'refused',
-							error: new MailRefused(
-								'sendBatch: Resend refused the batch request',
-								{
-									cause,
-									transportCode: transportCodeOf(cause, response.status),
-								},
-							),
-						}
-					: {
-							status: 'failed',
-							error: new MailFailure(
-								'sendBatch: Resend could not take the batch request',
-								{
-									cause,
-									transportCode: transportCodeOf(cause, response.status),
-								},
-							),
-						};
+				const error = batchErrorFor(response, cause);
+				results[index] =
+					error instanceof MailRefused
+						? { status: 'refused', error }
+						: { status: 'failed', error };
 			}
 			return;
 		}
@@ -418,54 +373,6 @@ async function sendBatchChunk(
 		if (!(error instanceof MailFailure)) throw error;
 		for (const index of group) results[index] = { status: 'failed', error };
 	}
-}
-
-/** Resend's error name when it sent one, else `HTTP_<status>`: the non-secret `transportCode` of an error. */
-function transportCodeOf(
-	cause: { readonly errorName: string | null },
-	status: number,
-): string {
-	return cause.errorName !== null &&
-		MAIL_TRANSPORT_CODE_PATTERN.test(cause.errorName)
-		? cause.errorName
-		: `HTTP_${status}`;
-}
-
-/**
- * The error `cancel` and `reschedule` refuse or fail with, for the same
- * answer shape (both act on a message by its Resend id): a `404` is an id
- * Resend does not hold pending, a `400` is one it already sent — Resend
- * documents neither precisely, the only two answers observed for either
- * endpoint — and anything else is a `MailFailure`, Resend's answer as the
- * `cause`.
- */
-function scheduleErrorFor(
-	action: 'cancel' | 'reschedule',
-	response: Response,
-	answer: Record<string, unknown>,
-): MailScheduleRefused | MailFailure {
-	if (response.status === 404) {
-		return new MailScheduleRefused(
-			'UNKNOWN_ID',
-			`${action}: Resend has no scheduled message with this id — it may already have been cancelled, or the id is wrong`,
-		);
-	}
-	const cause = resendAnswer(
-		response.status,
-		text(answer.name),
-		text(answer.message),
-	);
-	if (response.status === 400) {
-		return new MailScheduleRefused(
-			'ALREADY_SENT',
-			`${action}: Resend refused to ${action} this message — it has already been sent, and is no longer scheduled`,
-			{ cause },
-		);
-	}
-	return new MailFailure(`${action}: Resend could not take the request`, {
-		cause,
-		transportCode: transportCodeOf(cause, response.status),
-	});
 }
 
 /**
@@ -627,33 +534,7 @@ export function createResendMailer(options: ResendMailerOptions): ResendMailer {
 			);
 			if (response.ok) return { messageId: text(answer.id) };
 
-			const cause = resendAnswer(
-				response.status,
-				text(answer.name),
-				text(answer.message),
-			);
-			// 400 and 422 are Resend refusing the message, 413 a request too large
-			// to take, and a 409 invalid_idempotent_request an idempotency key
-			// already used for another message: sending again cannot fix any of
-			// them. Anything else — a key refused, a rate limit, an outage, a 409
-			// for a send with the same key still in progress — is Resend failing
-			// to take it.
-			if (
-				response.status === 400 ||
-				response.status === 413 ||
-				response.status === 422 ||
-				(response.status === 409 &&
-					cause.errorName === 'invalid_idempotent_request')
-			) {
-				throw new MailRefused('send: Resend refused the message', {
-					cause,
-					transportCode: transportCodeOf(cause, response.status),
-				});
-			}
-			throw new MailFailure('send: Resend could not take the message', {
-				cause,
-				transportCode: transportCodeOf(cause, response.status),
-			});
+			throw sendErrorFor(response, answer);
 		},
 
 		async sendBatch(
