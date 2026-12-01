@@ -27,6 +27,12 @@ it in the mailer's `key` option and redeploy. `cause` holds `status` and `code`.
 Up to 1.0.1 these were a `MailFailure`; a caller that caught `MailFailure` for
 them now gets `MailRefused`.
 
+### Finding it at boot
+
+`probeKey({ url, key })` answers `rejected` for this case and `scope` for
+`SEND_DOMAIN_UNVERIFIED` / `SEND_DKIM_MISSING`, without sending anything: see
+[Errors](guide/errors.md).
+
 ## `send: bumail could not be reached` / `did not answer within <timeoutMs> ms`
 
 The server is down or slow. A timeout does not mean nothing was sent: set an

@@ -49,6 +49,8 @@ runtime — and imports no Node built-in, in `.` and in `./webhooks`.
 | `createBumailMailer(options)` | A `Mailer` that sends each message with the `sendEmail` mutation |
 | `BumailMailerOptions` | `{ url, key, from?, fetch?, timeoutMs? }` |
 | `BumailErrorCode`, `BumailAnswer` | The codes bumail refuses with, and the shape of the `cause` of an error it answered |
+| `probeKey(options)`, `ProbeKeyOptions`, `ProbeKeyResult` | Proves a service key at boot without delivering anything: `{ status: 'valid' \| 'rejected' \| 'scope' \| 'unreachable', code? }` |
+| `answerOf(error)` | The `BumailAnswer` in an error's `cause`, or `undefined` |
 | `formatAddress(address)` | An `Address` as `sendEmail` reads it: bare, or `"name" <address>` with the name quoted |
 | `@softistx/mail-bumail/webhooks` | `createBumailWebhook`, `parseInboundEmail` and their types, see below |
 
@@ -101,6 +103,7 @@ warn only). `answerOf(error)` reads bumail's `BumailAnswer` (`status`, `code`,
 ```ts
 import { answerOf, probeKey } from '@softistx/mail-bumail';
 
+// `url`, `key`, `mailer` and `message` stand for your own configuration.
 const probe = await probeKey({ url, key });
 if (probe.status === 'rejected') throw new Error(`bumail key refused (${probe.code})`);
 if (probe.status !== 'valid') console.warn('bumail key not proven', probe);

@@ -129,8 +129,9 @@ before is in the [CHANGELOG](../CHANGELOG.md).
   `baseDelayMs`, `maxDelayMs`, an `AbortSignal`), while a `MailRefused` never
   is. A message with no `idempotencyKey` gets one, generated once per logical
   send and reused on every retry; the exhausted error is the last
-  `MailFailure`, with `attempts` on it. A future transport's `retryAfterMs`
-  is honoured in place of the computed delay — none sets it yet.
+  `MailFailure`, with `attempts` on it. A transport's `retryAfterMs`
+  (bumail sets it on a rate limit) is honoured in place of the computed delay,
+  capped at `maxDelayMs`.
 - **Scheduled send, v0.7.0** — `scheduledAt` on a `MailMessage`, a `Date` that
   sends the e-mail later instead of now. `checkMessage` refuses a value that
   is not a valid `Date`, one in the past (a small tolerance for clock skew),

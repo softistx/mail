@@ -126,9 +126,8 @@ function checkOptions(options: MailRetryOptions): void {
 
 /**
  * The delay before one retry: a provider's own `retryAfterMs` on the
- * `MailFailure` it threw, when it carries a non-negative, finite one — no
- * transport sets it today, but a future one cheaply can, from a `Retry-After`
- * header — capped at `maxDelayMs` — otherwise exponential backoff with full
+ * `MailFailure` it threw, when it carries a non-negative, finite one (bumail
+ * sets it on a rate limit, from `Retry-After`) — capped at `maxDelayMs` — otherwise exponential backoff with full
  * jitter, capped at `maxDelayMs` too.
  */
 function delayFor(

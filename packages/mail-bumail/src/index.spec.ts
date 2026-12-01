@@ -721,6 +721,32 @@ describe('probeKey', () => {
 		});
 	}
 
+	test('a message is accepted: valid, with no code', async () => {
+		expect((await probeWith(undefined)).result).toEqual({ status: 'valid' });
+	});
+
+	test('a refusal with no bumail code is unreachable, not valid', async () => {
+		expect((await probeWith('tooLargeHttp')).result).toEqual({
+			status: 'unreachable',
+		});
+	});
+
+	test('TENANT_SUSPENDED is unreachable', async () => {
+		expect((await probeWith({ code: 'TENANT_SUSPENDED' })).result).toEqual({
+			status: 'unreachable',
+			code: 'TENANT_SUSPENDED',
+		});
+	});
+
+	test('a fetch throwing a non-Error is unreachable', async () => {
+		const result = await probeKey({
+			url: 'http://127.0.0.1:1/graphql',
+			key: KEY,
+			fetch: () => Promise.reject('boom'),
+		});
+		expect(result).toEqual({ status: 'unreachable' });
+	});
+
 	test('a 401 is rejected', async () => {
 		expect((await probeWith('bareUnauthorized')).result.status).toBe(
 			'rejected',

@@ -528,8 +528,9 @@ export interface ProbeKeyOptions {
  * What `probeKey` resolves to. It holds a status and bumail's `code`, never a
  * message, a cause or the key, so it can be logged as is.
  *
- * - `valid`: bumail knows the key and answered about the message, as it does
- *   for the probe's sender (`SEND_DOMAIN_FORBIDDEN`) or its content.
+ * - `valid`: bumail read the key and refused the probe message itself, as it
+ *   does for the probe's sender (`SEND_DOMAIN_FORBIDDEN`). A refusal with no
+ *   bumail code (a proxy's 413) is `unreachable`.
  * - `rejected`: the key or its account is refused (a 401, `UNAUTHENTICATED`,
  *   `FORBIDDEN`, `SEND_SCOPE_REQUIRED`). Refuse to boot.
  * - `scope`: the key works but its sending domain is not ready
@@ -581,10 +582,10 @@ export async function probeKey(
 		});
 		return { status: 'valid' };
 	} catch (error) {
-		const code = answerOf(error)?.code ?? undefined;
+		const answer = answerOf(error);
+		const code = answer?.code ?? undefined;
 		const withCode = code === undefined ? {} : { code };
 		if (error instanceof MailRefused) {
-			const answer = answerOf(error);
 			if (
 				answer !== undefined &&
 				(answer.status === 401 ||
@@ -595,10 +596,14 @@ export async function probeKey(
 			if (code !== undefined && SCOPE_CODES.has(code)) {
 				return { status: 'scope', ...withCode };
 			}
-			return { status: 'valid', ...withCode };
+			// Only bumail's own refusal of the probe message proves the key was
+			// read; a refusal with no code (a 413 from a proxy) proves nothing.
+			if (code !== undefined && REFUSED_CODES.has(code)) {
+				return { status: 'valid', ...withCode };
+			}
 		}
-		if (error instanceof MailFailure)
-			return { status: 'unreachable', ...withCode };
-		throw error;
+		// A MailFailure (an outage, a rate limit, a quota, a suspension), or a
+		// refusal bumail gave no code for: the key is not known to be wrong.
+		return { status: 'unreachable', ...withCode };
 	}
 }

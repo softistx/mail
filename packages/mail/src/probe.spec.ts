@@ -97,6 +97,29 @@ describe('probeMailer', () => {
 		expect(none).not.toHaveProperty('transportCode');
 	});
 
+	it('leaves out a non-object cause, a lowercase code and a 65-character code', async () => {
+		for (const cause of [
+			'SEND_REFUSED',
+			42,
+			undefined,
+			{ code: 'send_refused' },
+			{ code: `A${'B'.repeat(64)}` },
+		]) {
+			const result = await probeMailer(
+				throwing(new MailRefused('nope', { cause })),
+				{ to: 'ops@example.com' },
+			);
+			expect(result).not.toHaveProperty('transportCode');
+		}
+		const edge = await probeMailer(
+			throwing(
+				new MailRefused('nope', { cause: { code: `A${'B'.repeat(63)}` } }),
+			),
+			{ to: 'ops@example.com' },
+		);
+		expect(edge).toHaveProperty('transportCode');
+	});
+
 	it('rethrows any other error', async () => {
 		const bug = new TypeError('bug');
 		const error = await probeMailer(throwing(bug), {

@@ -648,7 +648,8 @@ test message and resolves to a result instead of throwing: `{ ok: true,
 messageId }`, `{ ok: false, kind: 'refused', code }` for a `MailRefused`, or
 `{ ok: false, kind: 'failed', code, retryAfterMs }` for a `MailFailure`, each
 with the transport's own `transportCode` (bumail's `SEND_DOMAIN_UNVERIFIED`)
-when the error's cause carries one. Any
+when the error's `cause.code` is an upper-case identifier (up to 64
+characters; any other value is left out). Any
 other error is rethrown. The result never holds an error's message or cause,
 so no key or URL reaches it.
 

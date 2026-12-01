@@ -29,15 +29,19 @@ try {
 
 `probeKey({ url, key, fetch?, timeoutMs? })` sends one message from
 `invalid.example`, which bumail never lets a key use, so nothing is delivered:
-a good key is refused for the message, a bad one for itself. It resolves to
-`{ status, code? }` and never holds the key or the URL.
+a good key is refused for the message, a bad one for itself. It resolves, it
+never throws for an answer, and its result never holds the key or the URL.
+
+"Never delivers" rests on bumail's contract: it refuses `invalid.example` with
+`SEND_DOMAIN_FORBIDDEN`, and checks that before `SEND_DOMAIN_UNVERIFIED` and
+`SEND_DKIM_MISSING`, so the message is refused before any delivery.
 
 | `status` | When | At boot |
 | --- | --- | --- |
-| `valid` | bumail answered about the message (`SEND_DOMAIN_FORBIDDEN`, `INVALID`, …) | go on |
+| `valid` | bumail refused the probe message itself (`SEND_DOMAIN_FORBIDDEN`, `INVALID`, …): it read the key | go on |
 | `rejected` | a 401, `UNAUTHENTICATED`, `FORBIDDEN` or `SEND_SCOPE_REQUIRED` | refuse to boot |
 | `scope` | `SEND_DOMAIN_UNVERIFIED` or `SEND_DKIM_MISSING`: the key works, its domain is not ready | warn |
-| `unreachable` | an outage, a timeout, a rate limit, a quota, a suspension | warn only |
+| `unreachable` | an outage, a timeout, `SEND_RATE_LIMITED` (a `MailFailure`, not a refusal), a quota, a suspension, or a refusal bumail gave no code for (a proxy's 413) | warn only |
 
 ## Refused: the message cannot go as it is
 
@@ -47,10 +51,13 @@ a good key is refused for the message, a bad one for itself. It resolves to
 `status` of `REFUSED` in the result, and the transport's own refusals
 (`scheduledAt`, `contentId`, no sender, a message `checkMessage` rejects).
 
-## Failure: about the key, the account or the moment
+A refused key or account is a `MailRefused` too, since no retry can succeed:
+a 401, `UNAUTHENTICATED`, `FORBIDDEN` and `SEND_SCOPE_REQUIRED` (the key lacks
+the `mail:send` scope).
 
-`SEND_SCOPE_REQUIRED`, `TENANT_SUSPENDED`, `SEND_QUOTA_EXCEEDED`,
-`SEND_UNAVAILABLE`, an authentication error, any code this package does not
+## Failure: about the account or the moment
+
+`TENANT_SUSPENDED`, `SEND_QUOTA_EXCEEDED`, `SEND_UNAVAILABLE`, any code this package does not
 know, an HTTP error, an unreachable server, a timeout, a non-JSON answer and an
 answer with no id.
 
@@ -61,7 +68,7 @@ answer with no id.
 ```ts
 import { withRetry } from '@softistx/mail';
 
-await withRetry(mailer).send(message); // waits as long as bumail asked, at most `maxDelayMs`
+await withRetry(mailer).send(message); // waits as long as bumail asked, at most `maxDelayMs` (needs @softistx/mail with the cap; earlier versions waited the whole time)
 ```
 
 Any other code keeps what bumail said in `cause.retryAfterMs` only:
