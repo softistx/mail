@@ -48,7 +48,7 @@
 		"samples": "bun run scripts/samples.ts"
 	},
 	"devDependencies": {
-		"@maizzle/framework": "6.1.7",
+		"@maizzle/framework": "6.3.1",
 		"@maizzle/tailwindcss": "1.5.6",
 		"@softistx/mail": "workspace:*",
 		"@softistx/mail-config": "workspace:*",
@@ -56,7 +56,7 @@
 		"@softistx/mail-ui": "workspace:*",
 		"@types/bun": "^1.4.5",
 		"vue": "3.5.46",
-		"vue-tsc": "^3.3.13"
+		"vue-tsc": "^3.3.14"
 	},
 	"peerDependencies": {
 		"@maizzle/framework": "^6.1.7",
