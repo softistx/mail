@@ -1,5 +1,14 @@
 # @nxgt/mail-presets
 
+## 1.8.3
+
+### Patch Changes
+
+- [#205](https://github.com/softistx/mail/pull/205) [`90e0d40`](https://github.com/softistx/mail/commit/90e0d407454c058db3179bb98def68e642c74c91) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Rebuild the shipped samples on Maizzle 6.3.1, which zeroes the MSO padding of buttons.
+- Updated dependencies [[`90e0d40`](https://github.com/softistx/mail/commit/90e0d407454c058db3179bb98def68e642c74c91)]:
+  - @softistx/mail-i18n@1.3.4
+  - @softistx/mail-ui@1.5.2
+
 ## 1.8.2
 
 ### Patch Changes
