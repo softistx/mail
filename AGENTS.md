@@ -198,7 +198,7 @@ Every package is `1.x`, and follows the policies of
 - **Internal peers are `workspace:^`**, published as `^1.0.0`, and move to
   the next major together, in one release.
 - **TypeScript peer**: `^6.0.3 || ^7.0.0` for `@softistx/mail`, `-smtp`, `-resend` and `-config`. The Vue template packages (`-i18n`, `-ui`, `-presets`) stay `^6.0.3` until vue-tsc supports TypeScript 7: vue-tsc 3.3.11 and 3.3.13 (last tried 2026-10-14, TypeScript 7.0.2) both fail `bun run typecheck:templates` with `Error [ERR_PACKAGE_PATH_NOT_EXPORTED]: Package subpath './lib/tsc' is not defined by "exports"` (`resolveTscPath` in `vue-tsc/index.js`). Retry on the next vue-tsc release.
-- **`@softistx/mail-ui` holds vue-tsc at exactly `3.3.13`**: 3.3.14 fails `typecheck:templates` with TS7006 on `emails/details.vue` (softistx/mail#181). Do not move the pin until that issue is fixed.
+- **`@softistx/mail-ui` pins vue-tsc exactly** (`3.4.0`): 3.3.14 failed `typecheck:templates` with TS7006 on `emails/details.vue` (softistx/mail#181); 3.4.0 passes (2026-12-05).
 - **Each README names its Node floor**, next to its peers; there is no
   `engines` field. `@softistx/mail`, `-smtp`, `-resend` and `-bumail` run on Node `>=20`;
   the four build-time packages run wherever `maizzle build` does — Node
