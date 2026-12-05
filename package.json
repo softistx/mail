@@ -27,7 +27,7 @@
 		"changeset:status": "changeset status --since=origin/develop"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "^2.6.9",
+		"@biomejs/biome": "^2.6.10",
 		"@changesets/changelog-github": "^1.0.1",
 		"@changesets/cli": "^3.1.0",
 		"@changesets/parse": "^1.1.0",
@@ -36,12 +36,12 @@
 		"@softistx/mail-smtp": "workspace:*",
 		"@types/bun": "^1.4.5",
 		"@types/nodemailer": "^8.0.2",
-		"nodemailer": "^10.6.2",
+		"nodemailer": "^10.6.3",
 		"typescript": "~6.0.3"
 	},
 	"overrides": {
 		"typescript": "~6.0.3",
-		"vue": "3.5.46"
+		"vue": "3.5.47"
 	},
 	"packageManager": "bun@1.4.5"
 }
