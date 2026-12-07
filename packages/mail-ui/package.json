@@ -60,7 +60,7 @@
 		"@softistx/mail-i18n": "workspace:*",
 		"@types/bun": "^1.4.5",
 		"vue": "3.5.47",
-		"vue-tsc": "3.4.0"
+		"vue-tsc": "3.4.1"
 	},
 	"peerDependencies": {
 		"@maizzle/framework": "^6.1.7",
