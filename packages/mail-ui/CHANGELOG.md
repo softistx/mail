@@ -1,5 +1,13 @@
 # @nxgt/mail-ui
 
+## 1.5.3
+
+### Patch Changes
+
+- [#210](https://github.com/softistx/mail/pull/210) [`ceffebc`](https://github.com/softistx/mail/commit/ceffebc048d7fb2afd36ceba36ef8960bd3c5df8) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Build and test against `@maizzle/framework` 6.4.2. The components now mark what belongs to one version only with Maizzle's `<NotPlaintext>` and `<Plaintext>`, since 6.4 no longer reads the `data-maizzle-html-only` and `data-maizzle-plaintext-only` attributes, and the layout writes its preheader as the first line of the text part again. An en dash in a delta is written as `&ndash;`. The text part is unchanged.
+- Updated dependencies [[`ceffebc`](https://github.com/softistx/mail/commit/ceffebc048d7fb2afd36ceba36ef8960bd3c5df8)]:
+  - @softistx/mail-config@1.2.3
+
 ## 1.5.2
 
 ### Patch Changes

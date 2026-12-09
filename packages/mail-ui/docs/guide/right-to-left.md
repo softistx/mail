@@ -103,7 +103,7 @@ would.
 ## The plain-text part
 
 Nothing here changes it: the arrow and the delta's glyph are always inside
-`data-maizzle-html-only`, kept out of `.txt` in every locale, right-to-left
+`<NotPlaintext>`, kept out of `.txt` in every locale, right-to-left
 included. A plain-text client shows the same words a left-to-right build
 shows, in the reading order the mail client itself gives right-to-left text —
 this package writes no direction markers into the text part.
