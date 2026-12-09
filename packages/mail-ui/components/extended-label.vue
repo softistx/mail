@@ -50,13 +50,13 @@ const indicator = computed(() =>
     <tr>
       <td class="align-bottom">
         <NxTypography :variant="variant" class="mb-0 font-semibold"><slot /></NxTypography>
-        <div data-maizzle-html-only>
+        <NotPlaintext>
         <table class="mt-0.5" role="presentation" cellpadding="0" cellspacing="0">
           <tr>
             <td :class="indicator" height="4" :style="CELL">&zwj;</td>
           </tr>
         </table>
-        </div>
+        </NotPlaintext>
       </td>
       <td v-if="slots.trailing" :class="`align-bottom ${dir === 'rtl' ? 'pr-4 text-left' : 'pl-4 text-right'}`"><slot name="trailing" /></td>
     </tr>

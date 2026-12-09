@@ -44,7 +44,7 @@ const classes = computed(() =>
                   <td class="px-2 py-2.5">
                     <a :href="item.href" class="text-sm text-muted-foreground nx-dark-text-muted-foreground no-underline">{{ item.title }}</a>
                   </td>
-                  <td :class="`w-1 px-2 align-middle text-xs text-muted-foreground nx-dark-text-muted-foreground ${dir === 'rtl' ? 'text-left' : 'text-right'}`"><span aria-hidden="true"><span data-maizzle-html-only>{{ arrow }}</span></span></td>
+                  <td :class="`w-1 px-2 align-middle text-xs text-muted-foreground nx-dark-text-muted-foreground ${dir === 'rtl' ? 'text-left' : 'text-right'}`"><span aria-hidden="true"><NotPlaintext>{{ arrow }}</NotPlaintext></span></td>
                 </tr>
               </table>
             </td>

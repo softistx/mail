@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { getCurrentInstance } from 'vue';
+import { getCurrentInstance, resolveComponent } from 'vue';
 import type { MailKind } from './kind';
 import { dirOf, localeOf, sharedMessage, useUi } from './ui';
 
@@ -117,6 +117,7 @@ const helpText = brand.supportUrl
 // 32) is the logo's height, and `width` the image's own unless given.
 const sized = brand.logo?.width !== undefined || brand.logo?.height !== undefined;
 const logoWidth = brand.logo?.width ?? (sized ? undefined : 120);
+const textOnly = resolveComponent('Plaintext');
 const logoHeight = sized ? (brand.logo?.height ?? 32) : undefined;
 const logoStyle = sized
   ? `height:${logoHeight}px;max-height:${logoHeight}px;border:0`
@@ -132,6 +133,8 @@ const logoStyle = sized
     </Head>
     <Body class="bg-paper nx-dark-bg-paper" :dir="dir">
       <Preheader v-if="preheader">{{ preheader }}</Preheader>
+      <!-- Maizzle 6.4 keeps the preheader out of the plain-text version, where it used to be the first line: write it there again. Not a literal <Plaintext> tag, which the compatibility scan of `maizzle serve` reads as the HTML element that swallows the rest of the template. -->
+      <component :is="textOnly" v-if="preheader"><p>{{ preheader }}</p></component>
       <table class="w-full bg-paper nx-dark-bg-paper font-sans" role="presentation" cellpadding="0" cellspacing="0" :dir="dir">
         <tr>
           <td align="center" class="px-4 py-10">

@@ -38,7 +38,7 @@ const delta = computed(() =>
       </table>
       <p class="m-0 mt-2 text-2xl font-semibold text-foreground nx-dark-text-foreground">{{ value }}</p>
       <p v-if="hint || delta" class="m-0 mt-2 text-xs">
-        <span v-if="delta" :class="`font-medium ${dir === 'rtl' ? 'pl-2' : 'pr-2'} ${delta.colour}`"><span aria-hidden="true"><span data-maizzle-html-only>{{ delta.glyph }}</span></span> {{ delta.label }}</span>
+        <span v-if="delta" :class="`font-medium ${dir === 'rtl' ? 'pl-2' : 'pr-2'} ${delta.colour}`"><span aria-hidden="true"><NotPlaintext>{{ delta.glyph }}</NotPlaintext></span> {{ delta.label }}</span>
         <span v-if="hint" class="text-muted-foreground nx-dark-text-muted-foreground">{{ hint }}</span>
       </p>
     </NxCardContent>

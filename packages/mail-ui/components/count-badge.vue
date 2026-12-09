@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, useAttrs } from 'vue';
+import { computed, getCurrentInstance, resolveComponent, useAttrs } from 'vue';
 import { formatCount, sharedMessage } from './ui';
+
+// Not a literal <Plaintext> tag: the compatibility scan of `maizzle serve` reads that as the HTML element that swallows the rest of the template.
+const TextOnly = resolveComponent('Plaintext');
 
 /**
  * material-vue's CountBadge: what it counts, then a small `NxBadge` with the
@@ -56,5 +59,5 @@ const label = computed(() =>
 </script>
 
 <template>
-  <span v-bind="attrs"><slot /><template v-if="count > 0"><span data-maizzle-html-only><NxBadge :variant="variant" class="ml-1 min-w-4 px-1 py-0 text-center align-top text-[10px] leading-4" role="img" :title="label" :aria-label="label">{{ shown }}</NxBadge></span><span data-maizzle-plaintext-only> ({{ shown }})</span></template></span>
+  <span v-bind="attrs"><slot /><template v-if="count > 0"><NotPlaintext><NxBadge :variant="variant" class="ml-1 min-w-4 px-1 py-0 text-center align-top text-[10px] leading-4" role="img" :title="label" :aria-label="label">{{ shown }}</NxBadge></NotPlaintext><component :is="TextOnly"> ({{ shown }})</component></template></span>
 </template>

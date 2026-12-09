@@ -124,6 +124,12 @@ const MARK_CLASS = `[${PARAGRAPH_MARK}${LINE_MARK}${CELL_MARK}]`;
  */
 const HAS_MARK = new RegExp(MARK_CLASS);
 
+// The blank lines Maizzle 6.4 writes around every block it knows (a row, a
+// cell, a list item, a div), after the mark that closes one: the mark already
+// says how that block ends, so they are dropped. A paragraph's mark needs no
+// such care, a blank line follows it anyway.
+const AFTER_LINE_MARK = new RegExp(`([${LINE_MARK}${CELL_MARK}])\\s+`, 'g');
+
 // A cell's end and the space around it: one space between two cells.
 const CELLS_BREAK = new RegExp(`[ \\t]*${CELL_MARK}[ \\t]*`, 'g');
 
@@ -186,6 +192,7 @@ function unwrapSourceLines(text: string): string {
 export function tidyPlaintext(text: string): string {
 	const unwrapped = HAS_MARK.test(text)
 		? text
+				.replace(AFTER_LINE_MARK, '$1')
 				.split(VERBATIM_BLOCK)
 				.map((part, i) => (i % 2 === 1 ? part : unwrapSourceLines(part)))
 				.join('')

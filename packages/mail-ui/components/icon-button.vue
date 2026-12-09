@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { twMerge } from '@maizzle/framework';
-import { computed, inject, useAttrs } from 'vue';
+import { computed, inject, resolveComponent, useAttrs } from 'vue';
 import {
 	BUTTON_GROUP,
 	type Color,
 	type ColourVariant,
 	hasPlaceholder,
 } from './ui';
+
+// Not a literal <Plaintext> tag: the compatibility scan of `maizzle serve` reads that as the HTML element that swallows the rest of the template.
+const TextOnly = resolveComponent('Plaintext');
 
 /**
  * material-vue's IconButton, as a link: a round `NxButton` holding one icon,
@@ -63,5 +66,5 @@ const isImage = computed(
     :title="tooltip"
     :aria-label="label"
     :class="classes"
-  ><span data-maizzle-html-only><span class="inline-block w-4 text-center align-top"><slot><img v-if="isImage" :src="icon" width="16" height="16" :alt="label ?? ''" class="block"><template v-else>{{ icon }}</template></slot></span></span><span data-maizzle-plaintext-only>{{ label ?? (isImage ? '' : icon) }}</span></NxButton>
+  ><NotPlaintext><span class="inline-block w-4 text-center align-top"><slot><img v-if="isImage" :src="icon" width="16" height="16" :alt="label ?? ''" class="block"><template v-else>{{ icon }}</template></slot></span></NotPlaintext><component :is="TextOnly">{{ label ?? (isImage ? '' : icon) }}</component></NxButton>
 </template>

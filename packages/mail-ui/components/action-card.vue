@@ -63,7 +63,7 @@ const indicator = computed(() =>
             <NxCardDescription v-if="description">{{ description }}</NxCardDescription>
           </td>
           <td v-else-if="!slots.icon">&zwj;</td>
-          <td v-if="withIndicator" :class="variant === 'sm' ? `w-1 align-middle ${dir === 'rtl' ? 'pr-4 text-left' : 'pl-4 text-right'}` : `w-1 align-top ${dir === 'rtl' ? 'text-left' : 'text-right'}`"><span aria-hidden="true"><span data-maizzle-html-only><span :class="indicator">{{ active ? '\u2713' : '\u200B' }}</span></span></span></td>
+          <td v-if="withIndicator" :class="variant === 'sm' ? `w-1 align-middle ${dir === 'rtl' ? 'pr-4 text-left' : 'pl-4 text-right'}` : `w-1 align-top ${dir === 'rtl' ? 'text-left' : 'text-right'}`"><span aria-hidden="true"><NotPlaintext><span :class="indicator">{{ active ? '\u2713' : '\u200B' }}</span></NotPlaintext></span></td>
         </tr>
       </table>
       <table v-if="variant === 'md'" :class="slots.icon || withIndicator ? 'mt-4 w-full' : 'w-full'" role="presentation" cellpadding="0" cellspacing="0">

@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { twMerge } from '@maizzle/framework';
-import { computed, getCurrentInstance, useAttrs } from 'vue';
+import { computed, getCurrentInstance, resolveComponent, useAttrs } from 'vue';
 import { type Color, sharedMessage } from './ui';
+
+// Not a literal <Plaintext> tag: the compatibility scan of `maizzle serve` reads that as the HTML element that swallows the rest of the template.
+const TextOnly = resolveComponent('Plaintext');
 
 /**
  * material-vue's RatingField, read only: `max` stars, the first
@@ -76,8 +79,8 @@ const classes = computed(() => twMerge('mb-4', attrs.class as string));
 <template>
   <div v-bind="{ ...attrs, class: undefined }" :class="classes">
     <p v-if="label" class="m-0 mb-1.5 text-sm font-medium text-foreground nx-dark-text-foreground">{{ label }}</p>
-    <p v-if="href" class="m-0 text-xl leading-7"><template v-for="item in stars" :key="item.star"><a :href="item.href" :class="`${item.colour} mr-1 no-underline`" :title="item.label" :aria-label="item.label"><span data-maizzle-html-only>&#9733;</span><span data-maizzle-plaintext-only>{{ item.label }}</span></a> </template></p>
-    <p v-else class="m-0 text-xl leading-7" role="img" :aria-label="of(current)"><span data-maizzle-html-only><span v-for="item in stars" :key="item.star" :class="`${item.colour} mr-1`" aria-hidden="true">&#9733;</span></span><span data-maizzle-plaintext-only>{{ of(current) }}</span></p>
+    <p v-if="href" class="m-0 text-xl leading-7"><template v-for="item in stars" :key="item.star"><a :href="item.href" :class="`${item.colour} mr-1 no-underline`" :title="item.label" :aria-label="item.label"><NotPlaintext>&#9733;</NotPlaintext><component :is="TextOnly">{{ item.label }}</component></a> </template></p>
+    <p v-else class="m-0 text-xl leading-7" role="img" :aria-label="of(current)"><NotPlaintext><span v-for="item in stars" :key="item.star" :class="`${item.colour} mr-1`" aria-hidden="true">&#9733;</span></NotPlaintext><component :is="TextOnly">{{ of(current) }}</component></p>
     <p v-if="helperText" class="m-0 mt-1.5 text-xs text-muted-foreground nx-dark-text-muted-foreground">{{ helperText }}</p>
   </div>
 </template>
