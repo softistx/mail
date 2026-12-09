@@ -440,13 +440,14 @@ describe('a project built with the ui plugin', () => {
 		expect(html).toContain(arrow('▲', '+12'));
 		// A fall the card says is good: up, whatever its sign.
 		expect(html).toContain(arrow('▲', '-2'));
-		expect(html).toContain(arrow('–', 'flat'));
+		// Maizzle 6.4 writes the en dash as its named entity: the same character.
+		expect(html).toContain(arrow('&ndash;', 'flat'));
 		expect(html).toContain(arrow('▲', '+42'));
 		expect(html).toMatch(
 			/color: #009588;[^>]*>\s*<span aria-hidden="true">▲<\/span> \+12</,
 		);
 		expect(html).toMatch(
-			/color: #5f718a;[^>]*>\s*<span aria-hidden="true">–<\/span> flat</,
+			/color: #5f718a;[^>]*>\s*<span aria-hidden="true">&ndash;<\/span> flat</,
 		);
 		const text = await read('dist/en/summary.txt');
 		expect(text).toContain(

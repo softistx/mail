@@ -42,7 +42,7 @@ const delta = computed(() =>
       <table class="w-full" role="presentation" cellpadding="0" cellspacing="0" :dir="dir">
         <tr>
           <td class="align-middle"><NxCardDescription class="mt-0">{{ label }}</NxCardDescription></td>
-          <td v-if="delta" :class="`whitespace-nowrap align-middle text-xs font-medium ${dir === 'rtl' ? 'pr-2 text-left' : 'pl-2 text-right'} ${delta.colour}`"><span aria-hidden="true"><span data-maizzle-html-only>{{ delta.glyph }}</span></span> {{ delta.label }}</td>
+          <td v-if="delta" :class="`whitespace-nowrap align-middle text-xs font-medium ${dir === 'rtl' ? 'pr-2 text-left' : 'pl-2 text-right'} ${delta.colour}`"><span aria-hidden="true"><NotPlaintext>{{ delta.glyph }}</NotPlaintext></span> {{ delta.label }}</td>
         </tr>
       </table>
       <table class="mt-4 w-full" role="presentation" cellpadding="0" cellspacing="0" :dir="dir">

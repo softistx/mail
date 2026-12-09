@@ -128,7 +128,7 @@ const groundClasses = computed(() =>
 <template>
   <table v-bind="{ ...attrs, class: undefined }" :class="classes" role="presentation" cellpadding="0" cellspacing="0">
     <tr>
-      <td width="4" :class="barClasses" :style="look.bar.style"><span data-maizzle-html-only>&zwj;</span></td>
+      <td width="4" :class="barClasses" :style="look.bar.style"><NotPlaintext>&zwj;</NotPlaintext></td>
       <td :class="groundClasses" :style="look.ground.style">
         <!-- The ground (`bg-${token}-20`) is left un-wired to `color-primary-dark`
              on purpose, even for `primary`: it is a decorative, self-contained

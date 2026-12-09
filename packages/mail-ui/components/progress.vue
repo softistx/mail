@@ -71,12 +71,12 @@ const classes = computed(() => {
 
 <template>
   <!-- Left out of the plain-text version, where a bar says nothing: Maizzle keeps what is inside in the HTML. -->
-  <div data-maizzle-html-only>
+  <NotPlaintext>
   <table v-bind="{ ...attrs, class: undefined }" :class="classes" role="progressbar" :aria-valuenow="modelValue" aria-valuemin="0" :aria-valuemax="max" cellpadding="0" cellspacing="0">
     <tr>
       <td v-if="percent > 0" class="rounded-full bg-primary nx-dark-bg-primary" :height="height" :style="`width: ${percent}%; ${cell}`">&zwj;</td>
       <td v-if="percent < 100" :height="height" :style="cell">&zwj;</td>
     </tr>
   </table>
-  </div>
+  </NotPlaintext>
 </template>

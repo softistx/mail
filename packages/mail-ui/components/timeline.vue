@@ -53,7 +53,7 @@ const emptyClasses = computed(() =>
     <template v-for="(item, position) in props.items" :key="item.id">
       <tr>
         <td colspan="2" class="w-8 align-top">
-          <span :class="`block h-8 w-8 rounded-full border border-solid text-center text-[12px] leading-[30px] ${MARKER[item.tone ?? 'default']}`" aria-hidden="true"><span data-maizzle-html-only>&#9679;</span></span>
+          <span :class="`block h-8 w-8 rounded-full border border-solid text-center text-[12px] leading-[30px] ${MARKER[item.tone ?? 'default']}`" aria-hidden="true"><NotPlaintext>&#9679;</NotPlaintext></span>
         </td>
         <td :class="dir === 'rtl' ? 'pr-3 align-top' : 'pl-3 align-top'">
           <table class="w-full" role="presentation" cellpadding="0" cellspacing="0" :dir="dir">
@@ -65,8 +65,8 @@ const emptyClasses = computed(() =>
         </td>
       </tr>
       <tr>
-        <td :class="['w-4 text-[1px] leading-px', position < props.items.length - 1 && (dir === 'rtl' ? 'border-l [border-left-style:solid] border-border nx-dark-border-border' : 'border-r [border-right-style:solid] border-border nx-dark-border-border')]"><span data-maizzle-html-only>&zwj;</span></td>
-        <td class="w-4 text-[1px] leading-px"><span data-maizzle-html-only>&zwj;</span></td>
+        <td :class="['w-4 text-[1px] leading-px', position < props.items.length - 1 && (dir === 'rtl' ? 'border-l [border-left-style:solid] border-border nx-dark-border-border' : 'border-r [border-right-style:solid] border-border nx-dark-border-border')]"><NotPlaintext>&zwj;</NotPlaintext></td>
+        <td class="w-4 text-[1px] leading-px"><NotPlaintext>&zwj;</NotPlaintext></td>
         <td :class="[dir === 'rtl' ? 'pr-3 align-top' : 'pl-3 align-top', position < props.items.length - 1 && 'pb-6']">
           <p v-if="item.description" class="m-0 text-sm text-muted-foreground nx-dark-text-muted-foreground">{{ item.description }}</p>
         </td>

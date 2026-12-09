@@ -51,14 +51,17 @@ describe('breakBlocks', () => {
 		).toBe('If you did not ask for this, you can ignore this e-mail.\n');
 	});
 
-	test("keeps a link's address on its own line, even where the wrap lands", () => {
+	test("writes a link's address once, after the sentence that introduces it", () => {
+		// Maizzle 6.4 collapses a source line break to a space before the
+		// `cb` sees it, so the address no longer moves to a line of its own
+		// where the source wrapped; it follows its sentence, once.
 		expect(
 			tidyPlaintext(
 				strip(
 					'<p>Or paste this link into your browser:\n<a href="https://a.test/x">https://a.test/x</a></p>',
 				),
 			),
-		).toBe('Or paste this link into your browser:\nhttps://a.test/x\n');
+		).toBe('Or paste this link into your browser: https://a.test/x\n');
 	});
 
 	test('writes a table row on one line, minified or not', () => {
