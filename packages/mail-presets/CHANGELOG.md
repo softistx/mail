@@ -1,5 +1,14 @@
 # @nxgt/mail-presets
 
+## 1.8.4
+
+### Patch Changes
+
+- [#210](https://github.com/softistx/mail/pull/210) [`ceffebc`](https://github.com/softistx/mail/commit/ceffebc048d7fb2afd36ceba36ef8960bd3c5df8) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Build and test against `@maizzle/framework` 6.4.2: the samples are rebuilt (one extra space before the first table and `mso-padding-alt: 0` in place of `calc(0)`; the text parts are identical).
+- Updated dependencies [[`ceffebc`](https://github.com/softistx/mail/commit/ceffebc048d7fb2afd36ceba36ef8960bd3c5df8)]:
+  - @softistx/mail-ui@1.5.3
+  - @softistx/mail-i18n@1.3.4
+
 ## 1.8.3
 
 ### Patch Changes
