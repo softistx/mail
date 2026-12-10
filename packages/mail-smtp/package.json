@@ -49,9 +49,9 @@
 		"@types/mailparser": "^3.10.0",
 		"@types/nodemailer": "^8.0.2",
 		"@types/smtp-server": "^3.5.13",
-		"mailparser": "^3.15.2",
-		"nodemailer": "^10.6.5",
-		"smtp-server": "^3.21.9"
+		"mailparser": "^3.15.4",
+		"nodemailer": "^10.6.6",
+		"smtp-server": "^3.21.11"
 	},
 	"peerDependencies": {
 		"@softistx/mail": "workspace:^",
