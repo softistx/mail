@@ -132,7 +132,7 @@ async function main(): Promise<void> {
 	}
 	const { published, failed, upToDate } = counts;
 	// publish.yml's close-issues job reads this.
-	const githubOutput = process.env['GITHUB_OUTPUT'];
+	const githubOutput = process.env.GITHUB_OUTPUT;
 	if (githubOutput) {
 		await writeGithubOutput(githubOutput, counts.publishedPackages);
 	}

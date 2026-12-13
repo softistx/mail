@@ -46,12 +46,7 @@ export const TABLE_PART = 'nxgt:mail-ui:table-part';
 export type TablePart = 'header' | 'body' | 'footer';
 
 export type TimelineTone =
-	| 'default'
-	| 'primary'
-	| 'success'
-	| 'info'
-	| 'warning'
-	| 'error';
+	'default' | 'primary' | 'success' | 'info' | 'warning' | 'error';
 
 /** An event of `NxTimeline`: material-vue's, with a written time only. */
 export interface TimelineItem {
@@ -352,11 +347,7 @@ export type AttributeType =
 
 /** A value `NxAttributes` writes: a list is joined with commas. */
 export type AttributeValue =
-	| string
-	| number
-	| readonly (string | number)[]
-	| null
-	| undefined;
+	string | number | readonly (string | number)[] | null | undefined;
 
 /**
  * material-vue's `Attribute`. `NxAttributes` reads its `name`, `label`,

@@ -134,7 +134,8 @@ describe('the command line', () => {
 		writeFileSync(out, '');
 		const result = await $`bun ${join(ROOT, 'scripts/affected.ts')} ${args}`
 			.cwd(ROOT)
-			.env({ ...process.env, ['GITHUB_OUTPUT']: out })
+			// biome-ignore lint/style/useNamingConvention: the GitHub Actions variable name
+			.env({ ...process.env, GITHUB_OUTPUT: out })
 			.nothrow()
 			.quiet();
 		return {

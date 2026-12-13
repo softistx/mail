@@ -109,9 +109,9 @@ export async function readNodes(): Promise<Node[]> {
 		for (const field of FIELDS) {
 			for (const name of Object.keys(manifest[field] ?? {})) needs.add(name);
 		}
-		needs.delete(manifest['name']);
+		needs.delete(manifest.name);
 		nodes.push({
-			name: manifest['name'],
+			name: manifest.name,
 			dir: join(ROOT, rel.replace(/\/package\.json$/, '')),
 			needs: [...needs],
 		});
@@ -145,10 +145,10 @@ if (import.meta.main) {
 		(node) => only === undefined || only.has(node.name),
 	);
 	const dirs = picked.map((node) => relative(ROOT, node.dir));
-	if (args.includes('--github-output') && process.env['GITHUB_OUTPUT']) {
+	if (args.includes('--github-output') && process.env.GITHUB_OUTPUT) {
 		const starter = picked.some((node) => node.dir.includes('/examples/'));
 		appendFileSync(
-			process.env['GITHUB_OUTPUT'],
+			process.env.GITHUB_OUTPUT,
 			`packages=${picked.length}\nstarter=${starter}\n`,
 		);
 	}

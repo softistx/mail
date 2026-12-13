@@ -57,8 +57,7 @@ export interface ResendWebhookOptions {
  * as an array answers its first value).
  */
 export type MailWebhookHeaders =
-	| Headers
-	| Readonly<Record<string, string | readonly string[] | undefined>>;
+	Headers | Readonly<Record<string, string | readonly string[] | undefined>>;
 
 /**
  * What `verify` takes: a `Request` (its raw body is read for you, once), or
@@ -66,8 +65,7 @@ export type MailWebhookHeaders =
  * text — never as parsed JSON; see this module's own documentation above.
  */
 export type ResendWebhookRequest =
-	| Request
-	| { readonly headers: MailWebhookHeaders; readonly body: string };
+	Request | { readonly headers: MailWebhookHeaders; readonly body: string };
 
 /** Verifies Resend's webhook signature and answers the neutral event it reports. */
 export interface ResendWebhook {

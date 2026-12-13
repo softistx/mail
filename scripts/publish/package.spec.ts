@@ -159,11 +159,11 @@ describe('publishPackage, integrity check', () => {
 
 	test('PUBLISH_DRY_RUN=1 skips the integrity check', async () => {
 		remote = 'sha512-other';
-		process.env['PUBLISH_DRY_RUN'] = '1';
+		process.env.PUBLISH_DRY_RUN = '1';
 		try {
 			await publishPackage(pkg, '/tmp', undefined, deps);
 		} finally {
-			delete process.env['PUBLISH_DRY_RUN'];
+			delete process.env.PUBLISH_DRY_RUN;
 		}
 		expect(errors.some((e) => e.includes('warning'))).toBe(false);
 	});

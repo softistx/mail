@@ -59,7 +59,7 @@ export async function publishTo(
 	registry: Registry,
 	dir: string,
 	tarball: string,
-	dryRun = process.env['PUBLISH_DRY_RUN'] === '1',
+	dryRun = process.env.PUBLISH_DRY_RUN === '1',
 ): Promise<{ ok: boolean; output: string }> {
 	const config = join(dir, `${registry.tokenEnv}.bunfig.toml`);
 	await Bun.write(config, publishBunfig(registry));
