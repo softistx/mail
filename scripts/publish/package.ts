@@ -75,7 +75,7 @@ function logOutput(output: string): void {
 export async function publishPackage(
 	pkg: Pkg,
 	configDir: string,
-	changesetsOutput = process.env['CHANGESETS_OUTPUT'],
+	changesetsOutput = process.env.CHANGESETS_OUTPUT,
 	deps: Deps = REAL_DEPS,
 ): Promise<Outcome> {
 	const id = `${pkg.name}@${pkg.version} on ${NPMJS.label}`;
@@ -119,7 +119,7 @@ export async function publishPackage(
 			return 'failed';
 		}
 		console.log(`  published ${id}`);
-		if (process.env['PUBLISH_DRY_RUN'] !== '1') {
+		if (process.env.PUBLISH_DRY_RUN !== '1') {
 			await checkIntegrity(pkg, tarball, deps);
 		}
 	} finally {

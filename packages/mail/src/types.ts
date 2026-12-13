@@ -12,8 +12,7 @@ import type { MailFailure, MailRefused } from './errors';
  * fails a transport whose name lets a second recipient through.
  */
 export type Address =
-	| string
-	| { readonly name: string; readonly address: string };
+	string | { readonly name: string; readonly address: string };
 
 /**
  * The three parts of one e-mail, in one locale, with every value already

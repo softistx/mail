@@ -8,8 +8,7 @@ import { MailWebhookRefused } from '@softistx/mail';
  * as an array answers its first value).
  */
 export type MailWebhookHeaders =
-	| Headers
-	| Readonly<Record<string, string | readonly string[] | undefined>>;
+	Headers | Readonly<Record<string, string | readonly string[] | undefined>>;
 
 /**
  * What `verify` takes: a `Request` (its raw body is read for you, once), or
@@ -17,8 +16,7 @@ export type MailWebhookHeaders =
  * text — never as parsed JSON.
  */
 export type BumailWebhookRequest =
-	| Request
-	| { readonly headers: MailWebhookHeaders; readonly body: string };
+	Request | { readonly headers: MailWebhookHeaders; readonly body: string };
 
 // What `atob` accepts: standard base64, optionally padded. Checked before the
 // first `atob` call, so a malformed secret is a TypeError at wiring.

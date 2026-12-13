@@ -19,12 +19,7 @@
 
 /** The kinds of event a provider's webhook reports. */
 export type MailEventType =
-	| 'delivered'
-	| 'bounced'
-	| 'complained'
-	| 'delayed'
-	| 'opened'
-	| 'clicked';
+	'delivered' | 'bounced' | 'complained' | 'delayed' | 'opened' | 'clicked';
 
 interface MailEventBase {
 	/** The id `send` answered as `SentMail.messageId`, the provider's own. */

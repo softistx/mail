@@ -13,12 +13,7 @@ import { SMTPServer } from 'smtp-server';
 import { createSmtpMailer, type SmtpTransporter } from './index';
 
 type Fault =
-	| 'outage'
-	| 'refusal'
-	| 'auth'
-	| 'rcptRefused'
-	| 'rcptLater'
-	| 'senderRefused';
+	'outage' | 'refusal' | 'auth' | 'rcptRefused' | 'rcptLater' | 'senderRefused';
 
 const PASSWORD = 'smtp-5ecr3t';
 
