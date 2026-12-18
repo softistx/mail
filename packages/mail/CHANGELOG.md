@@ -1,5 +1,11 @@
 # @nxgt/mail
 
+## 1.8.2
+
+### Patch Changes
+
+- [#218](https://github.com/softistx/mail/pull/218) [`d8d09e8`](https://github.com/softistx/mail/commit/d8d09e8aa7c63cd00f7deb85282a4a8ea3be9636) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Move the telemetry specs and docs to `@opentelemetry/sdk-trace` 3 (`TracerProvider`, replacing `BasicTracerProvider`) and `sdk-metrics` 3. Dev dependencies only: the `@opentelemetry/api` peer range and the public surface do not change.
+
 ## 1.8.1
 
 ### Patch Changes
