@@ -2056,7 +2056,7 @@ backend.
 `TracerProvider` and a `MeterProvider` are **registered** — installing the
 package is not the same as configuring an SDK.
 **Fix:** register both before the first send, as your platform's OTel setup
-does — `@opentelemetry/sdk-trace-base`'s `BasicTracerProvider` with an
+does — `@opentelemetry/sdk-trace`'s `TracerProvider` with an
 exporter and `trace.setGlobalTracerProvider(provider)`,
 `@opentelemetry/sdk-metrics`' `MeterProvider` with a reader and
 `metrics.setGlobalMeterProvider(provider)` — the same two calls

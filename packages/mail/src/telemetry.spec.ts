@@ -6,10 +6,10 @@ import {
 	PeriodicExportingMetricReader,
 } from '@opentelemetry/sdk-metrics';
 import {
-	BasicTracerProvider,
 	InMemorySpanExporter,
 	SimpleSpanProcessor,
-} from '@opentelemetry/sdk-trace-base';
+	TracerProvider,
+} from '@opentelemetry/sdk-trace';
 import { MailFailure, MailRefused } from './errors';
 import { createMemoryMailer } from './memory';
 import { createMailRenderer } from './renderer';
@@ -24,14 +24,14 @@ const SUBJECT = 'Confirm your address, Ada';
 const BODY_WORD = 'Hello';
 
 let spanExporter: InMemorySpanExporter;
-let tracerProvider: BasicTracerProvider;
+let tracerProvider: TracerProvider;
 let metricExporter: InMemoryMetricExporter;
 let meterProvider: MeterProvider;
 
 beforeEach(() => {
 	spanExporter = new InMemorySpanExporter();
-	tracerProvider = new BasicTracerProvider({
-		spanProcessors: [new SimpleSpanProcessor(spanExporter)],
+	tracerProvider = new TracerProvider({
+		spanProcessors: [new SimpleSpanProcessor({ exporter: spanExporter })],
 	});
 	trace.setGlobalTracerProvider(tracerProvider);
 

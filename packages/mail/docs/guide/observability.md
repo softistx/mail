@@ -24,7 +24,7 @@ collide with `@nxgt/telemetry`'s own `withTelemetry`.
 registered, `trace.getTracer()` and `metrics.getMeter()` answer no-op
 instruments: every call still reaches the wrapped `Mailer` or `MailRenderer`
 unchanged, and nothing is recorded. Register a `TracerProvider` and a
-`MeterProvider` (`@opentelemetry/sdk-trace-base`, `@opentelemetry/sdk-metrics`,
+`MeterProvider` (`@opentelemetry/sdk-trace`, `@opentelemetry/sdk-metrics`,
 or your platform's own) the way you would for anything else instrumented with
 `@opentelemetry/api`.
 
@@ -163,7 +163,7 @@ Default to the first order unless you specifically want per-attempt spans.
 no-op too until a real `TracerProvider` and `MeterProvider` are registered:
 importing `@softistx/mail/telemetry` and wrapping a `Mailer` in an application
 that has never configured OpenTelemetry costs nothing more than the wrapping
-itself. `@opentelemetry/sdk-trace-base`'s `InMemorySpanExporter` and
+itself. `@opentelemetry/sdk-trace`'s `InMemorySpanExporter` and
 `@opentelemetry/sdk-metrics`' `InMemoryMetricExporter` are how
 `telemetry.spec.ts` observes what a real SDK would export; use the same
 packages, or your platform's OTLP exporter, in your own application.
