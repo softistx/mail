@@ -1,5 +1,11 @@
 # @nxgt/mail-i18n
 
+## 1.3.5
+
+### Patch Changes
+
+- [#221](https://github.com/softistx/mail/pull/221) [`72f89ca`](https://github.com/softistx/mail/commit/72f89ca00897eba8b1c7dd56b3d69af45ca8542e) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Bump `@softistx/i18n-vue` to ^0.5.4.
+
 ## 1.3.4
 
 ### Patch Changes
