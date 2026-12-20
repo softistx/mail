@@ -83,7 +83,7 @@
     },
     "packages/mail-i18n": {
       "name": "@softistx/mail-i18n",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "dependencies": {
         "@formatjs/icu-messageformat-parser": "3.5.23",
         "@softistx/i18n-vue": "^0.5.4",
