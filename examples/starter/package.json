@@ -11,7 +11,7 @@
 		"prepare:templates": "maizzle prepare && maizzle build"
 	},
 	"dependencies": {
-		"@maizzle/framework": "6.4.3",
+		"@maizzle/framework": "6.4.4",
 		"@maizzle/tailwindcss": "1.5.6",
 		"@softistx/mail": "workspace:*",
 		"@softistx/mail-config": "workspace:*",
@@ -21,6 +21,6 @@
 		"vue": "3.5.48"
 	},
 	"devDependencies": {
-		"vue-tsc": "^3.4.3"
+		"vue-tsc": "^3.4.4"
 	}
 }
