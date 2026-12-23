@@ -104,6 +104,14 @@ every recipient refused, `cause.rejectedErrors` holds one error per
 recipient; correct the address or the content. A recipient that does not
 exist is usually worth telling the user about.
 
+With nodemailer 11, the same error also means nodemailer itself did not take
+the sender or the recipients (`cause.code` `EENVELOPE`, `cause.command` `API`,
+no `responseCode`): it reads an address only when all of it is one, so
+`a(b@example.com` or `.a@example.com` pass `checkMessage` and stop here. An
+invalid `replyTo` raises nothing: nodemailer drops the `Reply-To` header and
+sends the message. See
+[upgrading to nodemailer 11](https://nodemailer.com/guides/upgrading-to-v11).
+
 A `552` on a message with attachments is the server's size limit — the
 whole message, after base64 has made each file a third larger. Sending it
 again fails again: send the file as a signed link in the template instead.
@@ -136,7 +144,9 @@ the message.
 
 **Fix:** do not retry the message whole — it would reach the accepted
 recipients twice. `cause` is nodemailer's error for the first refused
-recipient: its `responseCode`, and `recipient`.
+recipient: its `responseCode`, and `recipient`. An address nodemailer 11 does
+not take is refused this way too, with `command: 'API'` and no
+`responseCode`.
 
 ```ts
 import { MailRefused } from '@softistx/mail';

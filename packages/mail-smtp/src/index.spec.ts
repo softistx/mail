@@ -512,6 +512,35 @@ describe('createSmtpMailer, beyond the suite', () => {
 		}
 	});
 
+	// Addresses `checkMessage` lets through and nodemailer 11 does not take.
+	test.each([
+		['a sender', { from: 'a(b@example.com' }],
+		['the only recipient', { to: 'a(b@example.com' }],
+		['one recipient of two', { to: ['ada@example.com', 'a(b@example.com'] }],
+	])(
+		'%s nodemailer refuses as an address ends in MailRefused',
+		async (_, part) => {
+			const server = await startServer();
+			const transporter = transporterFor(server.port);
+			try {
+				const error = await createSmtpMailer({ transporter })
+					.send({ ...sampleMessage, ...part })
+					.then(
+						() => null,
+						(caught: unknown) => caught,
+					);
+				expect(error).toBeInstanceOf(MailRefused);
+				expect((error as MailRefused).cause).toMatchObject({
+					code: 'EENVELOPE',
+					command: 'API',
+				});
+			} finally {
+				transporter.close();
+				await server.close();
+			}
+		},
+	);
+
 	test('answers null when nodemailer gives no id', async () => {
 		const sent = await createSmtpMailer({
 			transporter: { sendMail: async () => ({}) },

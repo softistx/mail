@@ -40,7 +40,7 @@ Peers, all required:
 
 - `@softistx/mail` (`^1`) — the port, the errors and the checks. One copy in your
   tree, so `error instanceof MailFailure` holds.
-- `nodemailer` (`>=7 <11`; tested with 10). This package never imports it:
+- `nodemailer` (`>=7 <12`; tested with 11). This package never imports it:
   you create the transporter, with every SMTP option nodemailer has.
 - `typescript` (6 or 7). Bundler resolution (`"moduleResolution": "bundler"`) is
   what is supported and tested; `nodenext` is out of contract.
@@ -184,7 +184,7 @@ moment comes. Needs `@softistx/mail` 0.7 or later.
 | When | Throws | `cause` |
 | --- | --- | --- |
 | The server cannot be reached, a timeout, a `4xx` (try later), credentials refused (`530`–`539`), the sender refused (`5xx` on `MAIL FROM`) | `MailFailure` — `send: the SMTP server could not take the message` | nodemailer's error, with its `code` and `responseCode` |
-| A permanent `5xx` on every recipient or on the content (`550`; `552` too large, attachments included; `554`) | `MailRefused` — `send: the SMTP server refused the message` | nodemailer's error |
+| A permanent `5xx` on every recipient or on the content (`550`; `552` too large, attachments included; `554`), or an address nodemailer itself does not take | `MailRefused` — `send: the SMTP server refused the message` | nodemailer's error |
 | Some recipients refused, the others accepted — **they may have the message** | `MailRefused` — `send: the SMTP server refused <n> of <total> recipients, and may have delivered to the others` — or `MailFailure` — `send: the SMTP server could not take <n> of <total> recipients, …` when a refusal is not permanent, or nodemailer gives no reason | nodemailer's error for the first refused recipient |
 | No sender, on the message or as a default | `MailRefused` — `send: from is missing — give the message a from, or createSmtpMailer a default one` | — |
 | A bad option | `TypeError` from `createSmtpMailer` | — |

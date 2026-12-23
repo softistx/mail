@@ -61,6 +61,7 @@ a `responseCode`. The transport reads both:
 | A recipient refused for good (`550`, `553`) | `EENVELOPE` with a `5xx` | `MailRefused` |
 | Every recipient refused | `EENVELOPE`, one error per recipient on `rejectedErrors` | `MailRefused` if every one is a permanent `5xx` (not `530`–`539`), else `MailFailure` |
 | The content refused for good (`552` too large, attachments included; `554` rejected) | `EMESSAGE` with a `5xx` | `MailRefused` |
+| An address nodemailer does not take, refused before the server is asked (nodemailer 11) | `EENVELOPE` with `command: 'API'` | `MailRefused` |
 | Anything else | — | `MailFailure` |
 
 Two `5xx` are failures: authentication, and a sender refused at
@@ -71,6 +72,13 @@ wrong, not the message.
 When every recipient is refused, nodemailer's error carries the code of the
 last one only. The transport reads each of `rejectedErrors` instead: a `450`
 on one and a `550` on another is a `MailFailure`, whichever came last.
+
+nodemailer 11 reads an address only when all of it is one, so it refuses some
+that `checkMessage` lets through, such as `a(b@example.com` or
+`.a@example.com`. As a sender or a recipient that is a `MailRefused`. As
+`replyTo`, nodemailer sends the message **without** a `Reply-To` header and
+reports nothing: validate an address that comes from outside before you use it
+there.
 
 ## Some recipients refused
 
