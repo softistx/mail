@@ -32,9 +32,14 @@ const fieldsOf = (error: unknown): SmtpError =>
  * than the server, the network or the wiring failing. Two `5xx` are
  * failures: authentication (`530`–`539`), and a sender refused at
  * `MAIL FROM` — the next message would be refused the same way.
+ *
+ * An `EENVELOPE` of command `API` is nodemailer refusing an address of the
+ * message before talking to the server (nodemailer 11 reads an address only
+ * when all of it is one): a refusal too, sending it again fails again.
  */
 function isPermanentRefusal(error: unknown): boolean {
 	const { code, responseCode, command } = fieldsOf(error);
+	if (code === 'EENVELOPE' && command === 'API') return true;
 	return (
 		(code === 'EENVELOPE' || code === 'EMESSAGE') &&
 		command !== 'MAIL FROM' &&

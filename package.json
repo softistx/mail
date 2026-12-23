@@ -35,8 +35,7 @@
 		"@softistx/mail-resend": "workspace:*",
 		"@softistx/mail-smtp": "workspace:*",
 		"@types/bun": "^1.5.0",
-		"@types/nodemailer": "^8.0.2",
-		"nodemailer": "^10.6.11",
+		"nodemailer": "^11.1.0",
 		"typescript": "~6.0.3"
 	},
 	"overrides": {
