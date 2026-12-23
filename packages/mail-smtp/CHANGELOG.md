@@ -1,5 +1,17 @@
 # @nxgt/mail-smtp
 
+## 1.3.0
+
+### Minor Changes
+
+- [#225](https://github.com/softistx/mail/pull/225) [`3139375`](https://github.com/softistx/mail/commit/3139375a3153ae3ab0928edc88c9d681bd0dde66) Thanks [@SteveGT96](https://github.com/SteveGT96)! - nodemailer 11 is accepted as a peer (`>=7.0.0 <12`).
+  
+  nodemailer 11 [reads an address only when all of it is one](https://nodemailer.com/guides/upgrading-to-v11):
+  some that `checkMessage` lets through, such as `a(b@example.com`, are now
+  refused before the server is asked. As a sender or a recipient, the send ends
+  in `MailRefused`. As `replyTo`, nodemailer sends the message without a
+  `Reply-To` header.
+
 ## 1.2.2
 
 ### Patch Changes
