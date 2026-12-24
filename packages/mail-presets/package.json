@@ -48,7 +48,7 @@
 		"samples": "bun run scripts/samples.ts"
 	},
 	"devDependencies": {
-		"@maizzle/framework": "6.4.4",
+		"@maizzle/framework": "6.4.5",
 		"@maizzle/tailwindcss": "1.5.6",
 		"@softistx/mail": "workspace:*",
 		"@softistx/mail-config": "workspace:*",
