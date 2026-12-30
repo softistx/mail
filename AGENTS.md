@@ -283,6 +283,15 @@ known at send time is a placeholder string there: a component passes it
 through untouched, and never branches or computes on it
 (`v-if="link.startsWith('https:')"` would be decided on `{{ link }}`).
 
+**The Claude Code plugin is `plugins/mail`**: the `use-mail` skill, its
+generated `references/packages.md` and the `mail-upgrade-assistant` agent. It
+points at the README and `docs/` the packages ship and copies none of them, and
+has no `version`. After a change to a package's `exports`, peers, description
+or `docs/`, run `bun run plugins:index`; `scripts/plugin-index.spec.ts` fails
+on a stale index. A new public surface that changes which package to pick also
+changes the skill, in the same pull request. `softistx/plugins` is the
+catalogue that lists it.
+
 ### Rules carried over from nxgt-janus, without discussion
 
 - **Factoring across packages is forbidden** (one exception: the colour slots, above); a transport depends on

@@ -21,6 +21,7 @@
 		"changeset:publish": "bun run build && bun run verify:artifacts && bun run scripts/publish.ts",
 		"verify:artifacts": "bun run scripts/verify-artifacts.ts",
 		"previews": "bun run scripts/previews.ts",
+		"plugins:index": "bun run scripts/plugin-index.ts",
 		"send-samples": "bun run scripts/send-samples.ts",
 		"changeset:private": "bun run scripts/check-changesets.ts",
 		"nxgt:outdated": "bun run scripts/check-nxgt-versions.ts",
