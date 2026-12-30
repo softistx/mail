@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
 	accessProblems,
+	aotProblems,
 	builtinImports,
 	duplicateClasses,
 	importTarget,
@@ -179,6 +180,18 @@ describe('licenseProblems', () => {
 			'x: license is ISC, not MIT',
 			'x: the tarball has no LICENSE',
 		]);
+	});
+});
+
+describe('aotProblems', () => {
+	test('refuses an `.aot.ts`, and nothing else Bun writes', () => {
+		expect(
+			aotProblems({ name: 'x' }, [
+				'package/dist/index.js',
+				'package/dist/index.d.ts',
+				'package/dist/index.aot.ts',
+			]),
+		).toEqual(['x: the tarball ships an AOT source: dist/index.aot.ts']);
 	});
 });
 

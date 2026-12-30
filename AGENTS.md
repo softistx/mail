@@ -313,8 +313,17 @@ catalogue that lists it.
   with a `.generated.ts` or `.gen.ts` suffix (Steve's preference). Files a
   plugin writes for Maizzle (the i18n wrappers) go under `.maizzle/`, which
   the starter already ignores.
-- **Imports carry no extension**, in sources and in emitted declarations.
-  `moduleResolution: nodenext` is not supported.
+- **Imports carry no extension in the sources.** The declarations do: they come
+  from the same `Bun.build` as the JavaScript, with `dts: true`, one `.d.ts`
+  per source file the entry points reach, type checked first and each relative
+  import written with its `.js`, so a consumer resolves them under `bundler`
+  and `nodenext` alike. `build.ts` fails on a relative import without its
+  extension and removes the experimental `.aot.ts` files `dts` also writes;
+  `verify:artifacts` refuses a tarball holding one. No declaration maps. The
+  type check and the emit are Bun's embedded TypeScript (6.0.3 in Bun 1.5.0),
+  whatever `typescript` is installed. `mail-i18n` and `mail-presets` are the
+  exception under `nodenext`: `@softistx/i18n-vue` 0.5.4, which they depend on,
+  still ships extensionless declarations.
 - **Every package is public on npmjs and nowhere else** (npmjs only: owner,
   2026-11-19; public access since #171's reversal): `publishConfig` is `{ "registry":
   "https://registry.npmjs.org", "access": "public" }`, held by
@@ -488,8 +497,8 @@ planted. Traps:
 - `bun check` uses Bun's own bundled TypeScript, not the repository's
   `typescript` devDependency: a check against the TypeScript 7 peer must run
   `tsc`.
-- `bun check` has no emit: `build.ts` still takes the declarations from `tsc
-  --emitDeclarationOnly`, and vue-tsc stays for the templates.
+- `bun check` has no emit: the declarations come from `Bun.build` in
+  `build.ts`, and vue-tsc stays for the templates.
 - Piped output is `file(line,col): error TSxxxx` lines plus a summary; add
   `--all` to avoid grouping identical errors above 50.
 

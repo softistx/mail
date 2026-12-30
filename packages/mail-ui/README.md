@@ -48,8 +48,8 @@ Peers, all required:
   project**; see [Setup](#setup).
 - `vue` (`^3.5`) — the components are Vue single-file components, and the
   package types `brand` on Vue's template properties.
-- `typescript` (6). Bundler resolution (`"moduleResolution": "bundler"`) is
-  what is supported and tested; `nodenext` is out of contract.
+- `typescript` (6). Both bundler resolution
+  (`"moduleResolution": "bundler"`) and `nodenext` are supported.
 
 Runs wherever `maizzle build` does: Node `^22.22.3`, `^24.15.0` or `>=26` — the
 range Maizzle 6's own dependencies require — or Bun. CI runs the tests on

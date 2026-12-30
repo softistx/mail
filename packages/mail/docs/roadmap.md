@@ -57,9 +57,6 @@ Nothing yet.
 - **`snake_case` keys** — options, variables, catalogue keys and theme tokens
   are `camelCase`, held by a lint rule. Error codes are `SCREAMING_SNAKE`
   because they are values, not keys.
-- **`moduleResolution: "nodenext"`** — sources and emitted declarations import
-  without extensions, and resolve as Bun and every bundler do. Use
-  `"moduleResolution": "bundler"`.
 
 ## Shipped
 
