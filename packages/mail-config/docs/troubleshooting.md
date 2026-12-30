@@ -56,9 +56,9 @@ How the messages are shaped:
 
 ## Install and types
 
-Resolve as a bundler does (`"moduleResolution": "bundler"`, as Maizzle's jiti
-loader does): that is the supported contract. `nodenext` and `node16` are out
-of contract — they may work today, and are not tested.
+Both bundler resolution (`"moduleResolution": "bundler"`, as Maizzle's jiti
+loader resolves) and `nodenext` are supported. Up to 1.2.3 the declarations
+imported without extensions, so `nodenext` failed: upgrade.
 
 ---
 

@@ -42,8 +42,8 @@ Peers, all required:
   tree, so `error instanceof MailFailure` holds.
 - `nodemailer` (`>=7 <12`; tested with 11). This package never imports it:
   you create the transporter, with every SMTP option nodemailer has.
-- `typescript` (6 or 7). Bundler resolution (`"moduleResolution": "bundler"`) is
-  what is supported and tested; `nodenext` is out of contract.
+- `typescript` (6 or 7). Both bundler resolution
+  (`"moduleResolution": "bundler"`) and `nodenext` are supported.
 
 Runs on Node `>=20` or Bun; CI runs the tests on Bun, and
 imports the packed package under Node 20.

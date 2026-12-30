@@ -36,8 +36,8 @@ Peers, both required:
 
 - `@softistx/mail` (`^1`) — the port, the errors and the checks. One copy in your
   tree, so `error instanceof MailFailure` holds.
-- `typescript` (6 or 7). Bundler resolution (`"moduleResolution": "bundler"`) is
-  what is supported and tested.
+- `typescript` (6 or 7). Both bundler resolution
+  (`"moduleResolution": "bundler"`) and `nodenext` are supported.
 
 It runs wherever `fetch` and Web Crypto do — Node `>=20`, Bun, Deno, an edge
 runtime — and imports no Node built-in, in `.` and in `./webhooks`.

@@ -34,9 +34,8 @@ over `fetch`.
 bun add @softistx/mail
 ```
 
-No runtime dependency. `typescript` (6 or 7) is a required peer. Your tsconfig
-resolves as a bundler does (`"moduleResolution": "bundler"`): the declarations
-import without extensions, so `nodenext` is not supported.
+No runtime dependency. `typescript` (6 or 7) is a required peer. Both bundler
+resolution (`"moduleResolution": "bundler"`) and `nodenext` are supported.
 
 Runs on Node `>=20`, Bun or Deno; CI runs the tests on Bun, and
 imports the packed package under Node 20.

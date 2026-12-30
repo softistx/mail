@@ -175,12 +175,11 @@ How the messages are shaped:
 
 **When:** `tsc` on your project, reported inside
 `node_modules/@softistx/mail/dist/*.d.ts`, once per import line.
-**Why:** the declarations import their siblings without an extension
-(`'./errors'`), the way a bundler resolves them. `moduleResolution:
-"nodenext"` (or `"node16"`) demands an extension on every relative import and
-is **not supported** by this package.
-**Fix:** resolve as a bundler does. Bun, Vite, esbuild and every other
-bundler already do:
+**Why:** up to 1.8.2 the declarations import their siblings without an
+extension (`'./errors'`), and `moduleResolution: "nodenext"` (or `"node16"`)
+demands one on every relative import.
+**Fix:** upgrade `@softistx/mail`: since 1.8.3 each import
+carries its `.js`. On an older version, resolve as a bundler does:
 
 ```jsonc
 // tsconfig.json
@@ -192,18 +191,15 @@ bundler already do:
 }
 ```
 
-Do not patch the declarations to add `.js` extensions: that is out of scope,
-and a patched copy breaks on the next install.
-
 ### `TS2305: Module '"@softistx/mail"' has no exported member '<name>'.`
 
 **When:** `tsc` on your own file, for an export that exists: typically
 `MailFailure`, `pickLocale` or `createMemoryMailer`.
-**Why:** the same `moduleResolution: "nodenext"` as above, with
+**Why:** the same `moduleResolution: "nodenext"` as above, up to 1.8.2, with
 `skipLibCheck: true` hiding the `TS2834` errors in the declarations. The
 entry declaration's re-exports do not resolve, so everything they carry is
 missing.
-**Fix:** `"moduleResolution": "bundler"`, as in the entry above.
+**Fix:** upgrade, or `"moduleResolution": "bundler"`, as in the entry above.
 
 The other cause: `createMailRenderer`, `MailRenderer`, `MailRendererOptions`,
 `RenderOptions` or `MailVariables` imported from `@softistx/mail`. The renderer is

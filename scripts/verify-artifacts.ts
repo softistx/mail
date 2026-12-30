@@ -95,7 +95,8 @@ async function readPackages(): Promise<Pkg[]> {
  *     changeset config's `access`: every package is public on npmjs and
  *     nowhere else.
  *   - a **license other than MIT, or no `LICENSE` in the tarball**. npm only
- *     ships the `LICENSE` in the package's own directory, never the root's.
+ *     ships the `LICENSE` in the package's own directory, never the root's;
+ *   - an **`.aot.ts`**, the experimental file `Bun.build`'s `dts` also writes.
  */
 export async function manifestProblems(
 	tarballs: string[],
@@ -110,6 +111,7 @@ export async function manifestProblems(
 		manifests.push(manifest);
 		const entries = (await $`tar -tzf ${tgz}`.quiet().text()).split('\n');
 		problems.push(...licenseProblems(manifest, entries));
+		problems.push(...aotProblems(manifest, entries));
 	}
 
 	problems.push(...manifestShapeProblems(manifests, versions));
@@ -155,6 +157,23 @@ export function licenseProblems(
 		problems.push(`${manifest.name}: the tarball has no LICENSE`);
 	}
 	return problems;
+}
+
+/**
+ * The `.aot.ts` files `Bun.build`'s `dts` writes beside the JavaScript:
+ * experimental, the sources' types put back for `bun compile`. `build.ts`
+ * removes them; none ships.
+ */
+export function aotProblems(
+	manifest: Record<string, unknown>,
+	entries: readonly string[],
+): string[] {
+	return entries
+		.map((path) => path.replace(/^package\//, ''))
+		.filter((path) => path.endsWith('.aot.ts'))
+		.map(
+			(path) => `${manifest.name}: the tarball ships an AOT source: ${path}`,
+		);
 }
 
 /** A package whose `publishConfig` does not send it, public, to npmjs. */
@@ -479,7 +498,7 @@ async function main(): Promise<void> {
 				'\nA `link:` or `file:` no consumer can resolve, a required peer that is\n' +
 					'on no registry, a sibling range that leaves out the sibling beside\n' +
 					'it, an exact pin on a sibling, a package that lists itself, or a\n' +
-					'license other than MIT or no LICENSE shipped. See AGENTS.md.',
+					'license other than MIT, no LICENSE or an `.aot.ts` shipped. See AGENTS.md.',
 			);
 			process.exit(1);
 		}

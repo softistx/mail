@@ -36,8 +36,8 @@ Peers, all required:
 
 - `@softistx/mail` (`^1`) — the port, the errors and the checks. One copy in your
   tree, so `error instanceof MailFailure` holds.
-- `typescript` (6 or 7). Bundler resolution (`"moduleResolution": "bundler"`) is
-  what is supported and tested; `nodenext` is out of contract.
+- `typescript` (6 or 7). Both bundler resolution
+  (`"moduleResolution": "bundler"`) and `nodenext` are supported.
 
 It runs wherever `fetch` does — Node `>=20`, Bun, Deno, an edge
 runtime — and imports no Node built-in. CI runs the tests on Bun, and imports
