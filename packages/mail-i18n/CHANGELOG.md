@@ -1,5 +1,11 @@
 # @nxgt/mail-i18n
 
+## 1.3.7
+
+### Patch Changes
+
+- [#234](https://github.com/softistx/mail/pull/234) [`3b22070`](https://github.com/softistx/mail/commit/3b220709dc4af06803e6dc1462ffd908be320e2c) Thanks [@SteveGT96](https://github.com/SteveGT96)! - The types resolve under `moduleResolution: "nodenext"` as well as `"bundler"`: `@softistx/i18n-vue` moves to `^0.5.5`, whose declarations carry their extensions. The API does not change.
+
 ## 1.3.6
 
 ### Patch Changes
