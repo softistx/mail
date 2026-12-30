@@ -35,7 +35,7 @@ export interface ManifestEmail {
  * The manifest's format. It changes only with the manifest's shape, and
  * `@softistx/mail`'s renderer reads every format up to its own: a build from
  * an older `@softistx/mail-i18n` keeps working with a newer renderer.
- * Copied in packages/mail/src/renderer.ts: change both.
+ * Copied in packages/mail/src/renderer/manifest.ts: change both.
  */
 export const MANIFEST_FORMAT = 2;
 
@@ -54,7 +54,7 @@ export interface Manifest {
 	readonly emails: Readonly<Record<string, ManifestEmail>>;
 }
 
-// Copied in packages/mail/src/renderer.ts, which reads this manifest: change both.
+// Copied in packages/mail/src/renderer/manifest.ts, which reads this manifest: change both.
 const PLACEHOLDER = /\{\{\s*([a-z][a-zA-Z0-9]*)\s*\}\}/g;
 /** An attribute that holds a URL, its value starting with a placeholder: that placeholder is the whole scheme. */
 const URL_ATTRIBUTE =

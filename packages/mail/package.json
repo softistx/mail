@@ -20,9 +20,9 @@
 			"default": "./dist/index.js"
 		},
 		"./renderer": {
-			"types": "./dist/renderer.d.ts",
-			"import": "./dist/renderer.js",
-			"default": "./dist/renderer.js"
+			"types": "./dist/renderer/index.d.ts",
+			"import": "./dist/renderer/index.js",
+			"default": "./dist/renderer/index.js"
 		},
 		"./brand-color": {
 			"types": "./dist/brand-color/index.d.ts",
@@ -70,7 +70,7 @@
 	"nxgt": {
 		"entrypoints": [
 			"src/index.ts",
-			"src/renderer.ts",
+			"src/renderer/index.ts",
 			"src/conformance/index.ts",
 			"src/telemetry.ts",
 			"src/unsubscribe-token.ts",

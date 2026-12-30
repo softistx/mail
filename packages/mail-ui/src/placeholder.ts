@@ -1,6 +1,6 @@
 /**
  * A `{{ name }}` placeholder of `@softistx/mail-i18n`, as the renderer finds
- * one: copied from packages/mail/src/renderer.ts (PLACEHOLDER), change them
+ * one: copied from packages/mail/src/renderer/fill.ts (PLACEHOLDER), change them
  * together. The one definition in this package: `ui()`'s brand checks and the
  * components (`components/ui.ts`, `optional.vue`) all read it from here, so
  * this file ships beside `components/` (see `files` in package.json).

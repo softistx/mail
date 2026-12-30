@@ -1,0 +1,8 @@
+{
+	"name": "mail",
+	"displayName": "mail",
+	"description": "Use the @softistx mail packages: build localised transactional e-mails on Maizzle and send them through a transport",
+	"author": {
+		"name": "softistx"
+	}
+}

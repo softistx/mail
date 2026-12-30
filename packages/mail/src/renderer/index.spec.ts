@@ -10,10 +10,10 @@ import {
 import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MailRefused } from './errors';
-import { createMailRenderer, MANIFEST_FORMAT } from './renderer';
+import { MailRefused } from '../errors';
+import { createMailRenderer, MANIFEST_FORMAT } from '.';
 
-const built = fileURLToPath(new URL('../test/built', import.meta.url));
+const built = fileURLToPath(new URL('../../test/built', import.meta.url));
 const link = 'https://app.example/verify?token=abc&next=%2F';
 
 describe('createMailRenderer — rendering a build', () => {
@@ -429,7 +429,7 @@ describe('createMailRenderer — a variable with a default (manifest format 2)',
 	// test/built-defaults is a format-2 build, committed beside the format-1
 	// test/built, which stays as written.
 	const builtDefaults = fileURLToPath(
-		new URL('../test/built-defaults', import.meta.url),
+		new URL('../../test/built-defaults', import.meta.url),
 	);
 	let dir = '';
 	afterEach(() => rmSync(dir, { recursive: true, force: true }));

@@ -197,7 +197,7 @@ Every package is `1.x`, and follows the policies of
   does not read). It imports nothing from it.
 - **Internal peers are `workspace:^`**, published as `^1.0.0`, and move to
   the next major together, in one release.
-- **TypeScript peer**: `^6.0.3 || ^7.0.0` for `@softistx/mail`, `-smtp`, `-resend` and `-config`. The Vue template packages (`-i18n`, `-ui`, `-presets`) stay `^6.0.3` until vue-tsc supports TypeScript 7: vue-tsc 3.3.11 and 3.3.13 (last tried 2026-10-14, TypeScript 7.0.2) both fail `bun run typecheck:templates` with `Error [ERR_PACKAGE_PATH_NOT_EXPORTED]: Package subpath './lib/tsc' is not defined by "exports"` (`resolveTscPath` in `vue-tsc/index.js`). Retry on the next vue-tsc release.
+- **TypeScript peer**: `^6.0.3 || ^7.0.0` for `@softistx/mail`, `-smtp`, `-resend` and `-config`. The Vue template packages (`-i18n`, `-ui`, `-presets`) stay `^6.0.3` until vue-tsc supports TypeScript 7: vue-tsc 3.3.11, 3.3.13 (TypeScript 7.0.2) and 3.4.5 (last tried 2026-12-30, TypeScript 7.1.2) all fail `bun run typecheck:templates` with `Error [ERR_PACKAGE_PATH_NOT_EXPORTED]: Package subpath './lib/tsc' is not defined by "exports"` (`resolveTscPath` in `vue-tsc/index.js`). Retry on the next vue-tsc release.
 - **`@softistx/mail-ui` pins vue-tsc exactly** (`3.4.4`): 3.3.14 failed `typecheck:templates` with TS7006 on `emails/details.vue` (softistx/mail#181); 3.4.0 passed (2026-12-05), and 3.4.4 passes (2026-12-22).
 - **Each README names its Node floor**, next to its peers; there is no
   `engines` field. `@softistx/mail`, `-smtp`, `-resend` and `-bumail` run on Node `>=20`;
@@ -272,6 +272,12 @@ built, so the root's `postinstall` runs its `maizzle prepare` and `maizzle
 build` once they are. Generated code under `generated/` or `.maizzle/` is
 never committed.
 
+**`packages/mail-ui/theme.css` is generated and committed**: the sources are
+`theme/*.css` (`tokens`, `dark`, `ogsc`), joined by `bun run theme` in the
+package. It stays in git because `themeCss` reads it in the workspace before
+any build; the build does not rewrite it, so `src/theme-sources.spec.ts` can
+fail on a stale copy. Edit the sources, never `theme.css`.
+
 **A project overrides by name.** Its `components/nx-button.vue` replaces the
 package's `<NxButton>`; its `locales/en.json` overrides a shared message key
 by key; a later plugin overrides an earlier one's config key. The packages'
@@ -282,6 +288,15 @@ A component is Vue code run at build time, once per locale. A value only
 known at send time is a placeholder string there: a component passes it
 through untouched, and never branches or computes on it
 (`v-if="link.startsWith('https:')"` would be decided on `{{ link }}`).
+
+**The Claude Code plugin is `plugins/mail`**: the `use-mail` skill, its
+generated `references/packages.md` and the `mail-upgrade-assistant` agent. It
+points at the README and `docs/` the packages ship and copies none of them, and
+has no `version`. After a change to a package's `exports`, peers, description
+or `docs/`, run `bun run plugins:index`; `scripts/plugin-index.spec.ts` fails
+on a stale index. A new public surface that changes which package to pick also
+changes the skill, in the same pull request. `softistx/plugins` is the
+catalogue that lists it.
 
 ### Rules carried over from nxgt-janus, without discussion
 

@@ -1,0 +1,178 @@
+/*
+ * Dark mode, by client:
+ *
+ * - `prefers-color-scheme` — Apple Mail, iOS Mail, Outlook.com's web app,
+ *   some Android clients: reads it like a browser would.
+ * - `[data-ogsc]` / `[data-ogsb]` — Outlook.com and the Outlook desktop and
+ *   mobile apps: they decide dark mode themselves and mark it on the
+ *   document instead, so `prefers-color-scheme` never fires there. Maizzle's
+ *   purge safelists any selector starting with `[data-ogs`, since no built
+ *   HTML ever carries the attribute for the purge step to match against.
+ * - Gmail (web, iOS, Android) reads neither: every class below is inert
+ *   there, and Gmail always shows the inlined light styles. It cannot be
+ *   targeted from CSS at all — see docs/guide/dark-mode.md.
+ *
+ * `NxLayout` and every component that colours by a token needing one of
+ * these carries the matching class alongside its light one, e.g.
+ * `class="bg-card nx-dark-bg-card"`. Each rule is `!important`: it must win
+ * over the `style` attribute juice inlined from the light utility.
+ */
+@media (prefers-color-scheme: dark) {
+	.nx-dark-bg-paper {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		background-color: var(--color-paper-dark) !important;
+	}
+	.nx-dark-bg-card {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		background-color: var(--color-card-dark) !important;
+	}
+	.nx-dark-bg-background {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		background-color: var(--color-background-dark) !important;
+	}
+	.nx-dark-text-foreground {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		color: var(--color-foreground-dark) !important;
+	}
+	.nx-dark-text-foreground-25 {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		color: var(--color-foreground-25-dark) !important;
+	}
+	.nx-dark-text-card-foreground {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		color: var(--color-card-foreground-dark) !important;
+	}
+	.nx-dark-border-border {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		border-color: var(--color-border-dark) !important;
+	}
+	.nx-dark-bg-muted {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		background-color: var(--color-muted-dark) !important;
+	}
+	.nx-dark-text-muted-foreground {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		color: var(--color-muted-foreground-dark) !important;
+	}
+	.nx-dark-border-muted-foreground {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		border-color: var(--color-muted-foreground-dark) !important;
+	}
+	.nx-dark-border-muted {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		border-color: var(--color-muted-dark) !important;
+	}
+	.nx-dark-bg-primary {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		background-color: var(--color-primary-dark) !important;
+	}
+	.nx-dark-text-primary {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		color: var(--color-primary-dark) !important;
+	}
+	.nx-dark-text-primary-foreground {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		color: var(--color-primary-foreground-dark) !important;
+	}
+	.nx-dark-text-link {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		color: var(--color-link-dark) !important;
+	}
+	.nx-dark-text-info {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		color: var(--color-info-dark) !important;
+	}
+	.nx-dark-border-primary {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		border-color: var(--color-primary-dark) !important;
+	}
+	.nx-dark-bg-primary-15 {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		background-color: var(--color-primary-15-dark) !important;
+	}
+	.nx-dark-bg-primary-20 {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		background-color: var(--color-primary-20-dark) !important;
+	}
+	.nx-dark-border-primary-40 {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		border-color: var(--color-primary-40-dark) !important;
+	}
+	.nx-dark-border-primary-50 {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		border-color: var(--color-primary-50-dark) !important;
+	}
+	.nx-dark-text-primary-text {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		color: var(--color-primary-text-dark) !important;
+	}
+	.nx-dark-hover-bg-link-10:hover {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the light hover rule */
+		background-color: var(--color-link-10-dark) !important;
+	}
+	.nx-dark-hover-bg-info-10:hover {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the light hover rule */
+		background-color: var(--color-info-10-dark) !important;
+	}
+	.nx-dark-bg-kind-security {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		background-color: var(--color-kind-security-dark) !important;
+	}
+	.nx-dark-text-kind-security {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		color: var(--color-kind-security-foreground-dark) !important;
+	}
+	.nx-dark-bg-kind-success {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		background-color: var(--color-kind-success-dark) !important;
+	}
+	.nx-dark-text-kind-success {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		color: var(--color-kind-success-foreground-dark) !important;
+	}
+	.nx-dark-bg-kind-action {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		background-color: var(--color-kind-action-dark) !important;
+	}
+	.nx-dark-text-kind-action {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		color: var(--color-kind-action-foreground-dark) !important;
+	}
+	.nx-dark-text-info-text {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		color: var(--color-info-text-dark) !important;
+	}
+	.nx-dark-text-success-text {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		color: var(--color-success-text-dark) !important;
+	}
+	.nx-dark-text-warning-text {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		color: var(--color-warning-text-dark) !important;
+	}
+	.nx-dark-text-error-text {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		color: var(--color-error-text-dark) !important;
+	}
+	.nx-dark-border-primary-90 {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		border-color: var(--color-primary-90-dark) !important;
+	}
+	.nx-dark-border-l-kind-security {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		border-left-color: var(--color-kind-security-foreground-dark) !important;
+	}
+	.nx-dark-border-r-kind-security {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		border-right-color: var(--color-kind-security-foreground-dark) !important;
+	}
+	/* The logo/figure dark-image toggle: docs/guide/dark-mode.md. */
+	.nx-light-only {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		display: none !important;
+	}
+	.nx-dark-only {
+		/* biome-ignore lint/complexity/noImportantStyles: must beat the inlined light utility's style attribute */
+		display: inline-block !important;
+	}
+}
