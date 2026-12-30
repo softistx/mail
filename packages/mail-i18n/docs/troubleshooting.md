@@ -128,10 +128,10 @@ template `emails/verify-email.vue`, and keys such as `verify-email.title`.
 
 ## Install and types
 
-Resolve as a bundler does (`"moduleResolution": "bundler"`, as Maizzle's jiti
-loader does). Under `nodenext` or `node16`, `tsc` reports `TS2834` inside
-`node_modules/@softistx/i18n-vue/dist/`: that dependency's declarations (0.5.4)
-import without extensions. This package's own declarations no longer do.
+Both bundler resolution (`"moduleResolution": "bundler"`, as Maizzle's jiti
+loader resolves) and `nodenext` are supported. Up to 1.3.6, `nodenext` reported
+`TS2834` inside `node_modules/@softistx/i18n-vue/dist/`: upgrade, so that
+`@softistx/i18n-vue` is 0.5.5 or later.
 
 ### `Cannot find module './generated/mail' or its corresponding type declarations`
 

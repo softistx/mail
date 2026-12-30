@@ -47,7 +47,7 @@
 	},
 	"dependencies": {
 		"@formatjs/icu-messageformat-parser": "3.5.24",
-		"@softistx/i18n-vue": "^0.5.4"
+		"@softistx/i18n-vue": "^0.5.5"
 	},
 	"devDependencies": {
 		"@maizzle/framework": "6.4.6",

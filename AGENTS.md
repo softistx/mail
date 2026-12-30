@@ -321,9 +321,7 @@ catalogue that lists it.
   extension and removes the experimental `.aot.ts` files `dts` also writes;
   `verify:artifacts` refuses a tarball holding one. No declaration maps. The
   type check and the emit are Bun's embedded TypeScript (6.0.3 in Bun 1.5.0),
-  whatever `typescript` is installed. `mail-i18n` and `mail-presets` are the
-  exception under `nodenext`: `@softistx/i18n-vue` 0.5.4, which they depend on,
-  still ships extensionless declarations.
+  whatever `typescript` is installed.
 - **Every package is public on npmjs and nowhere else** (npmjs only: owner,
   2026-11-19; public access since #171's reversal): `publishConfig` is `{ "registry":
   "https://registry.npmjs.org", "access": "public" }`, held by
