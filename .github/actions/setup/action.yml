@@ -24,8 +24,10 @@ runs:
     # Bun's download cache, keyed on the lockfile: an unchanged bun.lock
     # installs from disk, not from the registry. A pull request reads the
     # entry nightly.yml saves on `develop`.
+    # Only on a GitHub-hosted runner: a self-hosted one keeps ~/.bun on its own
+    # disk, and saving it there took the nightly past its 30 minutes (#156).
     - name: Cache Bun's install cache
-      if: inputs.save-cache == 'true'
+      if: inputs.save-cache == 'true' && runner.environment == 'github-hosted'
       uses: actions/cache@v4
       with:
         path: ~/.bun/install/cache
@@ -33,7 +35,7 @@ runs:
         restore-keys: |
           bun-${{ runner.os }}-
     - name: Restore Bun's install cache
-      if: inputs.save-cache != 'true'
+      if: inputs.save-cache != 'true' && runner.environment == 'github-hosted'
       uses: actions/cache/restore@v4
       with:
         path: ~/.bun/install/cache
