@@ -1,0 +1,496 @@
+/*
+ * The @nxgt/material-vue light theme, as Tailwind tokens for an e-mail.
+ *
+ * The colours are material-vue's, in oklch: Maizzle writes each as a hex
+ * value (with a lab() one after it) and leaves no var() in the HTML.
+ *
+ * A mail client cannot be trusted with a colour's alpha, so material-vue's
+ * `bg-primary/15` is `bg-primary-15` here: the colour mixed at 15% over the
+ * background in sRGB — the colour a browser shows for the alpha — into a
+ * plain hex value. Each follows its colour when a project overrides it.
+ *
+ * The 26 tokens `brand.color` sets are colour slots (BRAND_COLOR_TOKENS of
+ * @softistx/mail/brand-color): a slot is a leaf. Never derive a token from one
+ * (`color-mix`, `var()`): `recolor` fills the slots in the built HTML, and a
+ * mix of a slot would be computed from its placeholder. AGENTS.md.
+ */
+@theme {
+	--radius-sm: 6px;
+	--radius-md: 8px;
+	--radius-lg: 10px;
+	--radius-xl: 14px;
+
+	--color-background: oklch(1 0 0);
+	--color-foreground: oklch(0.14 0.036 258.53);
+	--color-card: oklch(1 0 0);
+	--color-card-foreground: oklch(0.129 0.042 264.695);
+	--color-primary: oklch(46% 0.1135 276.35);
+	--color-primary-foreground: oklch(0.984 0.003 247.858);
+	--color-secondary: oklch(56.67% 0.1135 245.65);
+	--color-secondary-foreground: oklch(0.984 0.003 247.858);
+	--color-muted: oklch(0.968 0.007 247.896);
+	--color-muted-foreground: #5f718a; /* 4.62:1 on the page, 4.98:1 on the card; was #62748e (4.42:1 on the page) */
+	--color-accent: oklch(0.9182 0.0077 228.86);
+	--color-accent-foreground: oklch(0.216 0.006 56.043);
+	--color-error: oklch(0.577 0.245 27.325);
+	--color-error-foreground: oklch(0.984 0.003 247.858);
+	--color-success: oklch(0.6 0.118 184.704);
+	--color-success-foreground: oklch(0.984 0.003 247.858);
+	--color-info: oklch(0.48 0.165 254.624);
+	--color-info-foreground: oklch(0.984 0.003 247.858);
+	--color-warning: oklch(0.646 0.222 41.116);
+	--color-warning-foreground: oklch(0.984 0.003 247.858);
+	--color-border: oklch(0.929 0.013 255.508);
+
+	/*
+	 * Primary as text, as material's `text-primary-text`: primary mixed 90%
+	 * with black. Tonal, outlined and link buttons write their label in it.
+	 * `color-primary-hover` is the filled button's hover ground (primary
+	 * mixed 90% with black too, as material's `hover:bg-primary-hover`).
+	 */
+	--color-primary-text: color-mix(in oklab, var(--color-primary) 90%, black);
+	--color-primary-hover: color-mix(in oklab, var(--color-primary) 90%, black);
+	/*
+	 * The same for the four tones, after material's `toneText`
+	 * (button-tones.ts), darkened to 4.5:1 or better for a 14px label on its
+	 * own 15% tint (as modern.spec.ts measures): info 90% with black (6.07:1),
+	 * success 80% (4.54:1), warning 75% (4.82:1), error 80% (5.32:1). Tonal,
+	 * outlined and link buttons and chips write
+	 * their label in them; outlined and link ones have a `-dark` twin below.
+	 */
+	--color-info-text: color-mix(in oklab, var(--color-info) 90%, black);
+	/* The inline link (`NxLink`): the info blue, unless `brand.color` sets it. */
+	--color-link: var(--color-info);
+	--color-link-10: var(--color-info-10);
+	--color-success-text: color-mix(in oklab, var(--color-success) 80%, black);
+	--color-warning-text: color-mix(in oklab, var(--color-warning) 75%, black);
+	--color-error-text: color-mix(in oklab, var(--color-error) 80%, black);
+
+	/*
+	 * The kind badge's ground and glyph (`NxKindBadge`): `warning` fails AA
+	 * at 15%, so each kind has colours of its own, 6.37:1 or better in light
+	 * and 10.39:1 or better in dark. `action` is a blue, so its
+	 * badge stands out from the paper at phone width.
+	 */
+	--color-kind-security: #fef3c7;
+	--color-kind-security-foreground: #92400e;
+	--color-kind-success: #dcfce7;
+	--color-kind-success-foreground: #166534;
+	--color-kind-action: #dbeafe;
+	--color-kind-action-foreground: #1e40af;
+
+	/* The page around the card: material-vue's background-paper. */
+	--color-paper: color-mix(
+		in srgb,
+		var(--color-primary) 5%,
+		var(--color-background)
+	);
+
+	--color-primary-5: color-mix(
+		in srgb,
+		var(--color-primary) 5%,
+		var(--color-background)
+	);
+	--color-primary-10: color-mix(
+		in srgb,
+		var(--color-primary) 10%,
+		var(--color-background)
+	);
+	--color-primary-15: color-mix(
+		in srgb,
+		var(--color-primary) 15%,
+		var(--color-background)
+	);
+	--color-primary-20: color-mix(
+		in srgb,
+		var(--color-primary) 20%,
+		var(--color-background)
+	);
+	--color-primary-25: color-mix(
+		in srgb,
+		var(--color-primary) 25%,
+		var(--color-background)
+	);
+	--color-primary-40: color-mix(
+		in srgb,
+		var(--color-primary) 40%,
+		var(--color-background)
+	);
+	--color-primary-50: color-mix(
+		in srgb,
+		var(--color-primary) 50%,
+		var(--color-background)
+	);
+	--color-primary-90: color-mix(
+		in srgb,
+		var(--color-primary) 90%,
+		var(--color-background)
+	);
+	--color-secondary-5: color-mix(
+		in srgb,
+		var(--color-secondary) 5%,
+		var(--color-background)
+	);
+	--color-secondary-10: color-mix(
+		in srgb,
+		var(--color-secondary) 10%,
+		var(--color-background)
+	);
+	--color-secondary-15: color-mix(
+		in srgb,
+		var(--color-secondary) 15%,
+		var(--color-background)
+	);
+	--color-secondary-20: color-mix(
+		in srgb,
+		var(--color-secondary) 20%,
+		var(--color-background)
+	);
+	--color-secondary-25: color-mix(
+		in srgb,
+		var(--color-secondary) 25%,
+		var(--color-background)
+	);
+	--color-secondary-40: color-mix(
+		in srgb,
+		var(--color-secondary) 40%,
+		var(--color-background)
+	);
+	--color-secondary-50: color-mix(
+		in srgb,
+		var(--color-secondary) 50%,
+		var(--color-background)
+	);
+	--color-secondary-90: color-mix(
+		in srgb,
+		var(--color-secondary) 90%,
+		var(--color-background)
+	);
+	--color-info-5: color-mix(
+		in srgb,
+		var(--color-info) 5%,
+		var(--color-background)
+	);
+	--color-info-10: color-mix(
+		in srgb,
+		var(--color-info) 10%,
+		var(--color-background)
+	);
+	--color-info-15: color-mix(
+		in srgb,
+		var(--color-info) 15%,
+		var(--color-background)
+	);
+	--color-info-20: color-mix(
+		in srgb,
+		var(--color-info) 20%,
+		var(--color-background)
+	);
+	--color-info-25: color-mix(
+		in srgb,
+		var(--color-info) 25%,
+		var(--color-background)
+	);
+	--color-info-40: color-mix(
+		in srgb,
+		var(--color-info) 40%,
+		var(--color-background)
+	);
+	--color-info-50: color-mix(
+		in srgb,
+		var(--color-info) 50%,
+		var(--color-background)
+	);
+	--color-info-90: color-mix(
+		in srgb,
+		var(--color-info) 90%,
+		var(--color-background)
+	);
+	--color-success-5: color-mix(
+		in srgb,
+		var(--color-success) 5%,
+		var(--color-background)
+	);
+	--color-success-10: color-mix(
+		in srgb,
+		var(--color-success) 10%,
+		var(--color-background)
+	);
+	--color-success-15: color-mix(
+		in srgb,
+		var(--color-success) 15%,
+		var(--color-background)
+	);
+	--color-success-20: color-mix(
+		in srgb,
+		var(--color-success) 20%,
+		var(--color-background)
+	);
+	--color-success-25: color-mix(
+		in srgb,
+		var(--color-success) 25%,
+		var(--color-background)
+	);
+	--color-success-40: color-mix(
+		in srgb,
+		var(--color-success) 40%,
+		var(--color-background)
+	);
+	--color-success-50: color-mix(
+		in srgb,
+		var(--color-success) 50%,
+		var(--color-background)
+	);
+	--color-success-90: color-mix(
+		in srgb,
+		var(--color-success) 90%,
+		var(--color-background)
+	);
+	--color-warning-5: color-mix(
+		in srgb,
+		var(--color-warning) 5%,
+		var(--color-background)
+	);
+	--color-warning-10: color-mix(
+		in srgb,
+		var(--color-warning) 10%,
+		var(--color-background)
+	);
+	--color-warning-15: color-mix(
+		in srgb,
+		var(--color-warning) 15%,
+		var(--color-background)
+	);
+	--color-warning-20: color-mix(
+		in srgb,
+		var(--color-warning) 20%,
+		var(--color-background)
+	);
+	--color-warning-25: color-mix(
+		in srgb,
+		var(--color-warning) 25%,
+		var(--color-background)
+	);
+	--color-warning-40: color-mix(
+		in srgb,
+		var(--color-warning) 40%,
+		var(--color-background)
+	);
+	--color-warning-50: color-mix(
+		in srgb,
+		var(--color-warning) 50%,
+		var(--color-background)
+	);
+	--color-warning-90: color-mix(
+		in srgb,
+		var(--color-warning) 90%,
+		var(--color-background)
+	);
+	--color-error-5: color-mix(
+		in srgb,
+		var(--color-error) 5%,
+		var(--color-background)
+	);
+	--color-error-10: color-mix(
+		in srgb,
+		var(--color-error) 10%,
+		var(--color-background)
+	);
+	--color-error-15: color-mix(
+		in srgb,
+		var(--color-error) 15%,
+		var(--color-background)
+	);
+	--color-error-20: color-mix(
+		in srgb,
+		var(--color-error) 20%,
+		var(--color-background)
+	);
+	--color-error-25: color-mix(
+		in srgb,
+		var(--color-error) 25%,
+		var(--color-background)
+	);
+	--color-error-40: color-mix(
+		in srgb,
+		var(--color-error) 40%,
+		var(--color-background)
+	);
+	--color-error-50: color-mix(
+		in srgb,
+		var(--color-error) 50%,
+		var(--color-background)
+	);
+	--color-error-90: color-mix(
+		in srgb,
+		var(--color-error) 90%,
+		var(--color-background)
+	);
+	--color-foreground-5: color-mix(
+		in srgb,
+		var(--color-foreground) 5%,
+		var(--color-background)
+	);
+	--color-foreground-10: color-mix(
+		in srgb,
+		var(--color-foreground) 10%,
+		var(--color-background)
+	);
+	--color-foreground-15: color-mix(
+		in srgb,
+		var(--color-foreground) 15%,
+		var(--color-background)
+	);
+	--color-foreground-20: color-mix(
+		in srgb,
+		var(--color-foreground) 20%,
+		var(--color-background)
+	);
+	--color-foreground-25: color-mix(
+		in srgb,
+		var(--color-foreground) 25%,
+		var(--color-background)
+	);
+	--color-foreground-40: color-mix(
+		in srgb,
+		var(--color-foreground) 40%,
+		var(--color-background)
+	);
+	--color-foreground-50: color-mix(
+		in srgb,
+		var(--color-foreground) 50%,
+		var(--color-background)
+	);
+	--color-foreground-90: color-mix(
+		in srgb,
+		var(--color-foreground) 90%,
+		var(--color-background)
+	);
+
+	/*
+	 * material-vue's `.dark` class recolours only background, foreground,
+	 * card, card-foreground, accent, accent-foreground and border — secondary,
+	 * muted, success, info, warning and error keep the same value in both
+	 * modes there, so they carry no `-dark` token here either. `theme`
+	 * overrides one of these the same way it overrides a light token —
+	 * `'color-background-dark': '#0b1220'` — so a project can replace the
+	 * shipped dark palette without a different option shape.
+	 *
+	 * `primary`, `muted` and `info` are the three exceptions: `primary` keeps
+	 * material-vue's behaviour (the same value in both modes) **by default**
+	 * — its `-dark` and `-foreground-dark` twins default to their light value
+	 * below, so a project that never sets them sees no change; `muted` has its
+	 * own dark pair (below) — but, unlike
+	 * the rest of this group, a project may give either a dark value of its
+	 * own. A brand whose primary is near-black (`#27272a`) would otherwise
+	 * melt into the dark card (`color-card-dark`, `oklch(0.208 0.042
+	 * 265.755)`); a project that darkens its own `color-card-dark` may want a
+	 * `color-muted-dark` that still reads as a step above it, the way
+	 * `#1e293b` does against a `#0f172b` card (1.22:1 — a visible step, not a
+	 * contrast pair) with `color-muted-foreground-dark: #e2e8f0` at 11.87:1
+	 * over it. `info` is the third: `NxLink`'s `text-info` is `#005bb4` in
+	 * light (6.66:1 on the card, 6.17:1 on the page) and `color-info-dark`
+	 * `#54a2ff` in dark (6.78:1 on the dark card), both over WCAG AA's 4.5:1.
+	 * A project that sets `color-info` sets `color-info-dark` with it, and
+	 * `color-info-foreground-dark` for text on an info-coloured ground:
+	 * see docs/guide/dark-mode.md.
+	 */
+	--color-background-dark: oklch(0.14 0.036 258.53);
+	--color-foreground-dark: oklch(0.984 0.003 247.858);
+	--color-card-dark: oklch(0.208 0.042 265.755);
+	--color-card-foreground-dark: oklch(0.984 0.003 247.858);
+	--color-accent-dark: oklch(0.268 0.007 34.298);
+	--color-accent-foreground-dark: oklch(0.985 0.001 106.423);
+	--color-primary-dark: var(--color-primary);
+	--color-primary-foreground-dark: var(--color-primary-foreground);
+	/*
+	 * A step above the dark card (1.22:1, a visible step) with light digits on
+	 * it: 9.85:1 for `#cbd5e1` on `#1e293b`, 12:1 on the card. Left to
+	 * default to the light slate, the code box was a near-white slab in dark.
+	 */
+	--color-muted-dark: #1e293b;
+	--color-muted-foreground-dark: #cbd5e1;
+	--color-info-dark: oklch(0.707 0.165 254.62);
+	--color-link-dark: var(--color-info-dark);
+	--color-link-10-dark: var(--color-info-10-dark);
+	--color-info-foreground-dark: var(--color-info-foreground);
+	/* material-vue's dark border is white at 10% alpha: mixed solid, as light's tints are. */
+	--color-border-dark: color-mix(
+		in srgb,
+		white 10%,
+		var(--color-background-dark)
+	);
+	/*
+	 * Always the *light* primary — never `--color-primary-dark` — so a
+	 * project that sets a dark primary (for a readable button or tint) never
+	 * moves the page ground under it: `paper` stays the brand hue at 5% over
+	 * the dark background, exactly as it was before `color-primary-dark`
+	 * existed. Mixing the dark one instead let a near-white
+	 * `color-primary-dark` (chosen for a readable button) wash `paper`
+	 * towards white too, down to ~1.02:1 against `color-card-dark` — worse
+	 * than the ~1.09:1 here — and unrelated to the brand: docs/guide/dark-mode.md.
+	 */
+	--color-paper-dark: color-mix(
+		in srgb,
+		var(--color-primary) 5%,
+		var(--color-background-dark)
+	);
+	/* The one foreground tint a component uses (rating.vue's empty star). */
+	--color-foreground-25-dark: color-mix(
+		in srgb,
+		var(--color-foreground-dark) 25%,
+		var(--color-background-dark)
+	);
+	/*
+	 * The primary tints a button, chip, progress bar or timeline dot paints at
+	 * partial strength (15, 20, 40, 50, and 90 for an outlined button's line). Each defaults to its own light tint — not a mix of
+	 * `color-primary-dark` over `color-background-dark` — because that light
+	 * tint is already mixed over the *light* background: recomputing it
+	 * against the dark one would change it even while `color-primary-dark` is
+	 * still unset, which the plain full-strength tokens above never do.
+	 *
+	 * A project that *does* set `color-primary-dark` gets these four
+	 * recomputed against the dark background instead — `theme.ts`'s
+	 * `themeCss` adds the four lines below as further overrides, since only
+	 * it knows the option was set; plain CSS has no such condition. Left at
+	 * the tokens' plain default (aliasing the light tint) as this file
+	 * declares them, `color-primary-15-dark` stayed a near-white `bg-primary`
+	 * lightened further, under `color-primary-dark` text that is *also*
+	 * near-white: 1.28:1, unreadable. The same percentages as the light
+	 * tints hold at 4.5:1 and above for the tonal chip's text and 3:1 and
+	 * above for the outlined border, over a near-white `color-primary-dark`:
+	 * docs/guide/dark-mode.md.
+	 */
+	--color-primary-text-dark: var(--color-primary-dark);
+	/* The tones' label in dark: the colour itself, which reads on the dark card. */
+	--color-info-text-dark: var(--color-info-dark);
+	--color-success-text-dark: var(--color-success);
+	--color-warning-text-dark: var(--color-warning);
+	/* Lighter than the colour: error itself is 3.75:1 on the dark card. */
+	--color-error-text-dark: oklch(0.7 0.19 27.325);
+	--color-info-10-dark: color-mix(
+		in srgb,
+		var(--color-info-dark) 10%,
+		var(--color-background-dark)
+	);
+	--color-kind-security-dark: #451a03;
+	--color-kind-security-foreground-dark: #fcd34d;
+	--color-kind-success-dark: #052e16;
+	--color-kind-success-foreground-dark: #86efac;
+	--color-kind-action-dark: #172554;
+	--color-kind-action-foreground-dark: #93c5fd;
+	--color-primary-15-dark: var(--color-primary-15);
+	--color-primary-20-dark: var(--color-primary-20);
+	--color-primary-40-dark: var(--color-primary-40);
+	--color-primary-50-dark: var(--color-primary-50);
+	--color-primary-90-dark: var(--color-primary-90);
+}
+
+/*
+ * The web-facing half of the spec (Outlook.com, Gmail's own webmail):
+ * `<html>` gets it inlined as a plain style, since `:root` is not an element
+ * juice can attach one to.
+ */
+html {
+	color-scheme: light dark;
+}

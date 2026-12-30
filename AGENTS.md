@@ -272,6 +272,12 @@ built, so the root's `postinstall` runs its `maizzle prepare` and `maizzle
 build` once they are. Generated code under `generated/` or `.maizzle/` is
 never committed.
 
+**`packages/mail-ui/theme.css` is generated and committed**: the sources are
+`theme/*.css` (`tokens`, `dark`, `ogsc`), joined by `bun run theme` in the
+package. It stays in git because `themeCss` reads it in the workspace before
+any build; the build does not rewrite it, so `src/theme-sources.spec.ts` can
+fail on a stale copy. Edit the sources, never `theme.css`.
+
 **A project overrides by name.** Its `components/nx-button.vue` replaces the
 package's `<NxButton>`; its `locales/en.json` overrides a shared message key
 by key; a later plugin overrides an earlier one's config key. The packages'
