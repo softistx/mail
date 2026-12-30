@@ -1,5 +1,17 @@
 # @nxgt/mail-i18n
 
+## 1.3.6
+
+### Patch Changes
+
+- [#232](https://github.com/softistx/mail/pull/232) [`85b3ace`](https://github.com/softistx/mail/commit/85b3ace7699170a458b8ff5eb6d3aaed531ded63) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Declaration files are now written by Bun, and declaration maps (`.d.ts.map`) no longer ship; the API does not change. Their relative imports carry a `.js` extension. `moduleResolution: "nodenext"` still fails on the `@softistx/i18n-vue` dependency (0.5.4), so keep `"bundler"` for these two packages.
+
+- [#231](https://github.com/softistx/mail/pull/231) [`1310a35`](https://github.com/softistx/mail/commit/1310a3560137307044ddb0a536af387e34044e58) Thanks [@SteveGT96](https://github.com/SteveGT96)! - `@formatjs/icu-messageformat-parser` moves to 3.5.24. Nothing to change in an application.
+
+- [#230](https://github.com/softistx/mail/pull/230) [`d9b74ae`](https://github.com/softistx/mail/commit/d9b74aec0bbd7075f12534e2c807a61ee52811f6) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Internal refactor of the i18n plugin's build hooks. No behaviour change.
+- Updated dependencies [[`85b3ace`](https://github.com/softistx/mail/commit/85b3ace7699170a458b8ff5eb6d3aaed531ded63)]:
+  - @softistx/mail-config@1.2.4
+
 ## 1.3.5
 
 ### Patch Changes

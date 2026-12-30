@@ -1,5 +1,17 @@
 # @nxgt/mail-presets
 
+## 1.8.5
+
+### Patch Changes
+
+- [#232](https://github.com/softistx/mail/pull/232) [`85b3ace`](https://github.com/softistx/mail/commit/85b3ace7699170a458b8ff5eb6d3aaed531ded63) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Declaration files are now written by Bun, and declaration maps (`.d.ts.map`) no longer ship; the API does not change. Their relative imports carry a `.js` extension. `moduleResolution: "nodenext"` still fails on the `@softistx/i18n-vue` dependency (0.5.4), so keep `"bundler"` for these two packages.
+
+- [#231](https://github.com/softistx/mail/pull/231) [`1310a35`](https://github.com/softistx/mail/commit/1310a3560137307044ddb0a536af387e34044e58) Thanks [@SteveGT96](https://github.com/SteveGT96)! - The built HTML in `samples/` is regenerated with `@maizzle/framework` 6.4.6: border declarations come in another order and an alert's accent bar is one `border-width` shorthand. The mails look the same.
+- Updated dependencies [[`85b3ace`](https://github.com/softistx/mail/commit/85b3ace7699170a458b8ff5eb6d3aaed531ded63), [`85b3ace`](https://github.com/softistx/mail/commit/85b3ace7699170a458b8ff5eb6d3aaed531ded63), [`d9b74ae`](https://github.com/softistx/mail/commit/d9b74aec0bbd7075f12534e2c807a61ee52811f6), [`1310a35`](https://github.com/softistx/mail/commit/1310a3560137307044ddb0a536af387e34044e58), [`d9b74ae`](https://github.com/softistx/mail/commit/d9b74aec0bbd7075f12534e2c807a61ee52811f6), [`d9b74ae`](https://github.com/softistx/mail/commit/d9b74aec0bbd7075f12534e2c807a61ee52811f6)]:
+  - @softistx/mail-i18n@1.3.6
+  - @softistx/mail@1.8.3
+  - @softistx/mail-ui@1.5.4
+
 ## 1.8.4
 
 ### Patch Changes
