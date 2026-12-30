@@ -390,7 +390,9 @@ describe('the modern look: material buttons, links and the kind badge', () => {
 
 	test('lays the page and the card out as material does a card', () => {
 		expect(html).toContain('padding: 40px 16px;');
-		expect(html).toContain('border-radius: 14px; border-color: #e2e8f0;');
+		expect(html).toContain(
+			'border-radius: 14px; border-width: 1px; border-style: solid; border-color: #e2e8f0;',
+		);
 		expect(html).toContain(
 			'box-shadow: 0 0 rgba(0, 0, 0, 0), 0 0 rgba(0, 0, 0, 0), 0 0 rgba(0, 0, 0, 0), 0 0 rgba(0, 0, 0, 0), 0 1px 2px rgba(0, 0, 0, .05);',
 		);

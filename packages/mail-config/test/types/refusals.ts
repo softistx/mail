@@ -1,7 +1,7 @@
 /**
  * What `@softistx/mail-config` refuses at COMPILE time.
  *
- * Checked by `tsc --noEmit`, never run. Every `@ts-expect-error` here is a
+ * Checked by `bun check`, never run. Every `@ts-expect-error` here is a
  * refusal that stops holding the moment the directive goes unused — so a
  * refusal that quietly weakens fails the typecheck instead of passing
  * unnoticed. The count is in the README; a count that goes down is a

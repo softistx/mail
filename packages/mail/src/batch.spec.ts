@@ -59,12 +59,12 @@ describe('sendBatch, the fallback path — a Mailer with no sendBatch of its own
 		);
 	});
 
-	it('refuses messages that is not an array, and a mailer that is not a Mailer', () => {
+	it('refuses messages that is not an array, and a mailer that is not a Mailer', async () => {
 		const mailer = createMemoryMailer();
-		expect(sendBatch(mailer, 'x' as unknown as MailMessage[])).rejects.toThrow(
-			TypeError,
-		);
-		expect(sendBatch({} as Mailer, [])).rejects.toThrow(TypeError);
+		await expect(
+			sendBatch(mailer, 'x' as unknown as MailMessage[]),
+		).rejects.toThrow(TypeError);
+		await expect(sendBatch({} as Mailer, [])).rejects.toThrow(TypeError);
 	});
 
 	it('answers an empty array for an empty batch, without calling send', async () => {

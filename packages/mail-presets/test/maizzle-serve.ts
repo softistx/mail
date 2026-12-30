@@ -23,7 +23,7 @@ const READY = '/__maizzle/templates';
 function freePort(): number {
 	const probe = Bun.serve({ port: 0, fetch: () => new Response() });
 	const port = probe.port;
-	probe.stop(true);
+	void probe.stop(true);
 	if (port === undefined) {
 		throw new Error('maizzle-serve: the system handed out no port');
 	}

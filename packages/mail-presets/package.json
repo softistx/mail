@@ -42,13 +42,13 @@
 	"scripts": {
 		"build": "bun run ../../build.ts",
 		"test": "bun test src",
-		"typecheck": "tsc --noEmit && bun run typecheck:templates",
+		"typecheck": "bun check --no-script && bun run typecheck:templates",
 		"typecheck:templates": "bun run prepare:templates && cd test/fixture && vue-tsc -p tsconfig.json",
 		"prepare:templates": "cd test/fixture && maizzle prepare",
 		"samples": "bun run scripts/samples.ts"
 	},
 	"devDependencies": {
-		"@maizzle/framework": "6.4.5",
+		"@maizzle/framework": "6.4.6",
 		"@maizzle/tailwindcss": "1.5.6",
 		"@softistx/mail": "workspace:*",
 		"@softistx/mail-config": "workspace:*",
@@ -56,7 +56,7 @@
 		"@softistx/mail-ui": "workspace:*",
 		"@types/bun": "^1.5.0",
 		"vue": "3.5.48",
-		"vue-tsc": "^3.4.4"
+		"vue-tsc": "^3.4.5"
 	},
 	"peerDependencies": {
 		"@maizzle/framework": "^6.1.7",
