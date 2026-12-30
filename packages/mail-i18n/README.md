@@ -39,9 +39,8 @@ Peers:
 - `@softistx/mail-config`, required — the i18n plugin is a plugin for its
   `defineMailConfig`. It needs `@maizzle/tailwindcss` (`^1.5.6`) **as a direct
   dependency of your project**; see [Setup](#setup).
-- `typescript` (6), required. Use bundler resolution
-  (`"moduleResolution": "bundler"`): under `nodenext` the declarations of the
-  `@softistx/i18n-vue` dependency (0.5.4) do not resolve yet.
+- `typescript` (6), required. Both bundler resolution
+  (`"moduleResolution": "bundler"`) and `nodenext` are supported.
 - `vue` (`^3.5`), **optional** — Maizzle already brings it. List it in your
   own `package.json` when you want `t`, `locale`, `dir` and `placeholder`
   typed in templates ([Editor and type checking](#editor-and-type-checking)).

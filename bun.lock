@@ -85,7 +85,7 @@
       "version": "1.3.6",
       "dependencies": {
         "@formatjs/icu-messageformat-parser": "3.5.24",
-        "@softistx/i18n-vue": "^0.5.4",
+        "@softistx/i18n-vue": "^0.5.5",
       },
       "devDependencies": {
         "@maizzle/framework": "6.4.6",
@@ -413,7 +413,7 @@
 
     "@shikijs/vscode-textmate": ["@shikijs/vscode-textmate@10.1.0", "", {}, "sha512-cVBuhDQjBZaNMTwBquYfPydrUP+E3hE6oYGasx8h6ZrODIM7/r+gxLDXdd66oszbrggZHEntdE6j+5gYIVyMWQ=="],
 
-    "@softistx/i18n-vue": ["@softistx/i18n-vue@0.5.4", "", { "dependencies": { "@formatjs/icu-messageformat-parser": "3.5.23", "intl-messageformat": "12.2.2" }, "peerDependencies": { "@nuxt/kit": "^4.0.0", "nuxt": "^4.0.0", "typescript": "^6.0.3 || ^7.0.0", "vite": ">=5.0.0", "vue": "^3.5.0" }, "optionalPeers": ["@nuxt/kit", "nuxt", "vite"] }, "sha512-K9xpDHe+nTGY08p5qyTrH9B0KwanNKn2yzQ7s4CNEUEBACsqCq7eMFpUE685fGsyv7EOh8iRbCmxidCTWVfERQ=="],
+    "@softistx/i18n-vue": ["@softistx/i18n-vue@0.5.5", "", { "dependencies": { "@formatjs/icu-messageformat-parser": "3.5.23", "intl-messageformat": "12.2.2" }, "peerDependencies": { "@nuxt/kit": "^4.0.0", "nuxt": "^4.0.0", "typescript": "^6.0.3 || ^7.0.0", "vite": ">=5.0.0", "vue": "^3.5.0" }, "optionalPeers": ["@nuxt/kit", "nuxt", "vite"] }, "sha512-9xix45bVNMoRjkTbt3htfiUSXTyAQoG6y67P14RgBI74+beoCN0npr2kuoeTdCz4eH+Wla/wXJahKV5adiQ1lQ=="],
 
     "@softistx/mail": ["@softistx/mail@workspace:packages/mail"],
 

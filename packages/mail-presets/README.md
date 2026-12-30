@@ -70,9 +70,8 @@ Peers, all required:
   latter as a direct dependency of your project (see its
   [Setup](https://github.com/softistx/mail/blob/develop/packages/mail-ui/README.md#setup)).
 - `vue` (`^3.5`) — the templates are Vue single-file components.
-- `typescript` (6). Use bundler resolution
-  (`"moduleResolution": "bundler"`): under `nodenext` the declarations of the
-  `@softistx/i18n-vue` dependency (0.5.4) do not resolve yet.
+- `typescript` (6). Both bundler resolution
+  (`"moduleResolution": "bundler"`) and `nodenext` are supported.
 
 Runs wherever `maizzle build` does: Node `^22.22.3`, `^24.15.0` or `>=26` — the
 range Maizzle 6's own dependencies require — or Bun. CI runs the tests on
