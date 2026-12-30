@@ -478,30 +478,26 @@ peers or floors matrix; one added later is a job of its own that sets
 `save-cache: 'false'` on `.github/actions/setup` and never saves. `publish.yml` runs
 `verify:artifacts` before it publishes (timeout 60 minutes).
 
-**`tsc --noEmit` stays in the packages' `typecheck`; `bun check` was tried and
-rejected** (Bun 1.4.3, measured 2026-10-14; `bun check` is Bun's built-in checker,
-there is no `bun tsc`). It is about 10x faster (median of 3, warm: tsc 0.4 to
-0.95 s per package, `bun check` 0.05 to 0.09 s) and matched tsc on seven seeded
-errors (`exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`,
-`verbatimModuleSyntax`, `noImplicitAny`, a missing module), but it is **not
-identical**: in `packages/mail-presets`, `bun check` reports TS2883 on
-`test/types/refusals.ts:16` ("The inferred type of 'plugin' cannot be named
-without a reference to 'MailPlugin' from
-'@softistx/mail-ui/node_modules/@softistx/mail-config'"), every run, where tsc 6.0.3
-reports nothing. Retry on the next Bun release. Traps, for whoever retries:
-- A `package.json` `check` script shadows the builtin (the root's `check` is
-  biome), and the lookup walks up to the root, so `bun check -p scripts`,
-  `--cwd` and `bun --bun check` all run biome from anywhere inside the
-  repository; a package with no `check` script of its own reaches the builtin.
-- `bun check` uses Bun's own bundled TypeScript (6.0.3 in Bun 1.4.3), not the
-  repository's `typescript` devDependency: a check against the TypeScript 7 peer
-  must run `tsc`.
-- `bun check` has no emit: `build.ts` needs `tsc --emitDeclarationOnly`
-  whatever happens, and vue-tsc stays for the templates.
+**`bun check --no-script` is the typecheck** (Bun 1.5.0), in every `typecheck`
+script and in CI. Bun 1.4.3 reported a TS2883 in `packages/mail-presets` that tsc
+did not; with Bun 1.5.0 (measured 2026-12-30) both report 0 errors in the eight
+packages, `scripts/` and `examples/starter`, and the same error when one is
+planted. Traps:
+- The root has a `check` script (biome), which shadows the built-in from anywhere
+  inside the repository: always pass `--no-script`.
+- `bun check` uses Bun's own bundled TypeScript, not the repository's
+  `typescript` devDependency: a check against the TypeScript 7 peer must run
+  `tsc`.
+- `bun check` has no emit: `build.ts` still takes the declarations from `tsc
+  --emitDeclarationOnly`, and vue-tsc stays for the templates.
 - Piped output is `file(line,col): error TSxxxx` lines plus a summary; add
-  `--all` to avoid grouping identical errors above 50. Exit code 1 where tsc
-  gives 2.
+  `--all` to avoid grouping identical errors above 50.
 
+**`bun run lint` also refuses a promise nobody awaits** (`lint:promises`, the rule
+`no-floating-promises`; `test/types/` is left out, its calls are never run).
+Since Bun 1.5 `.resolves`, `.rejects` and an async `toThrow()` return a promise:
+without `await` the assertion can fail after its test has passed. Await it;
+`void` only for a call meant to run on its own.
 
 `bun run previews` builds the packages, rewrites mail-presets' `samples/`, then
 rewrites the PNGs the READMEs show (`mail-presets/previews/`,

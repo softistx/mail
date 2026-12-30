@@ -11,11 +11,12 @@
 		"postinstall": "bun run scripts/postinstall.ts",
 		"editor": "bun run build && bun run --filter './packages/*' --filter './examples/*' prepare:templates",
 		"typecheck": "bun run typecheck:scripts && bun run --filter './packages/*' --filter './examples/*' typecheck",
-		"typecheck:scripts": "tsc --noEmit -p scripts/tsconfig.json",
+		"typecheck:scripts": "bun check --no-script -p scripts/tsconfig.json",
 		"test": "bun run --filter './packages/*' test && bun test ./scripts/",
 		"check": "biome check",
 		"format": "biome format",
-		"lint": "biome lint",
+		"lint": "biome lint && bun run lint:promises",
+		"lint:promises": "bun lint --no-script -A all -D @typescript-eslint/no-floating-promises --rule 'bun:test/*: off' --ignore-pattern '**/test/types/**'",
 		"changeset": "changeset",
 		"changeset:version": "changeset version && bun install --lockfile-only",
 		"changeset:publish": "bun run build && bun run verify:artifacts && bun run scripts/publish.ts",
@@ -36,7 +37,7 @@
 		"@softistx/mail-resend": "workspace:*",
 		"@softistx/mail-smtp": "workspace:*",
 		"@types/bun": "^1.5.0",
-		"nodemailer": "^11.2.0",
+		"nodemailer": "^11.4.1",
 		"typescript": "~6.0.3"
 	},
 	"overrides": {

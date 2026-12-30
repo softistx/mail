@@ -580,7 +580,7 @@ describe('a project built with the ui plugin', () => {
 		// Two indicators: the active card's, and the md card's; none for with-indicator false.
 		expect(
 			html.match(
-				/border-radius: 9999px; (border-color: #485096|border: 1px solid #5f718a);/g,
+				/border-radius: 9999px; (border-width: 1px; border-style: solid; border-color: #485096|border: 1px solid #5f718a);/g,
 			),
 		).toHaveLength(2);
 		// The md card's icon above its title.
@@ -684,7 +684,7 @@ describe('a project built with the ui plugin', () => {
 			/font-size: 10px;[^>]*color: #5f718a;[^>]*$/,
 		);
 		expect(chip('Review')).toContain(
-			'border-color: #485096; border-style: solid; border-width: 1px;',
+			'border-width: 1px; border-style: solid; border-color: #485096;',
 		);
 		expect(await read('dist/en/details.txt')).toStartWith(
 			'Your booking at Acme Labs\n\nhttps://acme.example\n\nYour booking\n\n{{ time }}\n\nOnboarding call\n\nTeam offsite\n\n14:00\n\nReview',
@@ -1281,11 +1281,11 @@ describe('a right-to-left locale', () => {
 	test("mirrors an alert's accent bar and icon padding", async () => {
 		const ar = await Bun.file(`${root}/dist/ar/welcome.html`).text();
 		const en = await Bun.file(`${root}/dist/en/welcome.html`).text();
-		expect(ar).toContain('border-right-style: solid; border-right-width: 8px');
+		expect(ar).toContain('border-style: solid; border-width: 0 8px 0 0;');
 		expect(ar).toContain(
 			'padding-left: 8px; vertical-align: top; color: #e40014',
 		);
-		expect(en).toContain('border-left-style: solid; border-left-width: 8px');
+		expect(en).toContain('border-style: solid; border-width: 0 0 0 8px;');
 		expect(en).toContain(
 			'padding-right: 8px; vertical-align: top; color: #e40014',
 		);

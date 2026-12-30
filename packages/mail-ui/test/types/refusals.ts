@@ -1,7 +1,7 @@
 /**
  * What `@softistx/mail-ui` refuses at COMPILE time.
  *
- * Checked by `tsc --noEmit`, never run. Every `@ts-expect-error` here is a
+ * Checked by `bun check`, never run. Every `@ts-expect-error` here is a
  * refusal that stops holding the moment the directive goes unused. The
  * calls that **must keep compiling** are here too, unmarked.
  *

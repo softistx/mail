@@ -41,16 +41,16 @@
 	"scripts": {
 		"build": "bun run ../../build.ts",
 		"test": "bun test src",
-		"typecheck": "tsc --noEmit"
+		"typecheck": "bun check --no-script"
 	},
 	"devDependencies": {
 		"@softistx/mail": "workspace:*",
 		"@types/bun": "^1.5.0",
 		"@types/mailparser": "^3.10.0",
 		"@types/smtp-server": "^3.5.13",
-		"mailparser": "^3.15.12",
-		"nodemailer": "^11.2.0",
-		"smtp-server": "^3.23.2"
+		"mailparser": "^3.15.17",
+		"nodemailer": "^11.4.1",
+		"smtp-server": "^3.23.5"
 	},
 	"peerDependencies": {
 		"@softistx/mail": "workspace:^",
