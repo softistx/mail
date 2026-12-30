@@ -63,7 +63,7 @@ just today's state.
 `refusesAttachmentPath`, `refusesWithoutTheValue`), 3 `failure`
 (`outage`, `refusal`, `recovers`), 2 `batch` (`deliversEach`,
 `refusalPerMessage`). Manifest format is **1**, unchanged since the format
-was introduced (`MANIFEST_FORMAT` in `src/renderer.ts` and, identically, in
+was introduced (`MANIFEST_FORMAT` in `src/renderer/manifest.ts` and, identically, in
 `@softistx/mail-i18n`'s `src/manifest.ts`). Type safety: 31 `@ts-expect-error`
 refusals measured in `test/types/refusals.ts`.
 

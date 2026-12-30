@@ -173,10 +173,92 @@ function checkOptions(options: I18nOptions): void {
 	checkTemplates(options.templates);
 }
 
+const fallbackLocaleOf = (options: I18nOptions) =>
+	options.fallbackLocale ?? (options.locales[0] as string);
+
+/** What the two build events need, resolved once from the options. */
+interface Build {
+	readonly options: I18nOptions;
+	readonly cwd: string;
+	readonly layout: Layout;
+	readonly emailsName: string;
+	readonly wrappersDir: string;
+	readonly defaultsDir: string;
+	readonly messages: ReadonlyMap<string, Messages>;
+	readonly reference: Messages;
+}
+
+/** Gives the wrapper being rendered its `t`, `locale` and `placeholder`. */
+function templateRenderer(
+	build: Build,
+): NonNullable<MailPlugin['beforeRender']> {
+	const { cwd, layout, emailsName, wrappersDir, defaultsDir } = build;
+	const { messages, reference } = build;
+	const { locales } = build.options;
+	const format = createFormatter('i18n');
+	return ({ config, template }) => {
+		const path = relative(
+			wrappersDir,
+			join(template.path.dir, template.path.name),
+		)
+			.split(sep)
+			.join('/');
+		const entry = parseEntry(path, layout, locales);
+		if (entry === null) {
+			throw new Error(
+				`i18n: ${relative(cwd, join(template.path.dir, template.path.base))} is not built through the i18n plugin — leave content to it, and put templates in ${emailsName}/`,
+			);
+		}
+		const onDefault = recordDefaults(defaultsDir, path);
+		config.vue ??= {};
+		config.vue.globalProperties = {
+			...config.vue.globalProperties,
+			...templateProperties({
+				...entry,
+				dir: localeDirection(entry.locale),
+				messages: messages.get(entry.locale) as Messages,
+				reference,
+				format,
+				onDefault,
+			}),
+		};
+	};
+}
+
+/** Writes the manifest of what was built, and the renderer's types. */
+function manifestWriter(build: Build): NonNullable<MailPlugin['afterBuild']> {
+	const { options, cwd, layout, defaultsDir, messages } = build;
+	return ({ files, config }) => {
+		const outputDir = resolve(cwd, config.output?.path ?? 'dist');
+		const manifest = buildManifest({
+			files,
+			outputDir,
+			htmlExtension: config.output?.extension ?? 'html',
+			layout,
+			locales: options.locales,
+			fallbackLocale: fallbackLocaleOf(options),
+			messages,
+			defaultsDir,
+		});
+		writeFileSync(
+			join(outputDir, MANIFEST_FILE),
+			`${JSON.stringify(manifest, null, '\t')}\n`,
+		);
+		const typesFile = options.rendererTypes ?? RENDERER_TYPES_FILE;
+		if (typesFile !== false) {
+			writeRendererTypes(
+				resolve(cwd, typesFile),
+				typesFile,
+				rendererTypes(manifest),
+			);
+		}
+	};
+}
+
 /** Builds the plugin once its catalogues — from `dir` or from `messages` — are read. */
 function buildPlugin(options: I18nOptions, own: ReadCatalogues): MailPlugin {
 	const { locales } = options;
-	const fallbackLocale = options.fallbackLocale ?? (locales[0] as string);
+	const fallbackLocale = fallbackLocaleOf(options);
 	const layout = options.layout ?? 'nested';
 	const dirName = options.dir ?? 'locales';
 	const emailsName = options.emails ?? 'emails';
@@ -191,7 +273,16 @@ function buildPlugin(options: I18nOptions, own: ReadCatalogues): MailPlugin {
 		fallbackLocale,
 	);
 	const reference = messages.get(fallbackLocale) as Messages;
-	const format = createFormatter('i18n');
+	const build: Build = {
+		options,
+		cwd,
+		layout,
+		emailsName,
+		wrappersDir,
+		defaultsDir,
+		messages,
+		reference,
+	};
 	const regenerate = () =>
 		writeWrappers({
 			folders: templateFolders(
@@ -223,58 +314,8 @@ function buildPlugin(options: I18nOptions, own: ReadCatalogues): MailPlugin {
 			? {}
 			: { server: { watch: [`${dirName}/**`] } }),
 		vite: { plugins: [watchTemplates(emailsDir, regenerate)] },
-		beforeRender({ config, template }) {
-			const path = relative(
-				wrappersDir,
-				join(template.path.dir, template.path.name),
-			)
-				.split(sep)
-				.join('/');
-			const entry = parseEntry(path, layout, locales);
-			if (entry === null) {
-				throw new Error(
-					`i18n: ${relative(cwd, join(template.path.dir, template.path.base))} is not built through the i18n plugin — leave content to it, and put templates in ${emailsName}/`,
-				);
-			}
-			const onDefault = recordDefaults(defaultsDir, path);
-			config.vue ??= {};
-			config.vue.globalProperties = {
-				...config.vue.globalProperties,
-				...templateProperties({
-					...entry,
-					dir: localeDirection(entry.locale),
-					messages: messages.get(entry.locale) as Messages,
-					reference,
-					format,
-					onDefault,
-				}),
-			};
-		},
-		afterBuild({ files, config }) {
-			const outputDir = resolve(cwd, config.output?.path ?? 'dist');
-			const manifest = buildManifest({
-				files,
-				outputDir,
-				htmlExtension: config.output?.extension ?? 'html',
-				layout,
-				locales,
-				fallbackLocale,
-				messages,
-				defaultsDir,
-			});
-			writeFileSync(
-				join(outputDir, MANIFEST_FILE),
-				`${JSON.stringify(manifest, null, '\t')}\n`,
-			);
-			const typesFile = options.rendererTypes ?? RENDERER_TYPES_FILE;
-			if (typesFile !== false) {
-				writeRendererTypes(
-					resolve(cwd, typesFile),
-					typesFile,
-					rendererTypes(manifest),
-				);
-			}
-		},
+		beforeRender: templateRenderer(build),
+		afterBuild: manifestWriter(build),
 	});
 }
 
@@ -306,7 +347,6 @@ export function i18n(
 export function i18n(options: I18nOptions): MailPlugin | Promise<MailPlugin> {
 	checkOptions(options);
 	const { locales } = options;
-	const fallbackLocale = options.fallbackLocale ?? (locales[0] as string);
 	const cwd = process.cwd();
 
 	if (options.messages !== undefined) {
@@ -319,7 +359,7 @@ export function i18n(options: I18nOptions): MailPlugin | Promise<MailPlugin> {
 		resolve(cwd, dirName),
 		dirName,
 		locales,
-		fallbackLocale,
+		fallbackLocaleOf(options),
 	);
 	return buildPlugin(options, own);
 }

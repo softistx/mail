@@ -140,7 +140,7 @@ const GEAR = `data:image/svg+xml,${encodeURIComponent(
 	'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><circle cx="8" cy="8" r="5" fill="none" stroke="#020918" stroke-width="2"/><circle cx="8" cy="8" r="1.5" fill="#020918"/></svg>',
 )}`;
 
-// The renderer's own filling, copied from packages/mail/src/renderer.ts
+// The renderer's own filling, copied from packages/mail/src/renderer/fill.ts
 // (PLACEHOLDER and its escaping): change them together.
 const PLACEHOLDER = /\{\{\s*([a-z][a-zA-Z0-9]*)\s*\}\}/g;
 
