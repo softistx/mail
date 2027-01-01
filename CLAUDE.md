@@ -5,7 +5,7 @@ It deliberately holds no guidance of its own.
 
 ## Read AGENTS.md first, then the plan
 
-**[AGENTS.md](./AGENTS.md) is the single source of truth** for the rules:
+**[AGENTS.md](./AGENTS.md) is the single source of truth** for the rules. It is a digest and index of `docs/agents/`, which together hold:
 
 - What this repository replaces (`nxgt-maizzle`) and what it deliberately does
   not do — one HTML file per language, a template engine at run time,
@@ -21,6 +21,6 @@ It deliberately holds no guidance of its own.
 
 ## Keeping it that way
 
-Add new agent guidance to `AGENTS.md`, never here. This file should only ever
+Add new agent guidance to `AGENTS.md` or `docs/agents/`, never here. This file should only ever
 grow content that is genuinely Claude Code-specific — skills, slash commands,
 hooks, or settings that would make no sense to a different agent.
